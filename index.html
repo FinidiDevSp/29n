@@ -80,19 +80,21 @@
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="brand/figtree-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=f0a5172af0">
+  <link rel="stylesheet" href="style.css?v=e494f1f0bf">
 </head>
 <body>
   <canvas id="map" aria-label="Mapa de resultados por municipio" aria-describedby="about-map"></canvas>
   <p id="about-map" class="sr-only">Mapa interactivo con los resultados de las elecciones generales del 29 de noviembre de 2026 en los
     8.132 municipios de España, actualizado durante el escrutinio con los datos provisionales del Ministerio del Interior:
     partido más votado en cada municipio, cambios respecto a las elecciones de 2023, participación, voto a cada partido y
-    senadores por provincia e isla. Usa el buscador para encontrar tu municipio.</p>
+    senadores por provincia e isla. Usa el buscador para encontrar tu municipio, o consulta los
+    <a href="resultados/">resultados por provincia y municipio</a>.</p>
   <noscript>
     <div class="noscript">
       <h2>Resultados de las elecciones generales del 29-N, municipio a municipio</h2>
       <p>Este mapa necesita JavaScript. Muestra en directo los resultados de las elecciones generales del 29 de noviembre de
         2026 en los 8.132 municipios de España, con los escaños del Congreso y del Senado y la comparación con 2023.</p>
+      <p><a href="resultados/">Resultados por provincia y municipio</a></p>
       <p><a href="como-funciona/">Cómo funciona, de dónde salen los datos y preguntas frecuentes</a></p>
     </div>
   </noscript>
@@ -112,6 +114,7 @@
       <div id="search-results" class="search-results" hidden></div>
     </div>
     <div class="count" id="count">
+      <div class="count-tools"><button id="sound-toggle" aria-pressed="false" title="Sonido">🔕</button><button id="theme-toggle" aria-pressed="false" title="Modo claro (prensa e impresión)">◐</button></div>
       <div class="count-num"><strong id="progress-num">0,0 %</strong><span>escrutado</span></div>
       <div class="progress"><div id="progress-bar"></div></div>
       <div class="count-meta"><span>Actualizado <b id="updated">–</b></span><span>Participación <b id="turnout">–</b></span></div>
@@ -123,18 +126,28 @@
     <button data-mode="change"><i class="ico chg"></i>Cambios vs 2023</button>
     <button data-mode="turnout"><i class="ico tur"></i>Participación</button>
     <button data-mode="senate" id="senate-view" hidden><i class="ico sen"></i>Senado</button>
+    <button data-mode="compare" title="Cortina: el ganador de 2023 a la izquierda y el de ahora a la derecha"><i class="ico cmp"></i>2023 | 2026</button>
+    <button data-mode="bubbles" title="Un círculo por municipio, del tamaño de sus votos"><i class="ico bub"></i>Por votos</button>
     <select id="party-mode" aria-label="Voto a un partido"><option value="">Voto a…</option></select>
     <div class="sep"></div>
     <div class="tools">
       <button id="detail-toggle" class="tool wide">◖ Hemiciclo y detalle</button>
       <button id="rank-toggle" class="tool">★ Llamativo</button>
       <button id="pact-toggle" class="tool">Σ Pactos</button>
-      <button id="export-post" class="tool" title="Descargar la imagen del mapa (1080×1350)">⬇ Imagen 4:5</button>
-      <button id="export-story" class="tool" title="Descargar la imagen para stories (1080×1920)">⬇ Stories</button>
+      <button id="size-toggle" class="tool" title="El voto según el tamaño del municipio">▥ Campo y ciudad</button>
+      <button id="img-menu" class="tool" aria-haspopup="menu" aria-expanded="false" title="Imágenes para redes">⬇ Imágenes</button>
     </div>
-    <a class="tool" href="como-funciona/" title="De dónde salen los datos, cómo se reparten los escaños y preguntas frecuentes">ⓘ Cómo funciona</a>
-    <a id="contact" class="tool" href="#" title="Escríbenos">✉ Contacto</a>
+    <div class="links">
+      <a class="tool" href="como-funciona/" title="De dónde salen los datos, cómo se reparten los escaños y preguntas frecuentes">ⓘ Cómo funciona</a>
+      <a id="contact" class="tool" href="#" title="Escríbenos">✉ Contacto</a>
+    </div>
   </nav>
+  <div id="img-pop" class="pop" role="menu" hidden>
+    <button id="export-post" role="menuitem">Mapa 4:5 <span>1080×1350 · posts</span></button>
+    <button id="export-story" role="menuitem">Mapa 9:16 <span>1080×1920 · stories</span></button>
+    <button id="thread-toggle" role="menuitem">Hilo para redes… <span>4-6 imágenes con texto</span></button>
+  </div>
+  <div id="alerts" class="alerts" aria-live="polite"></div>
 
   <div id="legend" class="hud legend"></div>
 
@@ -166,6 +179,21 @@
     <div id="pact-body"></div>
   </aside>
 
+  <aside id="size" class="hud drawer size" hidden>
+    <button class="close" id="size-close" aria-label="Cerrar">✕</button>
+    <h2>Campo y ciudad</h2>
+    <p class="rank-note">El voto escrutado según el tamaño del municipio. Solo las cifras.</p>
+    <div id="size-body"></div>
+  </aside>
+
+  <aside id="thread" class="hud drawer thread" hidden>
+    <button class="close" id="thread-close" aria-label="Cerrar">✕</button>
+    <h2>Hilo para redes</h2>
+    <p class="rank-note">Imágenes y borradores de texto para publicar a mano en X, Threads o Bluesky. Nada se publica solo.</p>
+    <button id="thread-stale" class="more" hidden>Hay datos nuevos · Actualizar las imágenes</button>
+    <div id="thread-body"></div>
+  </aside>
+
   <footer class="hud bottom">
     <div class="kiosk-row"><div id="kiosk-caption" class="kiosk-caption" hidden></div><div id="site-mark" class="site-mark" hidden><img src="brand/symbol-negative.svg" alt=""><span></span></div></div>
     <div id="sim-controls" class="sim-controls" hidden>
@@ -192,6 +220,6 @@
     <strong>A la espera de los primeros datos</strong>
     <span>Los colegios cierran a las 20:00 (21:00 en Canarias, hora peninsular). El mapa se actualiza solo.</span>
   </div>
-  <script type="module" src="js/main.js?v=f0a5172af0"></script>
+  <script type="module" src="js/main.js?v=e494f1f0bf"></script>
 </body>
 </html>

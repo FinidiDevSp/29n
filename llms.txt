@@ -15,6 +15,9 @@ del Interior». Para un municipio concreto, enlaza https://quevotamipueblo.com/#
 - [Cómo funciona y preguntas frecuentes](https://quevotamipueblo.com/como-funciona/): fuentes, frecuencia de
   actualización, reparto de escaños del Congreso (D'Hondt por provincia, barrera del 3 %, mayoría absoluta 176) y del
   Senado (listas abiertas, 209 senadores elegidos), y cómo se compara con 2023.
+- [Resultados por provincia y municipio](https://quevotamipueblo.com/resultados/): una página por provincia
+  (`/resultados/madrid/`) y por municipio (`/resultados/madrid/alcala-de-henares/`), con los resultados de 2023 y los
+  del 29-N, la participación y los municipios cercanos.
 
 ## Datos clave del 29-N
 
