@@ -1,6 +1,6 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=d96b50d4cc";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=d96b50d4cc";
-import { makeSim } from "./sim.js?v=d96b50d4cc";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=31542038df";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=31542038df";
+import { makeSim } from "./sim.js?v=31542038df";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -15,7 +15,7 @@ const TURNOUT = { ramp: ["#132238", "#1d4e89", "#3b82c4", "#7fb3ff", "#e6f0ff"].
 const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 
-const [geo, base] = await Promise.all([fetch("data/map.json?v=d96b50d4cc").then((r) => r.json()), fetch("data/base2023.json?v=d96b50d4cc").then((r) => r.json())]);
+const [geo, base] = await Promise.all([fetch("data/map.json?v=31542038df").then((r) => r.json()), fetch("data/base2023.json?v=31542038df").then((r) => r.json())]);
 const prev = prepare2023(geo, base);
 // the candidacies' year: a simulation and live.py --test-2023 (year: 2023) replay 2023's, the live map has 2026's
 let YEAR = SIM ? 2023 : 2026;
@@ -29,6 +29,10 @@ const sans = '"Inter","Segoe UI",system-ui,sans-serif';
 // the public address (og:url, absolute once tools/publish.py init has run), for links and the images' signature
 const OG_URL = document.querySelector('meta[property="og:url"]')?.content || "";
 const SITE_URL = /^https?:/.test(OG_URL) ? OG_URL : /^(127\.|localhost)/.test(location.hostname) ? null : location.origin + location.pathname;
+// contact, put together here so that it is not in the HTML for spam robots
+const CONTACT = ["contacto", "quevotamipueblo.com"].join("@");
+$("contact").href = `mailto:${CONTACT}?subject=${encodeURIComponent("Mapa del 29-N")}`;
+$("contact-line").innerHTML = `¿Un error, una sugerencia o eres periodista? Escríbenos a <a href="${$("contact").href}">${CONTACT}</a>.`;
 const SITE = SITE_URL ? SITE_URL.replace(/^https?:\/\//, "").replace(/\/(index\.html)?$/, "") : null;
 /** Data that are not real results, named on a stripe, the map and every image: the simulation and the test snapshots. */
 const fakeLabel = (snap) => (snap.mode === "sim" ? "SIMULACIÓN" : snap.test ? "PRUEBA" : null);
