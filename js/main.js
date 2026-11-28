@@ -1,6 +1,6 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=2649470ad1";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=2649470ad1";
-import { makeSim } from "./sim.js?v=2649470ad1";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=d96b50d4cc";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=d96b50d4cc";
+import { makeSim } from "./sim.js?v=d96b50d4cc";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -15,7 +15,7 @@ const TURNOUT = { ramp: ["#132238", "#1d4e89", "#3b82c4", "#7fb3ff", "#e6f0ff"].
 const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 
-const [geo, base] = await Promise.all([fetch("data/map.json?v=2649470ad1").then((r) => r.json()), fetch("data/base2023.json?v=2649470ad1").then((r) => r.json())]);
+const [geo, base] = await Promise.all([fetch("data/map.json?v=d96b50d4cc").then((r) => r.json()), fetch("data/base2023.json?v=d96b50d4cc").then((r) => r.json())]);
 const prev = prepare2023(geo, base);
 // the candidacies' year: a simulation and live.py --test-2023 (year: 2023) replay 2023's, the live map has 2026's
 let YEAR = SIM ? 2023 : 2026;
