@@ -159,6 +159,7 @@ body.sim .card { top: 144px; } body.sim .legend { top: 464px; }
 /* drawer */
 .drawer { top: 0; right: 0; bottom: 0; width: 400px; background: var(--glass-strong); border-left: 1px solid var(--line); z-index: 4;
           padding: 18px 20px; overflow-y: auto; backdrop-filter: blur(14px); }
+body.sim .drawer { top: 27px; } /* below the SIMULACIÓN / PRUEBA stripe */
 .drawer h2 { font-family: var(--serif); font-size: 20px; margin: 0 0 8px; }
 .drawer h4 { margin: 18px 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 #hemicycle { width: 100%; display: block; }
@@ -174,6 +175,25 @@ body.sim .card { top: 144px; } body.sim .legend { top: 464px; }
 .flow { display: grid; grid-template-columns: 1fr auto; gap: 6px; font-size: 12.5px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
 .flow i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin: 0 4px; }
 .source { font-size: 11px; color: var(--faint); line-height: 1.5; margin-top: 18px; }
+
+/* rankings («Lo más llamativo») */
+.rank-note { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+.rk-sec { margin-top: 16px; }
+.rk-sec header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.rk-sec h4 { margin: 0; }
+.rk-sec header button { background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px;
+                        cursor: pointer; font-size: 11.5px; color: var(--muted); }
+.rk-sec header button:hover { color: #0b1420; background: #eef2f7; }
+.rk-sec .sub { color: var(--faint); font-size: 11px; margin: 0 0 4px; }
+.rk-sec select { background: var(--glass); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font-size: 12px; }
+.rk { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; width: 100%; text-align: left;
+      background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.05); padding: 5px 2px; cursor: pointer; font-size: 12.5px; }
+.rk:hover { background: rgba(255,255,255,.05); }
+.rk .n { color: var(--faint); font-weight: 700; text-align: right; }
+.rk .m b { font-weight: 700; } .rk .m span { display: block; color: var(--muted); font-size: 11px; }
+.rk .v { font-weight: 800; white-space: nowrap; }
+.rk i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 3px; }
+.rk-empty { color: var(--faint); font-size: 12px; padding: 4px 0; }
 
 .tooltip { position: fixed; z-index: 6; pointer-events: none; background: var(--glass-strong); border: 1px solid var(--line);
            border-radius: 8px; padding: 8px 10px; font-size: 12px; backdrop-filter: blur(10px); max-width: 260px; }

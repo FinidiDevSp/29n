@@ -1,6 +1,6 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=a7a00e36b6";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, spacesOf } from "./model.js?v=a7a00e36b6";
-import { makeSim } from "./sim.js?v=a7a00e36b6";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=eef71d1660";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=eef71d1660";
+import { makeSim } from "./sim.js?v=eef71d1660";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -15,7 +15,7 @@ const TURNOUT = { ramp: ["#132238", "#1d4e89", "#3b82c4", "#7fb3ff", "#e6f0ff"].
 const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 
-const [geo, base] = await Promise.all([fetch("data/map.json?v=a7a00e36b6").then((r) => r.json()), fetch("data/base2023.json?v=a7a00e36b6").then((r) => r.json())]);
+const [geo, base] = await Promise.all([fetch("data/map.json?v=eef71d1660").then((r) => r.json()), fetch("data/base2023.json?v=eef71d1660").then((r) => r.json())]);
 const prev = prepare2023(geo, base);
 // the candidacies' year: a simulation and live.py --test-2023 (year: 2023) replay 2023's, the live map has 2026's
 let YEAR = SIM ? 2023 : 2026;
@@ -97,6 +97,7 @@ function render(snap, animate = true) {
   fillPartySelect();
   if (state.selected >= 0) renderCard(state.selected);
   if (!$("drawer").hidden) renderDrawer();
+  if (!$("rank").hidden) renderRank();
 }
 
 function ranked() {
@@ -279,8 +280,100 @@ function renderDrawer() {
   $("flows").innerHTML = `<h4>Municipios que cambian de ganador · ${nf.format(n)}</h4>` +
     flows.slice(0, 12).map((f) => `<div class="flow"><span><i style="background:${f.fromC}"></i>${f.from} → <i style="background:${f.toC}"></i>${f.to}</span><b>${nf.format(f.n)}</b></div>`).join("");
 }
-$("detail-toggle").onclick = () => { $("drawer").hidden = !$("drawer").hidden; if (!$("drawer").hidden) renderDrawer(); };
+$("detail-toggle").onclick = () => { $("drawer").hidden = !$("drawer").hidden; $("rank").hidden = true; if (!$("drawer").hidden) renderDrawer(); };
 $("drawer-close").onclick = () => ($("drawer").hidden = true);
+
+// ------------------------------------------------------------------------------------------------- rankings
+//
+// «Lo más llamativo»: lists of municipalities counted to 100 % (a partial count can still turn), each one ready as an
+// image. Sizes keep tiny villages from filling every list: changes of winner by population; swings in towns of more
+// than 10,000; the rest in towns of more than 1,000.
+
+const BIG = 10000, MID = 1000;
+const chip = (c) => `<i style="background:${c}"></i>`;
+const ptsP = (x) => `${pts(x)} p.`;
+
+function rankings() {
+  const { agg, snap } = state, P = agg.P, out = [];
+  const done = geo.munis.map((m, i) => i).filter((i) => agg.mFrac[i] >= 0.999 && agg.mWin[i] >= 0);
+  const pop = (i) => geo.munis[i].pop, where = (i) => `${provName(geo.munis[i])} · ${nf.format(pop(i))} hab.`;
+  const sp = new Map(done.map((i) => [i, spacesOf(agg, snap, i, YEAR)]));
+  // 1. changes of winner, biggest first
+  out.push({ id: "change", title: "Cambian de ganador", sub: "Los más poblados, respecto a 2023 (por espacios)",
+    rows: done.filter((i) => prev[i] && state.win26[i] && state.win26[i].id !== prev[i].win).sort((a, b) => pop(b) - pop(a)).slice(0, 10)
+      .map((i) => ({ i, name: geo.munis[i].n, sub: `${where(i)} · gana con el ${pct(agg.mShare[i])}`,
+        value: `${prev[i].winName} → ${state.win26[i].names.join(" + ")}`, colors: [prev[i].winColor, state.win26[i].colour] })) });
+  // 2. biggest rises and falls of a space
+  // one choice per space; a space of several candidacies by its name («Izquierda alternativa»)
+  const bySpace = new Map();
+  for (const p of ranked()) {
+    const id = space(p.n, YEAR);
+    if (!EXISTED.has(id)) continue;
+    if (!bySpace.has(id)) bySpace.set(id, { id, names: [], c: p.c });
+    bySpace.get(id).names.push(p.n);
+  }
+  const choices = [...bySpace.values()].slice(0, 10).map((s) => ({ ...s, n: s.names.length > 1 ? SPACE_LABEL[s.id] || s.names.join(" + ") : s.names[0] }));
+  const pick = choices.find((p) => p.id === state.rankSpace) || choices[0];
+  if (pick) {
+    const id = pick.id;
+    state.rankSpace = id;
+    const sw = done.filter((i) => pop(i) >= BIG && prev[i]).map((i) => {
+      const now = sp.get(i).find((s) => s.id === id);
+      return { i, now: now?.share || 0, before: prev[i].spaces[id] || 0, colour: now?.colour || pick.c };
+    }).map((r) => ({ ...r, d: r.now - r.before }));
+    const label = prev.find((p) => p?.names[id])?.names[id].map((x) => x[0]).join(" + ") || pick.n;
+    const row = (r) => ({ i: r.i, name: geo.munis[r.i].n, sub: `${where(r.i)} · ${pct(r.now)} (2023: ${pct(r.before)})`, value: ptsP(r.d), colors: [r.colour], tone: r.d >= 0 ? "up" : "down" });
+    out.push({ id: "up", title: `Donde más sube ${pick.n}`, sub: `Municipios de más de ${nf.format(BIG)} habitantes; en puntos respecto a ${label} en 2023`,
+      select: choices, rows: [...sw].sort((a, b) => b.d - a.d).filter((r) => r.d > 0).slice(0, 8).map(row) });
+    out.push({ id: "down", title: `Donde más baja ${pick.n}`, sub: `Municipios de más de ${nf.format(BIG)} habitantes; en puntos respecto a ${label} en 2023`,
+      rows: [...sw].sort((a, b) => a.d - b.d).filter((r) => r.d < 0).slice(0, 8).map(row) });
+  }
+  const mid = done.filter((i) => pop(i) >= MID);
+  // 3. the most loyal (same winner as 2023, with more than 70 %) and the closest races (by votes)
+  out.push({ id: "loyal", title: "Los más fieles", sub: `Repiten ganador con más del 70 % · más de ${nf.format(MID)} habitantes`,
+    rows: mid.filter((i) => prev[i] && state.win26[i]?.id === prev[i].win && agg.mShare[i] > 0.7).sort((a, b) => agg.mShare[b] - agg.mShare[a]).slice(0, 8)
+      .map((i) => { const p = snap.parties[agg.mWin[i]]; return { i, name: geo.munis[i].n, sub: `${where(i)} · ${p.n} repite`, value: pct(agg.mShare[i]), colors: [p.c] }; }) });
+  const close = mid.map((i) => {
+    let a = -1, b = -1;
+    for (let p = 0; p < P; p++) { const v = agg.mv[i * P + p]; if (a < 0 || v > agg.mv[i * P + a]) { b = a; a = p; } else if (b < 0 || v > agg.mv[i * P + b]) b = p; }
+    return { i, a, b, gap: b >= 0 ? agg.mv[i * P + a] - agg.mv[i * P + b] : Infinity };
+  }).filter((r) => r.b >= 0 && agg.mv[r.i * P + r.b] > 0).sort((x, y) => x.gap - y.gap || pop(y.i) - pop(x.i)).slice(0, 8);
+  out.push({ id: "close", title: "Los más reñidos", sub: `Menos votos entre el primero y el segundo · más de ${nf.format(MID)} habitantes`,
+    rows: close.map((r) => { const A = snap.parties[r.a], B = snap.parties[r.b];
+      return { i: r.i, name: geo.munis[r.i].n, sub: `${where(r.i)} · ${A.n} ${nf.format(agg.mv[r.i * P + r.a])} – ${B.n} ${nf.format(agg.mv[r.i * P + r.b])}`,
+        value: r.gap === 0 ? "empate" : `${nf.format(r.gap)} ${r.gap === 1 ? "voto" : "votos"}`, colors: [A.c, B.c] }; }) });
+  // 4. turnout
+  const turn = mid.filter((i) => agg.mCensus[i] > 0).map((i) => ({ i, t: agg.mVoters[i] / agg.mCensus[i] }));
+  const trow = (r) => ({ i: r.i, name: geo.munis[r.i].n, sub: where(r.i) + (prev[r.i]?.turnout ? ` · 2023: ${pct(prev[r.i].turnout)}` : ""), value: pct(r.t), colors: [] });
+  out.push({ id: "turn-hi", title: "Participación más alta", sub: `Más de ${nf.format(MID)} habitantes`, rows: [...turn].sort((a, b) => b.t - a.t).slice(0, 8).map(trow) });
+  out.push({ id: "turn-lo", title: "Participación más baja", sub: `Más de ${nf.format(MID)} habitantes`, rows: [...turn].sort((a, b) => a.t - b.t).slice(0, 8).map(trow) });
+  // 5. each party's record
+  out.push({ id: "record", title: "El récord de cada partido", sub: `Su mejor porcentaje · más de ${nf.format(MID)} habitantes`,
+    rows: ranked().slice(0, 10).map((p) => {
+      let best = -1, bs = 0;
+      for (const i of mid) { const s = agg.mv[i * P + p.i] / agg.mValid[i]; if (s > bs) { bs = s; best = i; } }
+      return best < 0 ? null : { i: best, name: p.n, sub: `${geo.munis[best].n} · ${where(best)}`, value: pct(bs), colors: [p.c] };
+    }).filter(Boolean) });
+  return { sections: out, counted: done.length };
+}
+
+function renderRank() {
+  const { sections, counted } = rankings();
+  state.rankData = sections;
+  $("rank-body").innerHTML = `<p class="rank-note"><b>${nf.format(counted)}</b> municipios escrutados al 100 %.</p>` + sections.map((s) => `
+    <section class="rk-sec"><header><h4>${s.title}</h4><button data-img="${s.id}" ${s.rows.length ? "" : "disabled"}>⬇ Imagen</button></header>
+      ${s.select ? `<select id="rank-space" aria-label="Partido">${s.select.map((p) => `<option value="${p.id}" ${p.id === state.rankSpace ? "selected" : ""}>${p.n}</option>`).join("")}</select>` : ""}
+      <p class="sub">${s.sub}</p>
+      ${s.rows.map((r, k) => `<button class="rk" data-i="${r.i}"><span class="n">${k + 1}</span><span class="m"><b>${r.name}</b><span>${r.sub}</span></span>
+        <span class="v ${r.tone || ""}">${r.colors.length > 1 ? `${chip(r.colors[0])}${r.value.replace(" → ", ` → ${chip(r.colors[1])}`)}` : `${r.colors[0] ? chip(r.colors[0]) : ""}${r.value}`}</span></button>`).join("") ||
+        `<div class="rk-empty">Ninguno por ahora</div>`}
+    </section>`).join("");
+  $("rank-body").querySelectorAll(".rk").forEach((b) => (b.onclick = () => { $("rank").hidden = true; select(+b.dataset.i, true); }));
+  $("rank-body").querySelectorAll("button[data-img]").forEach((b) => (b.onclick = () => exportRank(state.rankData.find((s) => s.id === b.dataset.img))));
+  $("rank-space")?.addEventListener("change", (e) => { state.rankSpace = e.target.value; renderRank(); });
+}
+$("rank-toggle").onclick = () => { $("rank").hidden = !$("rank").hidden; $("drawer").hidden = true; if (!$("rank").hidden) renderRank(); };
+$("rank-close").onclick = () => ($("rank").hidden = true);
 
 // ------------------------------------------------------------------------------------------------- interaction
 
@@ -614,6 +707,43 @@ function exportCard(i) {
   const slug = norm(m.n).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   download(cv, `${fileStem(snap)}-${slug}-${clock(snap.time).replace(":", "")}.png`);
 }
+/** A ranking as an image (1080×1350): its title, what it measures and up to 10 rows. */
+function exportRank(sec) {
+  if (!sec?.rows.length) return;
+  const W = 1080, H = 1350, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d"), { snap } = state;
+  const g = ctx.createRadialGradient(W * 0.7, H * 0.2, 0, W * 0.7, H * 0.2, H);
+  g.addColorStop(0, THEME.sea1); g.addColorStop(1, THEME.sea0);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const y = paintStripe(ctx, W, snap);
+  paintKicker(ctx, snap, 56, y + 70);
+  ctx.textAlign = "left"; ctx.fillStyle = "#eef2f7";
+  let size = 62;
+  do { ctx.font = `700 ${size}px Georgia, serif`; size -= 3; } while (ctx.measureText(sec.title).width > W - 112 && size > 34);
+  ctx.fillText(sec.title, 56, y + 150);
+  ctx.fillStyle = "#93a3b8"; ctx.font = `500 23px ${sans}`;
+  ctx.fillText(`${sec.sub} · ${pct(snap.progress)} escrutado, ${clock(snap.time)} h`, 56, y + 196, W - 112);
+  const rows = sec.rows.slice(0, 10), top = y + 250, rowH = Math.min(96, (H - 90 - top) / rows.length);
+  rows.forEach((r, k) => {
+    const ry = top + k * rowH;
+    ctx.fillStyle = k % 2 ? "rgba(255,255,255,0.025)" : "rgba(255,255,255,0.055)"; ctx.fillRect(40, ry, W - 80, rowH - 8);
+    const mid = ry + (rowH - 8) / 2;
+    ctx.textAlign = "right"; ctx.fillStyle = "#5d6e84"; ctx.font = `800 30px ${sans}`; ctx.fillText(String(k + 1), 100, mid + 11);
+    ctx.textAlign = "left"; ctx.fillStyle = "#eef2f7"; ctx.font = `700 31px ${sans}`;
+    ctx.fillText(r.name, 124, mid - 6, 520);
+    ctx.fillStyle = "#93a3b8"; ctx.font = `500 19px ${sans}`; ctx.fillText(r.sub, 124, mid + 24, 560);
+    // value on the right, with the colours before it
+    ctx.textAlign = "right"; ctx.font = `800 ${r.value.length > 18 ? 24 : 32}px ${sans}`;
+    ctx.fillStyle = r.tone === "up" ? "#5fd39b" : r.tone === "down" ? "#ff7a85" : "#ffffff";
+    const vw = Math.min(ctx.measureText(r.value).width, 330);
+    ctx.fillText(r.value, W - 64, mid + 11, 330);
+    r.colors.slice(0, 2).forEach((c, j, arr) => { ctx.fillStyle = c; ctx.fillRect(W - 64 - vw - 26 - (arr.length - 1 - j) * 22, mid - 8, 16, 16); });
+  });
+  paintFooter(ctx, W, H, snap);
+  download(cv, `${fileStem(snap)}-${sec.id}-${clock(snap.time).replace(":", "")}.png`);
+}
+
 $("export-post").onclick = () => exportImage(1080, 1350);
 $("export-story").onclick = () => exportImage(1080, 1920);
 

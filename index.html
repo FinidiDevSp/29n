@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="Mapa de España con sus 8.132 municipios. Resultados en directo desde las 20:00 del 29 de noviembre.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308111c'/%3E%3Cpath d='M7 9h18v14H7z' fill='%231d84ce'/%3E%3Cpath d='M7 9h9v14H7z' fill='%23e30613'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=a7a00e36b6">
+  <link rel="stylesheet" href="style.css?v=eef71d1660">
 </head>
 <body>
   <canvas id="map" aria-label="Mapa de resultados por municipio"></canvas>
@@ -50,6 +50,7 @@
     <button id="export-post" class="tool">⬇ Imagen 4:5</button>
     <button id="export-story" class="tool">⬇ Stories 9:16</button>
     <button id="detail-toggle" class="tool">Hemiciclo y detalle</button>
+    <button id="rank-toggle" class="tool">★ Lo más llamativo</button>
   </nav>
 
   <div id="legend" class="hud legend"></div>
@@ -65,6 +66,13 @@
       <tbody id="party-rows"></tbody></table>
     <div id="flows"></div>
     <p class="source" id="source"></p>
+  </aside>
+
+  <aside id="rank" class="hud drawer rank" hidden>
+    <button class="close" id="rank-close" aria-label="Cerrar">✕</button>
+    <h2>Lo más llamativo</h2>
+    <p class="rank-note">Solo municipios escrutados al 100 %. Clic en uno para verlo en el mapa; ⬇ para la imagen de cada lista.</p>
+    <div id="rank-body"></div>
   </aside>
 
   <footer class="hud bottom">
@@ -91,6 +99,6 @@
     <strong>A la espera de los primeros datos</strong>
     <span>Los colegios cierran a las 20:00 (21:00 en Canarias, hora peninsular). El mapa se actualiza solo.</span>
   </div>
-  <script type="module" src="js/main.js?v=a7a00e36b6"></script>
+  <script type="module" src="js/main.js?v=eef71d1660"></script>
 </body>
 </html>
