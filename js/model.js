@@ -147,7 +147,8 @@ export function spacesOf(agg, snap, i, year) {
 const ORDER = ["PODEMOS", "SUMAR", "CUP", "BILDU", "ERC", "BNG", "COMPROMIS", "ADELANTE", "PSOE", "*", "PNV", "CC",
   "EXISTE", "JUNTS", "UPN", "PP", "SALF", "VOX"];
 export function ideology(name) {
-  const f = /COMPROM/i.test(name) ? "COMPROMIS" : /ADELANTE/i.test(name) ? "ADELANTE" : family(name);
+  // the Senate's ERC + EH Bildu candidacy («Izquierdas por la Independencia») sits with them
+  const f = /COMPROM/i.test(name) ? "COMPROMIS" : /ADELANTE/i.test(name) ? "ADELANTE" : /POR LA INDEPENDEN/i.test(name) ? "ERC" : family(name);
   const k = ORDER.indexOf(f);
   return k < 0 ? ORDER.indexOf("*") : k;
 }

@@ -4,12 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08111c">
-  <title>29-N · Así vota España, municipio a municipio</title>
-  <meta name="description" content="Resultados de las elecciones generales del 29 de noviembre de 2026 en los 8.132 municipios de España, según avanza el escrutinio.">
+  <title>Resultados elecciones generales 29-N 2026 por municipio, en directo · Qué vota mi pueblo</title>
+  <meta name="description" content="Resultados de las elecciones generales del 29 de noviembre de 2026 (29-N) en directo, municipio a municipio: qué ha votado tu pueblo, escaños del Congreso y del Senado y comparación con 2023. Datos del Ministerio del Interior.">
+  <meta name="keywords" content="resultados elecciones generales 2026, elecciones 29 noviembre, 29-N, resultados por municipio, qué vota mi pueblo, qué ha votado mi pueblo, escrutinio en directo, mapa electoral, Congreso, Senado, escaños">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://quevotamipueblo.com/">
+  <link rel="alternate" hreflang="es-ES" href="https://quevotamipueblo.com/">
+  <link rel="alternate" type="text/plain" title="llms.txt" href="https://quevotamipueblo.com/llms.txt">
   <!-- tarjeta para redes: tools/publish.py pone las URL absolutas al publicar -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
-  <meta property="og:title" content="29-N · Así vota España, municipio a municipio">
+  <meta property="og:site_name" content="Qué vota mi pueblo">
+  <meta property="og:title" content="Qué vota mi pueblo · 29-N: así vota España, municipio a municipio">
   <meta property="og:description" content="Mapa en directo del escrutinio de las elecciones generales en los 8.132 municipios. Busca tu pueblo y compáralo con 2023.">
   <meta property="og:url" content="https://quevotamipueblo.com/">
   <meta property="og:image" content="https://quevotamipueblo.com/og.png">
@@ -17,18 +23,89 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Mapa de España con sus 8.132 municipios. Resultados en directo desde las 20:00 del 29 de noviembre.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308111c'/%3E%3Cpath d='M7 9h18v14H7z' fill='%231d84ce'/%3E%3Cpath d='M7 9h9v14H7z' fill='%23e30613'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=31542038df">
+  <meta name="twitter:title" content="Resultados del 29-N en directo, municipio a municipio · Qué vota mi pueblo">
+  <meta name="twitter:description" content="Mapa en directo del escrutinio de las elecciones generales en los 8.132 municipios. Busca tu pueblo y compáralo con 2023.">
+  <meta name="twitter:image" content="https://quevotamipueblo.com/og.png">
+  <!-- datos estructurados para buscadores y asistentes de IA (schema.org) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization", "@id": "https://quevotamipueblo.com/#org", "name": "Qué vota mi pueblo",
+        "url": "https://quevotamipueblo.com/", "logo": "https://quevotamipueblo.com/brand/icon-512.png",
+        "email": "contacto@quevotamipueblo.com",
+        "description": "Proyecto independiente de visualización de resultados electorales en España, municipio a municipio. Sin afiliación política."
+      },
+      {
+        "@type": "WebSite", "@id": "https://quevotamipueblo.com/#web", "name": "Qué vota mi pueblo",
+        "alternateName": ["quevotamipueblo.com", "Así vota España, municipio a municipio"],
+        "url": "https://quevotamipueblo.com/", "inLanguage": "es-ES", "publisher": { "@id": "https://quevotamipueblo.com/#org" }
+      },
+      {
+        "@type": "WebApplication", "@id": "https://quevotamipueblo.com/#app",
+        "name": "Mapa de resultados de las elecciones generales del 29 de noviembre de 2026 por municipio",
+        "url": "https://quevotamipueblo.com/", "applicationCategory": "ReferenceApplication", "operatingSystem": "Web",
+        "inLanguage": "es-ES", "isAccessibleForFree": true, "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "about": { "@id": "https://quevotamipueblo.com/#election" },
+        "featureList": ["Resultados en directo de los 8.132 municipios de España", "Buscador de municipios",
+          "Escaños del Congreso (350) y del Senado (209)", "Comparación con las elecciones de 2023",
+          "Participación por municipio", "Calculadora de pactos", "Imágenes para compartir en redes"],
+        "publisher": { "@id": "https://quevotamipueblo.com/#org" }
+      },
+      {
+        "@type": "Event", "@id": "https://quevotamipueblo.com/#election",
+        "name": "Elecciones generales de España del 29 de noviembre de 2026",
+        "startDate": "2026-11-29T09:00:00+01:00", "endDate": "2026-11-29T20:00:00+01:00",
+        "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+        "location": { "@type": "Country", "name": "España" },
+        "organizer": { "@type": "GovernmentOrganization", "name": "Ministerio del Interior", "url": "https://www.interior.gob.es/" },
+        "description": "Elecciones a las Cortes Generales: 350 diputados del Congreso y 209 senadores elegidos por sufragio."
+      },
+      {
+        "@type": "Dataset", "@id": "https://quevotamipueblo.com/#data",
+        "name": "Resultados provisionales de las elecciones generales del 29-N de 2026 por municipio",
+        "description": "Votos por candidatura, participación y escaños provisionales en los 8.132 municipios de España, según el escrutinio provisional del Ministerio del Interior, actualizados durante la noche electoral. Incluye los senadores provisionales por provincia e isla.",
+        "url": "https://quevotamipueblo.com/", "inLanguage": "es-ES", "temporalCoverage": "2026-11-29",
+        "spatialCoverage": { "@type": "Place", "name": "España" },
+        "isBasedOn": "https://resultados.29neleccionesgenerales.es/",
+        "creator": { "@id": "https://quevotamipueblo.com/#org" },
+        "distribution": [{ "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://quevotamipueblo.com/data/live.json" }]
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="brand/figtree-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=f0a5172af0">
 </head>
 <body>
-  <canvas id="map" aria-label="Mapa de resultados por municipio"></canvas>
+  <canvas id="map" aria-label="Mapa de resultados por municipio" aria-describedby="about-map"></canvas>
+  <p id="about-map" class="sr-only">Mapa interactivo con los resultados de las elecciones generales del 29 de noviembre de 2026 en los
+    8.132 municipios de España, actualizado durante el escrutinio con los datos provisionales del Ministerio del Interior:
+    partido más votado en cada municipio, cambios respecto a las elecciones de 2023, participación, voto a cada partido y
+    senadores por provincia e isla. Usa el buscador para encontrar tu municipio.</p>
+  <noscript>
+    <div class="noscript">
+      <h2>Resultados de las elecciones generales del 29-N, municipio a municipio</h2>
+      <p>Este mapa necesita JavaScript. Muestra en directo los resultados de las elecciones generales del 29 de noviembre de
+        2026 en los 8.132 municipios de España, con los escaños del Congreso y del Senado y la comparación con 2023.</p>
+      <p><a href="como-funciona/">Cómo funciona, de dónde salen los datos y preguntas frecuentes</a></p>
+    </div>
+  </noscript>
 
   <div id="sim-banner" class="sim-banner" hidden>SIMULACIÓN · datos ficticios generados al azar a partir de los resultados de 2023 · no son resultados reales</div>
 
   <header class="hud top">
     <div class="brand">
-      <div class="kicker"><span id="badge" class="badge"></span>Elecciones generales · 29 nov 2026</div>
-      <h1>Así vota España, <em>municipio a municipio</em></h1>
+      <img class="brand-symbol" src="brand/symbol-negative.svg" alt="" width="40" height="53">
+      <div>
+        <h1>Qué vota mi pueblo</h1>
+        <div class="kicker"><span id="badge" class="badge"></span>Elecciones generales · 29 nov 2026</div>
+      </div>
     </div>
     <div class="search">
       <input id="search" type="search" placeholder="Busca tu municipio…" autocomplete="off" spellcheck="false" aria-label="Buscar municipio">
@@ -45,13 +122,17 @@
     <button data-mode="winner" class="on"><i class="ico win"></i>Ganador</button>
     <button data-mode="change"><i class="ico chg"></i>Cambios vs 2023</button>
     <button data-mode="turnout"><i class="ico tur"></i>Participación</button>
+    <button data-mode="senate" id="senate-view" hidden><i class="ico sen"></i>Senado</button>
     <select id="party-mode" aria-label="Voto a un partido"><option value="">Voto a…</option></select>
     <div class="sep"></div>
-    <button id="export-post" class="tool">⬇ Imagen 4:5</button>
-    <button id="export-story" class="tool">⬇ Stories 9:16</button>
-    <button id="detail-toggle" class="tool">Hemiciclo y detalle</button>
-    <button id="rank-toggle" class="tool">★ Lo más llamativo</button>
-    <button id="pact-toggle" class="tool">Σ Calculadora de pactos</button>
+    <div class="tools">
+      <button id="detail-toggle" class="tool wide">◖ Hemiciclo y detalle</button>
+      <button id="rank-toggle" class="tool">★ Llamativo</button>
+      <button id="pact-toggle" class="tool">Σ Pactos</button>
+      <button id="export-post" class="tool" title="Descargar la imagen del mapa (1080×1350)">⬇ Imagen 4:5</button>
+      <button id="export-story" class="tool" title="Descargar la imagen para stories (1080×1920)">⬇ Stories</button>
+    </div>
+    <a class="tool" href="como-funciona/" title="De dónde salen los datos, cómo se reparten los escaños y preguntas frecuentes">ⓘ Cómo funciona</a>
     <a id="contact" class="tool" href="#" title="Escríbenos">✉ Contacto</a>
   </nav>
 
@@ -61,11 +142,11 @@
 
   <aside id="drawer" class="hud drawer" hidden>
     <button class="close" id="drawer-close" aria-label="Cerrar">✕</button>
-    <h2>Reparto de escaños</h2>
+    <div class="chamber" data-chamber-tabs hidden><button data-ch="congreso" class="on">Congreso</button><button data-ch="senado">Senado</button></div>
+    <h2 id="drawer-title">Reparto de escaños</h2>
     <svg id="hemicycle" viewBox="-1.05 -1.05 2.1 1.12" role="img" aria-label="Hemiciclo"></svg>
-    <p class="majority"><b id="seats-counted">0</b> de 350 escaños asignados · mayoría absoluta 176</p>
-    <table class="parties"><thead><tr><th></th><th>Partido</th><th class="num">Votos</th><th class="num">%</th><th class="num">Esc.</th></tr></thead>
-      <tbody id="party-rows"></tbody></table>
+    <p class="majority" id="majority-line"></p>
+    <table class="parties"><thead id="party-head"></thead><tbody id="party-rows"></tbody></table>
     <div id="flows"></div>
     <p class="source" id="source"></p>
     <p class="source" id="contact-line"></p>
@@ -86,7 +167,7 @@
   </aside>
 
   <footer class="hud bottom">
-    <div class="kiosk-row"><div id="kiosk-caption" class="kiosk-caption" hidden></div><div id="site-mark" class="site-mark" hidden></div></div>
+    <div class="kiosk-row"><div id="kiosk-caption" class="kiosk-caption" hidden></div><div id="site-mark" class="site-mark" hidden><img src="brand/symbol-negative.svg" alt=""><span></span></div></div>
     <div id="sim-controls" class="sim-controls" hidden>
       <button id="sim-play">Pausa</button>
       <span id="sim-clock" class="clock">20:00</span>
@@ -97,6 +178,8 @@
       <button id="sim-new">Nueva simulación</button>
     </div>
     <div class="seats" id="seats">
+      <div class="seats-head"><div class="chamber" data-chamber-tabs hidden><button data-ch="congreso" class="on">Congreso</button><button data-ch="senado">Senado</button></div>
+        <span id="seats-note" class="seats-note"></span></div>
       <div class="seats-bar" id="seats-bar"><div class="majority-mark"><span>176</span></div></div>
       <div class="seats-parties" id="seats-parties"></div>
     </div>
@@ -109,6 +192,6 @@
     <strong>A la espera de los primeros datos</strong>
     <span>Los colegios cierran a las 20:00 (21:00 en Canarias, hora peninsular). El mapa se actualiza solo.</span>
   </div>
-  <script type="module" src="js/main.js?v=31542038df"></script>
+  <script type="module" src="js/main.js?v=f0a5172af0"></script>
 </body>
 </html>

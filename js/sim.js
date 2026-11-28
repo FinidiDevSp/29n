@@ -14,9 +14,11 @@ function mulberry32(seed) {
   };
 }
 
-export function makeSim(geo, base, seed = Date.now()) {
+export function makeSim(geo, base, seed = Date.now(), senado = null) {
   const rnd = mulberry32(seed);
   const normal = () => Math.sqrt(-2 * Math.log(rnd() || 1e-9)) * Math.cos(2 * Math.PI * rnd());
+  const rnd2 = mulberry32(seed ^ 0x5bd1e995); // the polling stations' own draws (see stationsOf)
+  const normal2 = () => Math.sqrt(-2 * Math.log(rnd2() || 1e-9)) * Math.cos(2 * Math.PI * rnd2());
   const parties = base.parties.map((p) => ({ id: p.id, n: p.n, c: p.c }));
   const P = parties.length;
   const swing = parties.map(() => Math.exp(normal() * 0.2));
@@ -49,7 +51,35 @@ export function makeSim(geo, base, seed = Date.now()) {
     const median = 24 + 6.5 * Math.log(1 + n); // ~30 min for a village, ~75 for Madrid
     const late = m.p === "35" || m.p === "38" ? 60 : 0;
     const times = Array.from({ length: n }, () => Math.min(late + 230, late + 5 + median * Math.exp(normal() * 0.42))).sort((a, b) => a - b);
-    plan.push({ code: m.c, census, blank: voters * blankR, nul: voters * nullR, votes, times });
+    plan.push({ code: m.c, census, blank: voters * blankR, nul: voters * nullR, votes, times, ...stationsOf(votes, n) });
+  }
+
+  /** Each polling station votes differently (neighbourhoods do): station sizes and votes per party drawn around the
+   *  municipality's result, rescaled so that all its stations add up exactly to it. Returns the running totals in
+   *  report order, so a partial count shows shares that move and settle on the final result. Its own random
+   *  generator: the same seed keeps the same final results and report times as before. */
+  function stationsOf(votes, n) {
+    const keys = Object.keys(votes), K = keys.length;
+    if (n === 1) return { keys, cum: null, cumSize: null };
+    const size = Array.from({ length: n }, () => Math.exp(normal2() * 0.3));
+    const sizeSum = size.reduce((a, b) => a + b, 0);
+    const v = new Float64Array(n * K);
+    keys.forEach((k, c) => {
+      // the stations come in report order: the early ones lean one way (as on a real night), the late ones correct it
+      const lean = normal2() * 0.18;
+      let sum = 0;
+      for (let j = 0; j < n; j++) {
+        v[j * K + c] = size[j] * Math.exp(normal2() * 0.25 + lean * (1 - (2 * j) / (n - 1)));
+        sum += v[j * K + c];
+      }
+      for (let j = 0; j < n; j++) v[j * K + c] *= votes[k] / sum;
+    });
+    const cum = new Float64Array((n + 1) * K), cumSize = new Float64Array(n + 1);
+    for (let j = 0; j < n; j++) {
+      for (let c = 0; c < K; c++) cum[(j + 1) * K + c] = cum[j * K + c] + v[j * K + c];
+      cumSize[j + 1] = cumSize[j] + size[j] / sizeSum;
+    }
+    return { keys, cum, cumSize };
   }
   const stations = plan.reduce((s, p) => s + p.times.length, 0);
 
@@ -63,9 +93,10 @@ export function makeSim(geo, base, seed = Date.now()) {
       counted += lo;
       const f = lo / p.times.length;
       if (!f) { munis[p.code] = [0, 0, 0, 0, {}]; continue; }
-      const v = {};
-      for (const k in p.votes) v[k] = Math.round(p.votes[k] * f);
-      munis[p.code] = [Math.round(f * 1e4) / 1e4, Math.round(p.census * f), Math.round(p.blank * f), Math.round(p.nul * f), v];
+      // the stations counted so far: their own votes (one station: the whole result)
+      const v = {}, K = p.keys.length, s = p.cum ? p.cumSize[lo] : 1;
+      p.keys.forEach((k, c) => (v[k] = Math.round(p.cum ? p.cum[lo * K + c] : p.votes[k])));
+      munis[p.code] = [Math.round(f * 1e4) / 1e4, Math.round(p.census * s), Math.round(p.blank * s), Math.round(p.nul * s), v];
     }
     const d = new Date(2026, 10, 29, 20, 0, 0);
     d.setMinutes(d.getMinutes() + minutes);
@@ -78,5 +109,50 @@ export function makeSim(geo, base, seed = Date.now()) {
     steps.push(t);
     if (plan.every((p) => p.times[p.times.length - 1] <= t)) break;
   }
-  return { frame, steps, seed };
+  const senateFrame = senado ? makeSenate(senado, plan, parties, rnd2) : null;
+  const withSenate = (minutes) => {
+    const snap = frame(minutes);
+    if (senateFrame) snap.senado = senateFrame(snap);
+    return snap;
+  };
+  return { frame: withSenate, steps, seed };
+}
+
+/** The simulated Senate (web/data/senado.json gives the constituencies): open lists, each party's candidates get its
+ *  votes in the constituency (from the simulated municipalities, as they are counted) with a small spread between
+ *  them; the most voted are elected. Each voter can vote for one less than the seats (3 of 4, 2 of 3, 1 of 2; 1 of 1),
+ *  so a party fields that many. Candidates' names are fictitious («Cand. 1»). */
+function makeSenate(senado, plan, parties, rnd) {
+  const circOf = new Map(); // municipality code → constituency
+  senado.circs.forEach((c, k) => {
+    if (c.m) c.m.forEach((m) => circOf.set(m, k));
+  });
+  const prov = new Map(senado.circs.map((c, k) => [c.p, k]).filter(([p]) => p));
+  const where = plan.map((p) => circOf.get(p.code) ?? prov.get(p.code.slice(0, 2)) ?? -1);
+  // a party's candidates, a little apart (the first on the ballot gets the most)
+  const spread = senado.circs.map(() => parties.map(() => Array.from({ length: 3 }, () => 1 - rnd() * 0.04).sort((a, b) => b - a)));
+  return (snap) => {
+    const C = senado.circs.length, P = parties.length;
+    const v = new Float64Array(C * P), st = new Float64Array(C), done = new Float64Array(C);
+    plan.forEach((p, i) => {
+      const k = where[i];
+      if (k < 0) return;
+      const m = snap.munis[p.code], n = p.times.length;
+      st[k] += n; done[k] += m[0] * n;
+      for (const q in m[4]) v[k * P + +q] += m[4][q];
+    });
+    const circ = {};
+    senado.circs.forEach((c, k) => {
+      const per = Math.max(1, c.s - 1), cands = [];
+      for (let q = 0; q < P; q++) {
+        if (!v[k * P + q]) continue;
+        for (let j = 0; j < per; j++) cands.push([`Cand. ${j + 1}`, q, Math.round(v[k * P + q] * spread[k][q][j]), 0]);
+      }
+      cands.sort((a, b) => b[2] - a[2]);
+      const won = {};
+      if (done[k]) cands.slice(0, c.s).forEach((x) => { x[3] = 1; won[x[1]] = (won[x[1]] || 0) + 1; });
+      circ[c.co] = [st[k] ? Math.round((done[k] / st[k]) * 1e4) / 1e4 : 0, won, cands.slice(0, c.s + 3)];
+    });
+    return { parties, progress: snap.progress, circ };
+  };
 }

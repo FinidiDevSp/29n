@@ -20,28 +20,60 @@ function decode(enc, unit) {
   for (let i = 0; i < enc.length; i += 2) { x += enc[i]; y += enc[i + 1]; a[i] = x / unit; a[i + 1] = y / unit; }
   return a;
 }
-function pathOf(rings, unit, closed = true, into = new Path2D()) {
+// The Canary Islands come from map.json at the bottom left, far from the mainland: moved (same scale) so the map of
+// Spain fits bigger on the screen. Their municipalities, coast, boxes and label points move with them. Landscape:
+// up, by the Gulf of Cádiz. Portrait (phones, where the width is what limits): under Andalusia, so the map is no wider
+// than the mainland.
+export const CANARY_SHIFT = { landscape: [100, -160], portrait: [470, 20] };
+let CANARY = CANARY_SHIFT.landscape; // the one in use (chosen by the first map of a map.json)
+const isCanary = (m) => m.p === "35" || m.p === "38";
+let canaryBox = null; // their bounding box in map.json, before the shift: the coast rings inside it move too
+
+function pathOf(rings, unit, closed = true, into = new Path2D(), shift = null) {
   for (const r of rings) {
     const a = decode(r, unit);
-    into.moveTo(a[0], a[1]);
-    for (let i = 2; i < a.length; i += 2) into.lineTo(a[i], a[i + 1]);
+    let dx = 0, dy = 0;
+    if (shift === true || (shift && shift(a))) [dx, dy] = CANARY;
+    into.moveTo(a[0] + dx, a[1] + dy);
+    for (let i = 2; i < a.length; i += 2) into.lineTo(a[i] + dx, a[i + 1] + dy);
     if (closed) into.closePath();
   }
   return into;
 }
+const inCanaryBox = (a) => {
+  const [x0, y0, x1, y1] = canaryBox;
+  for (let i = 0; i < a.length; i += 2) if (a[i] < x0 || a[i] > x1 || a[i + 1] < y0 || a[i + 1] > y1) return false;
+  return true;
+};
+
+/** Move the Canary municipalities' boxes and label points, once per map.json (several maps can share it). */
+function shiftCanaries(data, shift) {
+  if (data.canaryBox) { canaryBox = data.canaryBox; CANARY = data.canaryShift; return; }
+  const can = data.munis.filter(isCanary);
+  canaryBox = data.canaryBox = [Math.min(...can.map((m) => m.b[0])) - 5, Math.min(...can.map((m) => m.b[1])) - 5,
+                                Math.max(...can.map((m) => m.b[2])) + 5, Math.max(...can.map((m) => m.b[3])) + 5];
+  CANARY = data.canaryShift = shift;
+  const [dx, dy] = shift;
+  for (const m of can) {
+    m.b = [m.b[0] + dx, m.b[1] + dy, m.b[2] + dx, m.b[3] + dy];
+    m.l = [m.l[0] + dx, m.l[1] + dy];
+  }
+}
 
 export class MuniMap {
-  constructor(canvas, data) {
+  /** `canary`: "landscape" (default) or "portrait", where the Canary Islands go (see CANARY_SHIFT). */
+  constructor(canvas, data, { canary = "landscape" } = {}) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.data = data;
     const u = data.unit;
     this.n = data.munis.length;
-    this.paths = data.munis.map((m) => pathOf(m.g, u));
+    shiftCanaries(data, CANARY_SHIFT[canary] || CANARY_SHIFT.landscape);
+    this.paths = data.munis.map((m) => pathOf(m.g, u, true, new Path2D(), isCanary(m)));
     this.allMunis = new Path2D();
     this.paths.forEach((p) => this.allMunis.addPath(p));
     this.shared = pathOf(data.shared, u);
-    this.lines = Object.fromEntries(Object.entries(data.lines).map(([k, v]) => [k, pathOf(v, u, false)]));
+    this.lines = Object.fromEntries(Object.entries(data.lines).map(([k, v]) => [k, pathOf(v, u, false, new Path2D(), inCanaryBox)]));
     this.neighbours = data.neighbours.map((n) => ({ n: n.n, l: n.l, path: pathOf(n.g, u) }));
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const m of data.munis) { x0 = Math.min(x0, m.b[0]); y0 = Math.min(y0, m.b[1]); x1 = Math.max(x1, m.b[2]); y1 = Math.max(y1, m.b[3]); }

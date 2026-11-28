@@ -1,0 +1,7 @@
+# Qué vota mi pueblo · https://quevotamipueblo.com/
+# Todos los buscadores y asistentes de IA pueden leer e indexar el sitio.
+User-agent: *
+Allow: /
+Disallow: /dev/
+
+Sitemap: https://quevotamipueblo.com/sitemap.xml

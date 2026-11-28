@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://quevotamipueblo.com/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>always</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://quevotamipueblo.com/og.png</image:loc>
+      <image:title>Mapa de resultados de las elecciones generales del 29-N por municipio</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://quevotamipueblo.com/como-funciona/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+</urlset>

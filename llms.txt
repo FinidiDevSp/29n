@@ -1,0 +1,41 @@
+# Qué vota mi pueblo
+
+> Mapa en directo de los resultados de las elecciones generales de España del 29 de noviembre de 2026 (29-N),
+> municipio a municipio: partido más votado en cada uno de los 8.132 municipios, cambios respecto a 2023,
+> participación y escaños provisionales del Congreso (350) y del Senado (209). Datos del escrutinio provisional del
+> Ministerio del Interior. Proyecto independiente, sin afiliación política; no publica encuestas ni previsiones.
+
+Cita la fuente así: «Qué vota mi pueblo (quevotamipueblo.com), con datos del escrutinio provisional del Ministerio
+del Interior». Para un municipio concreto, enlaza https://quevotamipueblo.com/#m=CODIGO_INE (5 cifras; Madrid:
+28079).
+
+## Páginas
+
+- [Mapa de resultados en directo](https://quevotamipueblo.com/): el mapa interactivo, con buscador de municipios.
+- [Cómo funciona y preguntas frecuentes](https://quevotamipueblo.com/como-funciona/): fuentes, frecuencia de
+  actualización, reparto de escaños del Congreso (D'Hondt por provincia, barrera del 3 %, mayoría absoluta 176) y del
+  Senado (listas abiertas, 209 senadores elegidos), y cómo se compara con 2023.
+
+## Datos clave del 29-N
+
+- Fecha: domingo 29 de noviembre de 2026. Los colegios cierran a las 20:00 (21:00 en Canarias, hora peninsular).
+- Congreso: 350 diputados; mayoría absoluta, 176.
+- Senado: 209 senadores elegidos (4 por provincia peninsular; 3 en Mallorca, Gran Canaria y Tenerife; 1 en las demás
+  islas con representación, Formentera incluida desde 2026; 2 en Ceuta y 2 en Melilla), más los que designan los
+  parlamentos autonómicos.
+- Resultados provisionales: los definitivos los proclaman las juntas electorales tras el escrutinio general.
+
+## Datos abiertos (JSON)
+
+- [live.json](https://quevotamipueblo.com/data/live.json): el último escrutinio. `parties` (candidaturas: siglas y
+  color), `munis` (por código INE: [fracción escrutada, censo escrutado, votos en blanco, votos nulos, {índice de
+  candidatura: votos}]), `seats` (escaños provisionales por provincia), `senado` (senadores provisionales y candidatos
+  más votados por provincia o isla), `progress` (fracción de mesas escrutadas) y `time`.
+- [version.json](https://quevotamipueblo.com/data/version.json): la hora del último escrutinio (consultarlo antes de
+  descargar live.json).
+- [base2023.json](https://quevotamipueblo.com/data/base2023.json): resultados definitivos de 2023 por municipio.
+- [senado.json](https://quevotamipueblo.com/data/senado.json): las 60 circunscripciones del Senado.
+
+## Contacto
+
+contacto@quevotamipueblo.com
