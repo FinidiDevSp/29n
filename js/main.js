@@ -1,6 +1,6 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=a5c54b5657";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=a5c54b5657";
-import { makeSim } from "./sim.js?v=a5c54b5657";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=2649470ad1";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=2649470ad1";
+import { makeSim } from "./sim.js?v=2649470ad1";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -15,7 +15,7 @@ const TURNOUT = { ramp: ["#132238", "#1d4e89", "#3b82c4", "#7fb3ff", "#e6f0ff"].
 const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 
-const [geo, base] = await Promise.all([fetch("data/map.json?v=a5c54b5657").then((r) => r.json()), fetch("data/base2023.json?v=a5c54b5657").then((r) => r.json())]);
+const [geo, base] = await Promise.all([fetch("data/map.json?v=2649470ad1").then((r) => r.json()), fetch("data/base2023.json?v=2649470ad1").then((r) => r.json())]);
 const prev = prepare2023(geo, base);
 // the candidacies' year: a simulation and live.py --test-2023 (year: 2023) replay 2023's, the live map has 2026's
 let YEAR = SIM ? 2023 : 2026;
@@ -99,6 +99,7 @@ function render(snap, animate = true) {
   if (!$("drawer").hidden) renderDrawer();
   if (!$("rank").hidden) renderRank();
   if (!$("pact").hidden) renderPact();
+  if (KIOSK) tour.say?.();
 }
 
 function ranked() {
@@ -959,15 +960,20 @@ function kioskNext() {
     if (!tour.fixedMode) setMode(tour.loop % 2 ? "change" : "winner");
     tour.loop++;
     select(-1); map.reset();
-    const n = state.mode === "change" ? changes().n : 0;
-    caption(what(), `España · ${pct(state.snap.progress)} escrutado` +
-      (n ? ` · <span class="hl">${nf.format(n)} municipios cambian de ganador</span>` : ""));
+    tour.say = () => {
+      const n = state.mode === "change" ? changes().n : 0;
+      caption(what(), `España · ${pct(state.snap.progress)} escrutado` +
+        (n ? ` · <span class="hl">${nf.format(n)} municipios cambian de ganador</span>` : ""));
+    };
   } else if (step === 1) {
     const c = hotCommunity();
     if (!c) return kioskNext();
     tour.lastComm = c.k;
     select(-1); map.zoomToBounds(communityBounds[c.k], 0.9);
-    caption(what(), geo.communities[c.k] + (c.changes ? ` · <span class="hl">${nf.format(c.changes)} municipios cambian de ganador</span>` : ""));
+    tour.say = () => {
+      const n = geo.munis.reduce((s, m, i) => s + (geo.provinces[m.p]?.k === c.k && state.win26[i] && prev[i] && state.win26[i].id !== prev[i].win), 0);
+      caption(what(), geo.communities[c.k] + (n ? ` · <span class="hl">${nf.format(n)} municipios cambian de ganador</span>` : ""));
+    };
   } else {
     const i = cityOfTheMoment();
     if (i < 0) return kioskNext();
@@ -975,11 +981,15 @@ function kioskNext() {
     state.selected = i; map.selected = i;
     if (!VERTICAL) renderCard(i);
     map.zoomTo(geo.munis[i].b, 1400);
-    const { agg, snap } = state, p = snap.parties[agg.mWin[i]], before = prev[i], now = state.win26[i];
-    const turn = before && now && now.id !== before.win ? ` · <span class="hl">antes ${before.winName}</span>` : "";
-    caption(`${geo.munis[i].n} · ${provName(geo.munis[i])} · escrutado ${pct(agg.mFrac[i], 0)}`,
-      `Gana <i style="background:${p.c}"></i>${p.n} ${pct(agg.mShare[i])}${turn}`);
+    tour.say = () => {
+      const { agg, snap } = state, p = snap.parties[agg.mWin[i]], before = prev[i], now = state.win26[i];
+      if (!p) return;
+      const turn = before && now && now.id !== before.win ? ` · <span class="hl">antes ${before.winName}</span>` : "";
+      caption(`${geo.munis[i].n} · ${provName(geo.munis[i])} · escrutado ${pct(agg.mFrac[i], 0)}`,
+        `Gana <i style="background:${p.c}"></i>${p.n} ${pct(agg.mShare[i])}${turn}`);
+    };
   }
+  tour.say(); // and again with each new snapshot (render)
   tour.timer = setTimeout(kioskNext, DWELL);
 }
 function startKiosk() {
