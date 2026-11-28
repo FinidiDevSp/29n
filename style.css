@@ -195,6 +195,30 @@ body.sim .drawer { top: 27px; } /* below the SIMULACIÓN / PRUEBA stripe */
 .rk i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 3px; }
 .rk-empty { color: var(--faint); font-size: 12px; padding: 4px 0; }
 
+/* pacts calculator */
+.pact-parties { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+.pact-parties button { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.06); border: 1px solid var(--line);
+                       border-radius: 16px; padding: 5px 11px; cursor: pointer; font-size: 12.5px; color: #c7d2df; }
+.pact-parties button i { width: 10px; height: 10px; border-radius: 2px; }
+.pact-parties button b { font-weight: 800; color: #fff; }
+.pact-parties button.on { background: #eef2f7; color: #0b1420; border-color: #eef2f7; }
+.pact-parties button.on b { color: #0b1420; }
+.pact-sum { font-size: 22px; font-weight: 800; letter-spacing: -.01em; margin: 4px 0; }
+.pact-verdict { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.pact-verdict.ok { color: #5fd39b; } .pact-verdict.no { color: #ffd23f; }
+.pact-bar { position: relative; height: 20px; background: rgba(255,255,255,.08); border-radius: 4px; display: flex; margin: 18px 0 6px; }
+.pact-bar div { height: 100%; transition: width .4s ease; }
+.pact-bar .majority-mark { top: -6px; bottom: -6px; }
+.pact-tools { display: flex; gap: 8px; margin: 10px 0; }
+.pact-tools button { background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer;
+                     font-size: 12px; color: #c7d2df; }
+.pact-tools button:hover { background: #eef2f7; color: #0b1420; }
+.pact-combos button { display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; text-align: left; background: none; border: 0;
+                      border-bottom: 1px solid rgba(255,255,255,.05); padding: 6px 2px; cursor: pointer; font-size: 12.5px; }
+.pact-combos button:hover { background: rgba(255,255,255,.05); }
+.pact-combos i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 4px 0 0; }
+.pact-combos b { font-weight: 800; }
+
 .tooltip { position: fixed; z-index: 6; pointer-events: none; background: var(--glass-strong); border: 1px solid var(--line);
            border-radius: 8px; padding: 8px 10px; font-size: 12px; backdrop-filter: blur(10px); max-width: 260px; }
 .tooltip b { font-size: 13px; }

@@ -1,6 +1,6 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=eef71d1660";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=eef71d1660";
-import { makeSim } from "./sim.js?v=eef71d1660";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=a5c54b5657";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=a5c54b5657";
+import { makeSim } from "./sim.js?v=a5c54b5657";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -15,7 +15,7 @@ const TURNOUT = { ramp: ["#132238", "#1d4e89", "#3b82c4", "#7fb3ff", "#e6f0ff"].
 const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 
-const [geo, base] = await Promise.all([fetch("data/map.json?v=eef71d1660").then((r) => r.json()), fetch("data/base2023.json?v=eef71d1660").then((r) => r.json())]);
+const [geo, base] = await Promise.all([fetch("data/map.json?v=a5c54b5657").then((r) => r.json()), fetch("data/base2023.json?v=a5c54b5657").then((r) => r.json())]);
 const prev = prepare2023(geo, base);
 // the candidacies' year: a simulation and live.py --test-2023 (year: 2023) replay 2023's, the live map has 2026's
 let YEAR = SIM ? 2023 : 2026;
@@ -98,6 +98,7 @@ function render(snap, animate = true) {
   if (state.selected >= 0) renderCard(state.selected);
   if (!$("drawer").hidden) renderDrawer();
   if (!$("rank").hidden) renderRank();
+  if (!$("pact").hidden) renderPact();
 }
 
 function ranked() {
@@ -280,7 +281,6 @@ function renderDrawer() {
   $("flows").innerHTML = `<h4>Municipios que cambian de ganador · ${nf.format(n)}</h4>` +
     flows.slice(0, 12).map((f) => `<div class="flow"><span><i style="background:${f.fromC}"></i>${f.from} → <i style="background:${f.toC}"></i>${f.to}</span><b>${nf.format(f.n)}</b></div>`).join("");
 }
-$("detail-toggle").onclick = () => { $("drawer").hidden = !$("drawer").hidden; $("rank").hidden = true; if (!$("drawer").hidden) renderDrawer(); };
 $("drawer-close").onclick = () => ($("drawer").hidden = true);
 
 // ------------------------------------------------------------------------------------------------- rankings
@@ -372,8 +372,132 @@ function renderRank() {
   $("rank-body").querySelectorAll("button[data-img]").forEach((b) => (b.onclick = () => exportRank(state.rankData.find((s) => s.id === b.dataset.img))));
   $("rank-space")?.addEventListener("change", (e) => { state.rankSpace = e.target.value; renderRank(); });
 }
-$("rank-toggle").onclick = () => { $("rank").hidden = !$("rank").hidden; $("drawer").hidden = true; if (!$("rank").hidden) renderRank(); };
-$("rank-close").onclick = () => ($("rank").hidden = true);
+// the side panels: one at a time
+const PANELS = { drawer: () => renderDrawer(), rank: () => renderRank(), pact: () => renderPact() };
+function togglePanel(id, open = $(id).hidden) {
+  for (const k in PANELS) $(k).hidden = k !== id || !open;
+  if (open) PANELS[id]();
+  writeHash();
+}
+$("detail-toggle").onclick = () => togglePanel("drawer");
+$("rank-toggle").onclick = () => togglePanel("rank");
+$("pact-toggle").onclick = () => togglePanel("pact");
+$("rank-close").onclick = () => togglePanel("rank", false);
+$("pact-close").onclick = () => togglePanel("pact", false);
+
+// the legend right under the column of views (it grows with the tools)
+function placeLegend() {
+  if (KIOSK || innerWidth < 900) return;
+  const top = $("views").getBoundingClientRect().bottom + 12;
+  $("legend").style.top = `${top}px`;
+  $("legend").style.maxHeight = `${Math.max(80, innerHeight - top - 200)}px`;
+}
+addEventListener("resize", placeLegend);
+
+// ------------------------------------------------------------------------------------------------- pacts
+//
+// Seats of the moment; the chosen parties by name (their order changes between fetches). Minimal coalitions: those
+// that reach 176 and stop reaching it without any one of their members. Arithmetic only.
+
+const MAJ = 176;
+state.pact = new Set();
+function seatsNow() {
+  return ranked().filter((p) => p.seats > 0).sort((a, b) => ideology(a.n) - ideology(b.n));
+}
+function minimalCoalitions(list) {
+  const n = Math.min(list.length, 16), out = [];
+  for (let mask = 1; mask < 1 << n; mask++) {
+    let sum = 0, min = Infinity, size = 0;
+    for (let k = 0; k < n; k++) if (mask & (1 << k)) { sum += list[k].seats; min = Math.min(min, list[k].seats); size++; }
+    if (sum >= MAJ && sum - min < MAJ) out.push({ mask, sum, size });
+  }
+  return out.sort((a, b) => a.size - b.size || a.sum - b.sum).slice(0, 10)
+    .map((c) => ({ ...c, parties: list.filter((_, k) => c.mask & (1 << k)) }));
+}
+function pactSummary(list = seatsNow()) {
+  const chosen = list.filter((p) => state.pact.has(p.n)), sum = chosen.reduce((s, p) => s + p.seats, 0);
+  const verdict = !chosen.length ? "" : sum >= MAJ ? `Mayoría absoluta: ${sum - MAJ + 1 === 1 ? "justo" : `${sum - MAJ} de margen`}`
+    : `Faltan ${MAJ - sum} para la mayoría absoluta`;
+  return { chosen, sum, verdict, ok: sum >= MAJ };
+}
+function renderPact() {
+  const list = seatsNow(); // a chosen party with no seats yet stays chosen (a link opened early in the night)
+  const { chosen, sum, verdict, ok } = pactSummary(list);
+  const combos = minimalCoalitions([...list].sort((a, b) => b.seats - a.seats));
+  $("pact-body").innerHTML = !list.length ? `<p class="rk-empty">Aún no hay escaños asignados.</p>` : `
+    <div class="pact-parties">${list.map((p) => `<button data-n="${p.n}" class="${state.pact.has(p.n) ? "on" : ""}"><i style="background:${p.c}"></i>${p.n} <b>${p.seats}</b></button>`).join("")}</div>
+    <div class="pact-sum">${chosen.length ? `${chosen.map((p) => p.n).join(" + ")} = ${sum}` : "Elige partidos"}</div>
+    <div class="pact-verdict ${ok ? "ok" : "no"}">${verdict}</div>
+    <div class="pact-bar">${chosen.map((p) => `<div style="width:${(p.seats / 350) * 100}%;background:${p.c}" title="${p.n}: ${p.seats}"></div>`).join("")}<div class="majority-mark"><span>176</span></div></div>
+    <div class="pact-tools"><button id="pact-clear">Vaciar</button><button id="pact-share">🔗 Enlace</button><button id="pact-image" ${chosen.length ? "" : "disabled"}>⬇ Imagen</button></div>
+    <h4>Combinaciones mínimas que suman ${MAJ}</h4>
+    <p class="sub rank-note">Ningún partido sobra: sin cualquiera de ellos no llegan. Primero las de menos partidos.</p>
+    <div class="pact-combos">${combos.map((c) => `<button data-c="${c.parties.map((p) => p.n).join("|")}"><span>${c.parties.map((p) => `<i style="background:${p.c}"></i>${p.n}`).join(" + ")}</span><b>${c.sum}</b></button>`).join("") ||
+      `<p class="rk-empty">Ninguna: hace falta sumar más de ${list.length} partidos.</p>`}</div>
+    <p class="source">La investidura necesita mayoría absoluta (${MAJ}) en la primera votación; en la segunda basta con más síes que noes.
+      Escaños: reparto provisional del momento.</p>`;
+  $("pact-body").querySelectorAll(".pact-parties button").forEach((b) => (b.onclick = () => {
+    state.pact.has(b.dataset.n) ? state.pact.delete(b.dataset.n) : state.pact.add(b.dataset.n);
+    renderPact(); writeHash();
+  }));
+  $("pact-body").querySelectorAll(".pact-combos button").forEach((b) => (b.onclick = () => {
+    state.pact = new Set(b.dataset.c.split("|")); renderPact(); writeHash();
+  }));
+  if ($("pact-clear")) {
+    $("pact-clear").onclick = () => { state.pact.clear(); renderPact(); writeHash(); };
+    $("pact-share").onclick = async () => {
+      const url = shareLink(-1);
+      try { await navigator.clipboard.writeText(url); toast("Enlace copiado"); } catch { prompt("Copia el enlace:", url); }
+    };
+    $("pact-image").onclick = exportPact;
+  }
+}
+
+/** The pact as an image (1080×1350): the sum in big, the bar against 176 and the parties. */
+function exportPact() {
+  const { chosen, sum, verdict, ok } = pactSummary();
+  if (!chosen.length) return;
+  const W = 1080, H = 1350, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d"), { snap } = state;
+  const g = ctx.createRadialGradient(W * 0.7, H * 0.2, 0, W * 0.7, H * 0.2, H);
+  g.addColorStop(0, THEME.sea1); g.addColorStop(1, THEME.sea0);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const y = paintStripe(ctx, W, snap);
+  paintKicker(ctx, snap, 56, y + 70);
+  ctx.textAlign = "left"; ctx.fillStyle = "#eef2f7"; ctx.font = `700 60px Georgia, serif`;
+  ctx.fillText("Calculadora de pactos", 56, y + 150);
+  ctx.fillStyle = "#93a3b8"; ctx.font = `500 23px ${sans}`;
+  ctx.fillText(`Escaños provisionales · ${pct(snap.progress)} escrutado, ${clock(snap.time)} h`, 56, y + 196, W - 112);
+  // the sum
+  let size = 76;
+  const text = chosen.map((p) => p.n).join(" + ");
+  do { ctx.font = `800 ${size}px ${sans}`; size -= 4; } while (ctx.measureText(text).width > W - 112 && size > 34);
+  ctx.fillStyle = "#ffffff"; ctx.fillText(text, 56, y + 330);
+  ctx.font = `800 170px ${sans}`; ctx.fillText(String(sum), 56, y + 520);
+  const sw = ctx.measureText(String(sum)).width;
+  ctx.font = `600 36px ${sans}`; ctx.fillStyle = "#93a3b8"; ctx.fillText("escaños", 56 + sw + 20, y + 520);
+  ctx.font = `800 40px ${sans}`; ctx.fillStyle = ok ? "#5fd39b" : "#ffd23f"; ctx.fillText(verdict, 56, y + 600, W - 112);
+  // the bar
+  const bx = 56, bw = W - 112, by = y + 680;
+  ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(bx, by, bw, 56);
+  let x = bx;
+  for (const p of chosen) { const w = (p.seats / 350) * bw; ctx.fillStyle = p.c; ctx.fillRect(x, by, Math.max(0, w - 2), 56); x += w; }
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(bx + bw * (MAJ / 350) - 2, by - 14, 4, 84);
+  ctx.textAlign = "center"; ctx.font = `800 24px ${sans}`; ctx.fillText(`${MAJ} · mayoría absoluta`, bx + bw * (MAJ / 350), by - 24);
+  // the parties
+  ctx.textAlign = "left";
+  chosen.forEach((p, k) => {
+    const cx = 56 + (k % 3) * ((W - 112) / 3), cy = by + 160 + Math.floor(k / 3) * 110;
+    ctx.fillStyle = p.c; ctx.fillRect(cx, cy - 38, 18, 18);
+    ctx.fillStyle = "#c7d2df"; ctx.font = `600 26px ${sans}`; ctx.fillText(p.n, cx + 28, cy - 21, (W - 112) / 3 - 40);
+    ctx.fillStyle = "#ffffff"; ctx.font = `800 54px ${sans}`; ctx.fillText(String(p.seats), cx, cy + 34);
+  });
+  ctx.fillStyle = "#5d6e84"; ctx.font = `400 19px ${sans}`;
+  ctx.fillText("Solo aritmética: la suma de escaños no presupone ningún acuerdo.", 56, H - 66, W - 112);
+  paintFooter(ctx, W, H, snap);
+  download(cv, `${fileStem(snap)}-pacto-${chosen.map((p) => norm(p.n).replace(/[^a-z0-9]+/g, "")).join("-")}.png`);
+}
 
 // ------------------------------------------------------------------------------------------------- interaction
 
@@ -429,6 +553,7 @@ function hashOf(i = state.selected) {
   if (state.mode !== "winner" && state.snap) h.push(`v=${encodeURIComponent(modeKey(state.mode)).replace(/%3A/g, ":")}`);
   const pl = map.place;
   if (i < 0 && pl.zoom > 1.15) h.push(`z=${pl.zoom.toFixed(2)}/${Math.round(pl.cx)}/${Math.round(pl.cy)}`);
+  if (!$("pact").hidden && state.pact.size) h.push(`pacto=${[...state.pact].map(encodeURIComponent).join(",")}`);
   return h.join("&");
 }
 function writeHash() {
@@ -448,6 +573,7 @@ function readHash() {
     if ([zoom, cx, cy].every(isFinite)) map.place = { zoom: clamp(zoom, 0.7, 60), cx, cy };
   }
   if (state.snap) { map.setColors(colors(), 0); renderLegend(); fillPartySelect(); }
+  if (h.has("pacto")) { state.pact = new Set(h.get("pacto").split(",").map(decodeURIComponent)); togglePanel("pact", true); }
 }
 addEventListener("hashchange", readHash);
 
@@ -906,6 +1032,7 @@ if (SIM) {
   $("sim-new").onclick = () => start(Date.now());
   start(+(params.get("seed") || Date.now()));
   readHash();
+  placeLegend();
   if (KIOSK) startKiosk();
 } else {
   $("badge").textContent = "En directo";
@@ -919,7 +1046,8 @@ if (SIM) {
   const poll = async () => {
     try {
       let key = Date.now();
-      const v = await fetch(`data/version.json?t=${Math.floor(Date.now() / POLL_MS)}`).catch(() => null);
+      // no-cache: the browser always asks again (the CDN answers from its copy of this 30-s URL)
+      const v = await fetch(`data/version.json?t=${Math.floor(Date.now() / POLL_MS)}`, { cache: "no-cache" }).catch(() => null);
       if (v?.ok) {
         const ver = await v.json();
         if (ver.time === last) return;
@@ -935,6 +1063,7 @@ if (SIM) {
   await poll();
   if (!state.snap) render({ mode: "live", time: new Date().toISOString(), progress: 0, parties: [], munis: {} }, false);
   readHash();
+  placeLegend();
   if (KIOSK) startKiosk();
   setInterval(poll, POLL_MS);
 }
