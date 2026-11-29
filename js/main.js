@@ -1,7 +1,7 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=09a6d2985b";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=09a6d2985b";
-import { makeSim } from "./sim.js?v=09a6d2985b";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=09a6d2985b";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=bde09e28de";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=bde09e28de";
+import { makeSim } from "./sim.js?v=bde09e28de";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=bde09e28de";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -19,8 +19,8 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=09a6d2985b").then((r) => r.json()), fetch("data/base2023.json?v=09a6d2985b").then((r) => r.json()),
-  fetch("data/senado.json?v=09a6d2985b").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=bde09e28de").then((r) => r.json()), fetch("data/base2023.json?v=bde09e28de").then((r) => r.json()),
+  fetch("data/senado.json?v=bde09e28de").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 const prev = prepare2023(geo, base);
@@ -1002,7 +1002,11 @@ function tooltipHtml(i) {
 $("map").addEventListener("pointerleave", () => { $("tooltip").hidden = true; map.hover = -1; map.draw(); });
 $("map").addEventListener("pick", (e) => select(map.hit(e.detail.x, e.detail.y)));
 
-document.querySelectorAll(".views button[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+document.querySelectorAll(".views button[data-mode]").forEach((b) => b.addEventListener("click", () => {
+  // before the first votes only 2023's winner makes sense; the other views say when they turn on
+  if (state.preview && b.dataset.mode !== "winner") return toast(`«${b.textContent.trim()}» se activa con los primeros datos del 29-N, a las 20:00`);
+  setMode(b.dataset.mode);
+}));
 $("party-mode").addEventListener("change", (e) => e.target.value !== "" && setMode(+e.target.value));
 function markMode(mode) {
   state.mode = mode;

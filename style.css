@@ -81,6 +81,15 @@ body.sim .views { top: 136px; }
 .views button:hover, .views select:hover { border-color: rgba(200,220,245,.35); color: #fff; }
 .views .on, .views select.on, .views .on:hover { background: #eef2f7; color: #0b1420; border-color: #eef2f7; }
 .views .sep { height: 6px; }
+/* section titles of the left column: what each group is for */
+.views .grp { font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--faint, #8593a5);
+              padding: 2px 2px 0; line-height: 12px; text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+.views .grp:first-child { padding-top: 0; }
+.views .grp .soon { display: none; text-transform: none; letter-spacing: 0; font-weight: 600; }
+body.preview .views .grp .soon { display: inline; }
+/* before the first votes the views are there, dimmed: a click says when they turn on */
+body.preview .views button[data-mode]:not(.on) { opacity: .5; }
+body.preview .views button[data-mode]:not(.on):hover { opacity: .75; }
 .views .tool { font-size: 12px; padding: 7px 10px; color: var(--muted); }
 .views .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .views .tools .wide { grid-column: 1 / -1; }
@@ -404,7 +413,7 @@ body.preview .waiting { top: auto; bottom: calc(var(--legend-b, 160px) + 6px); t
 body.preview .waiting strong { font-size: 15px; }
 body.preview .waiting .cd { font-size: 14px; color: var(--ink); }
 body.preview .waiting .cd b { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
-body.preview .views button[data-mode], body.preview #party-mode { display: none; }
+body.preview #party-mode { display: none; }
 body.light.preview .waiting { box-shadow: 0 10px 30px rgba(20,40,70,.18); }
 .card .share a { flex: 1; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.08); border: 1px solid var(--line);
                  border-radius: 7px; padding: 7px 10px; font-size: 12.5px; font-weight: 600; color: inherit; text-decoration: none; }
@@ -416,6 +425,9 @@ body.light .card .share a { background: rgba(20,40,70,.06); }
           font-size: 12px; color: #c7d2df; white-space: nowrap; }
 .social a { display: inline-flex; align-items: center; gap: 6px; color: #eef2f7; text-decoration: none; font-weight: 600; }
 .social a:hover span { text-decoration: underline; }
+body.kiosk .social .patreon, body.vertical .social .patreon,
+body.kiosk .social .info, body.vertical .social .info { display: none; } /* not in the recordings */
+.social a.info { color: #c7d2df; font-weight: 500; }
 .visitors { display: inline-flex; align-items: center; gap: 5px; }
 .visitors[hidden] { display: none; }
 .visitors i { width: 7px; height: 7px; border-radius: 50%; background: #eef2f7; animation: pulse 1.6s infinite; }
@@ -566,7 +578,8 @@ body.vertical .waiting strong { font-size: calc(17 * var(--u)); }
   body:not(.vertical) .views > * { flex: none; white-space: nowrap; padding: 7px 11px; font-size: 12.5px; border-radius: 16px; }
   body:not(.vertical) .views .tool { font-size: 12px; padding: 7px 11px; color: #c7d2df; background: var(--glass);
                                      border: 1px solid var(--line); }
-  body:not(.vertical) .views .sep, body:not(.vertical) .views #contact { display: none; }
+  body:not(.vertical) .views .sep, body:not(.vertical) .views #contact, body:not(.vertical) .views .grp { display: none; }
+  body.preview:not(.vertical) .views button[data-mode]:not(.on) { display: none; } /* one row: the tools first until 20:00 */
   body:not(.vertical) .views .tools, body:not(.vertical) .views .links { display: contents; }
   .social { gap: 8px; padding: 0 9px; font-size: 11px; }
   .social a span, .visitors > span { display: none; }
