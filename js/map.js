@@ -5,8 +5,8 @@
 //
 // Effects (one animation loop, `animate`): the map rises from the sea in a wave from the centre (`reveal`), colours
 // pour in municipality by municipality with a flash where something changed (`setColors` with `delay` and `flash`),
-// rings spread from the municipalities that turn (`ripple`), the selected one glows and pulses. Two optional layers:
-// a 2023 | 2026 curtain (`compare`) and circles sized by votes (`bubbles`). Effects only on the screen: the exported
+// rings spread from the municipalities that turn (`ripple`), the selected one glows and pulses. Three optional layers:
+// a 2023 | 2026 curtain (`compare`), circles sized by votes (`bubbles`) and swing arrows (`arrows`). Effects only on the screen: the exported
 // images paint the still map. `prefers-reduced-motion` turns them off.
 
 export const THEME = {
@@ -141,6 +141,7 @@ export class MuniMap {
     this.ripples = [];
     this.compare = null; // {colors, x}: 2023 on the left of x (a fraction of the width), the shown colours on the right
     this.bubbles = null; // {r: radius in px at the fitted zoom per municipality, c: colours, order, t0}
+    this.arrows = null; // {dx, dy: px at the fitted zoom per municipality, c: colours, order, w: votes, t0}
     this.intro = null; // time the reveal started: lines and labels fade in with it
     this.groupCache = new WeakMap(); // colours array → fills grouped by colour
     this.colorVersion = 0; // bumped whenever `shown` changes
@@ -345,6 +346,13 @@ export class MuniMap {
     this.bubbles = this.bubbleLayer(values, colors, grow ? performance.now() : 0);
     if (grow) this.animate("bubbles", (now) => now - (this.bubbles?.t0 ?? 0) < 900); else this.draw();
   }
+  /** Arrows from each municipality ({dx, dy, c, order, w}: see `arrows`; `w`, votes: the small ones only zoomed in), drawn over the colours; null to remove them. */
+  setArrows(layer) {
+    if (!layer) { if (this.arrows) { this.arrows = null; this.draw(); } return; }
+    const grow = !this.arrows && !REDUCED;
+    this.arrows = { ...layer, t0: grow ? performance.now() : 0 };
+    if (grow) this.animate("arrows", (now) => now - (this.arrows?.t0 ?? 0) < 900); else this.draw();
+  }
   bubbleLayer(values, colors, t0 = 0) {
     const k = 30 / Math.sqrt(2.2e6); // Madrid's 2.2 million votes: 30 px at the fitted zoom
     const r = Float32Array.from(values, (v) => (v > 0 ? Math.sqrt(v) * k : 0));
@@ -447,6 +455,7 @@ export class MuniMap {
     ctx.strokeStyle = T.coast; ctx.lineWidth = 1.0 * px; ctx.stroke(this.lines.coast);
     ctx.globalAlpha = 1;
     if (this.bubbles) this.paintBubbles(ctx, s, px, fx ? clamp01((now - this.bubbles.t0) / 900) : 1);
+    if (this.arrows) this.paintArrows(ctx, s, px, fx ? clamp01((now - this.arrows.t0) / 900) : 1);
     if (focus) {
       if (hover >= 0 && hover !== sel) {
         ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.4 * px; ctx.stroke(this.paths[hover]);
@@ -531,6 +540,26 @@ export class MuniMap {
       ctx.fillStyle = rgbCss(c[i], 0.86); ctx.fill();
       if (R > 2) ctx.stroke();
     }
+  }
+
+  /** Arrows (the swing between two parties): a shaft and an open head, longer the bigger the swing; they grow in. */
+  paintArrows(ctx, s, px, grow) {
+    const { dx, dy, c, order, w } = this.arrows, zoom = s / this.fitScale, munis = this.data.munis;
+    const k = Math.sqrt(Math.max(0.5, zoom)) * easeOut(grow), minVotes = w ? 2500 / (zoom * zoom) : 0; // all of them from ×5
+    ctx.save();
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const i of order) {
+      const X = dx[i] * k, Y = dy[i] * k, L = Math.hypot(X, Y);
+      if (L < 1.5 || !c[i] || (w && w[i] < minVotes)) continue;
+      const x0 = munis[i].l[0], y0 = munis[i].l[1], x1 = x0 + X * px, y1 = y0 + Y * px;
+      const ux = X / L, uy = Y / L, h = Math.min(6, 1.5 + 0.3 * L) * px, hw = h * 0.6;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
+      ctx.moveTo(x1 - ux * h - uy * hw, y1 - uy * h + ux * hw); ctx.lineTo(x1, y1); ctx.lineTo(x1 - ux * h + uy * hw, y1 - uy * h - ux * hw);
+      ctx.strokeStyle = rgbCss(c[i], 0.92); ctx.lineWidth = Math.min(2, 0.7 + L / 22) * px;
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   paintRipples(ctx, { s, ox, oy }, now, ui) {
