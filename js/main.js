@@ -1,7 +1,7 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=17d4482fa6";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=17d4482fa6";
-import { makeSim } from "./sim.js?v=17d4482fa6";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=17d4482fa6";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=0eeb712970";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=0eeb712970";
+import { makeSim } from "./sim.js?v=0eeb712970";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=0eeb712970";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -19,8 +19,8 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=17d4482fa6").then((r) => r.json()), fetch("data/base2023.json?v=17d4482fa6").then((r) => r.json()),
-  fetch("data/senado.json?v=17d4482fa6").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=0eeb712970").then((r) => r.json()), fetch("data/base2023.json?v=0eeb712970").then((r) => r.json()),
+  fetch("data/senado.json?v=0eeb712970").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 const prev = prepare2023(geo, base);
@@ -363,6 +363,39 @@ function chamber() {
     counted: list.reduce((n, p) => n + (p.seats || 0), 0), y2023: s.y2023 };
 }
 
+// Seats against 2023 (Congress), by «espacio» (model.js), since candidacies merged, split or changed name. A space
+// that is mostly one 2026 candidacy (PP with UPN-PP: 98 %) shows its difference on it; one split among several of
+// similar weight (the alternative left: FA, Compromís…) is compared as a whole, in the note above the parties.
+const SEATS_2023 = (() => {
+  if (!PREV) return null;
+  const m = new Map();
+  PREV.parties.forEach((p, i) => {
+    if (!PREV.seats[i]) return;
+    const k = space(p.n, 2023), e = m.get(k) || { seats: 0, names: [] };
+    e.seats += PREV.seats[i]; e.names.push(p.n); m.set(k, e);
+  });
+  return m;
+})();
+function vs2023(ch) {
+  if (!SEATS_2023 || ch.senate || ch.y2023) return null;
+  const groups = new Map();
+  for (const p of ch.list) { const k = space(p.n, YEAR); (groups.get(k) ?? groups.set(k, []).get(k)).push(p); }
+  const per = new Map(), wholes = [];
+  for (const [k, ps] of groups) {
+    const now = ps.reduce((a, p) => a + (p.seats || 0), 0), was = SEATS_2023.get(k);
+    if (!now && !was) continue;
+    const top = ps.reduce((a, p) => ((p.seats || 0) > (a.seats || 0) ? p : a));
+    const together = ps.filter((p) => p.seats > 0).map((p) => p.n);
+    const title = (d) => `${together.join(" + ") || top.n}: ${now} escaños; en 2023 ${was ? `${was.names.join(" + ")}: ${was.seats}` : "no tenía"} (${d})`.replace(/"/g, "&quot;");
+    if (!was) { if (now) per.set(top.n, { d: now, title: `${together.join(" + ")}: ${now} escaños; sin escaños en 2023`.replace(/"/g, "&quot;") }); continue; }
+    const d = now - was.seats, ds = d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "igual";
+    if (ps.length === 1 || (top.seats || 0) >= 0.8 * now) per.set(top.n, { d, title: title(ds) });
+    else wholes.push({ label: SPACE_LABEL[k] || k, now, was: was.seats, wasNames: was.names, d, ds, title: title(ds) });
+  }
+  return { per, wholes };
+}
+const v23 = (x) => !x ? "" : `<span class="v23 ${x.d > 0 ? "up" : x.d < 0 ? "down" : "eq"}" title="${x.title}">${x.d > 0 ? `+${x.d}` : x.d < 0 ? `−${-x.d}` : "="}</span>`;
+
 // the +/− of each party's seats stays a few seconds after it changes (per chamber, by party name)
 const seatDelta = { congreso: new Map(), senado: new Map() }, seatLast = { congreso: null, senado: null };
 const DELTA_MS = 9000;
@@ -394,10 +427,13 @@ function renderSeats() {
     if (!x || now - x.t > DELTA_MS || REDUCED) return "";
     return `<em class="dl" style="animation-delay:-${Math.round(now - x.t)}ms">${x.d > 0 ? "+" : "−"}${Math.abs(x.d)}</em>`;
   };
-  $("seats-note").textContent = ch.y2023 ? (ch.senate ? `Senado de 2023: ${ch.counted} senadores elegidos · el 29-N, desde las 20:00` : "Congreso de 2023 (23-J) · el 29-N, desde las 20:00")
-    : ch.senate ? `${ch.counted} de ${ch.size} senadores elegidos hoy · provisional` : "";
+  const cmp = ch.counted ? vs2023(ch) : null;
+  const wholes = cmp?.wholes.map((w) => `<span class="vs-key" title="${w.title}">${w.label.replace("Izquierda", "Izq.")} ${w.now} ${v23(w)}</span>`).join(" · ");
+  $("seats-note").innerHTML = ch.y2023 ? (ch.senate ? `Senado de 2023: ${ch.counted} senadores elegidos · el 29-N, desde las 20:00` : "Congreso de 2023 (23-J) · el 29-N, desde las 20:00")
+    : ch.senate ? `${ch.counted} de ${ch.size} senadores elegidos hoy · provisional`
+    : cmp ? `<span class="vs-key">▲▼ escaños vs 2023</span>${wholes ? ` · ${wholes}` : ""}` : "";
   $("seats-parties").innerHTML = ch.list.slice(0, 9).map((p) => `<div class="sp"><i style="background:${p.c}"></i><span class="n">${p.n}</span>
-      <span class="s">${p.seats || 0}${badge(p.n)}</span>${p.share != null ? `<span class="p">${pct(p.share)}</span>` : ""}</div>`).join("") ||
+      <span class="s">${p.seats || 0}${badge(p.n)}</span>${v23(cmp?.per.get(p.n))}${p.share != null ? `<span class="p">${pct(p.share)}</span>` : ""}</div>`).join("") ||
     `<div class="sp"><span class="p">${ch.senate ? "Aún no hay senadores asignados" : "Sin votos escrutados todavía · mayoría absoluta: 176 escaños"}</span></div>`;
 }
 
@@ -664,7 +700,7 @@ function select(i, zoom = false) {
   state.selected = i;
   map.selected = i;
   document.title = i < 0 ? TITLE : `${geo.munis[i].n}: resultados de las elecciones generales del 29-N · Qué vota mi pueblo`;
-  if (i < 0) { $("card").hidden = true; map.draw(); writeHash(); return; }
+  if (i < 0) { $("card").hidden = true; $("card").classList.remove("full"); map.draw(); writeHash(); return; }
   renderCard(i);
   // GoatCounter (public site only): which municipalities people open, as events «municipio/Nombre (Provincia)»
   if (!KIOSK) window.goatcounter?.count?.({ path: `municipio/${geo.munis[i].n} (${provName(geo.munis[i])})`, title: geo.munis[i].n, event: true });
@@ -723,10 +759,12 @@ function renderDrawer() {
   const { agg } = state, list = ranked(), all = state.moreParties, allFlows = state.moreFlows;
   $("majority-line").innerHTML = ch.y2023 ? `Congreso elegido en 2023 (23-J) · mayoría absoluta 176 · el 29-N, desde las 20:00`
     : `<b>${colors.length}</b> de 350 escaños asignados · mayoría absoluta 176`;
-  $("party-head").innerHTML = `<tr><th></th><th>Partido</th><th class="num">Votos</th><th class="num">%</th><th class="num">Esc.</th></tr>`;
+  const cmp = ch.counted ? vs2023(ch) : null, cols = cmp ? 6 : 5;
+  $("party-head").innerHTML = `<tr><th></th><th>Partido</th><th class="num">Votos</th><th class="num">%</th><th class="num">Esc.</th>${cmp ? `<th class="num" title="Escaños frente a 2023">vs 23</th>` : ""}</tr>`;
   $("party-rows").innerHTML = list.slice(0, all ? 30 : 8).map((p) => `<tr><td><i style="background:${p.c}"></i></td><td>${p.n}</td>
-      <td class="num">${nf.format(Math.round(p.votes))}</td><td class="num">${pct(p.votes / src().valid)}</td><td class="num s">${p.seats || "–"}</td></tr>`).join("") +
-    (list.length > 8 ? `<tr><td colspan="5"><button class="more" id="more-parties">${all ? "Ver menos" : `Ver todas (${list.length})`}</button></td></tr>` : "");
+      <td class="num">${nf.format(Math.round(p.votes))}</td><td class="num">${pct(p.votes / src().valid)}</td><td class="num s">${p.seats || "–"}</td>${cmp ? `<td class="num">${v23(cmp.per.get(p.n))}</td>` : ""}</tr>`).join("") +
+    (cmp?.wholes.length ? `<tr><td colspan="${cols}" class="rank-note">${cmp.wholes.map((w) => `${w.label}: ${w.now} escaños ${v23(w)} frente a ${w.wasNames.join(" + ")} en 2023 (${w.was})`).join("<br>")}</td></tr>` : "") +
+    (list.length > 8 ? `<tr><td colspan="${cols}"><button class="more" id="more-parties">${all ? "Ver menos" : `Ver todas (${list.length})`}</button></td></tr>` : "");
   const { n, flows } = changes();
   $("flows").innerHTML = ch.y2023 ? "" : `<h4>Municipios que cambian de ganador · ${nf.format(n)}</h4>` +
     flows.slice(0, allFlows ? 60 : 6).map((f) => `<div class="flow"><span><i style="background:${f.fromC}"></i>${f.from} → <i style="background:${f.toC}"></i>${f.to}</span><b>${nf.format(f.n)}</b></div>`).join("") +
@@ -968,7 +1006,8 @@ function exportPact() {
 
 $("map").addEventListener("pointermove", (e) => {
   const tip = $("tooltip");
-  if (e.buttons) { tip.hidden = true; return; }
+  // touch: no hover; a tap opens the card instead of a tooltip stuck under the finger
+  if (e.buttons || e.pointerType !== "mouse") { tip.hidden = true; return; }
   const i = map.hit(e.clientX, e.clientY);
   if (i !== map.hover) { map.hover = i; map.draw(); }
   if (i < 0 || !state.agg) { tip.hidden = true; return; }
@@ -1016,7 +1055,12 @@ function tooltipHtml(i) {
   return head + win + counted;
 }
 $("map").addEventListener("pointerleave", () => { $("tooltip").hidden = true; map.hover = -1; map.draw(); });
-$("map").addEventListener("pick", (e) => select(map.hit(e.detail.x, e.detail.y)));
+$("map").addEventListener("pick", (e) => {
+  const i = map.hit(e.detail.x, e.detail.y);
+  select(i);
+  // phones: the card covers the bottom of the map; the municipality slides above it if it was under it
+  if (i >= 0 && NARROW.matches && !VERTICAL && !KIOSK) map.bringIntoView(i);
+});
 
 document.querySelectorAll(".views button[data-mode]").forEach((b) => b.addEventListener("click", () => {
   // before the first votes only 2023's winner makes sense; the other views say when they turn on
@@ -1739,7 +1783,8 @@ if (!VERTICAL && !KIOSK) {
         top: 96, bottom: Math.max(60, map.h - $("seats").getBoundingClientRect().top + 10) };
     }
     let bottom = Math.min(bottomTop, $("legend").getBoundingClientRect().top || bottomTop);
-    if (!$("card").hidden) bottom = Math.min(bottom, $("card").getBoundingClientRect().top);
+    // the card is a sheet at the bottom: its height, not its box (which slides while it enters or is dragged)
+    if (!$("card").hidden) bottom = Math.min(bottom, map.h - $("card").offsetHeight);
     return { left: 8, right: 8, top: $("views").getBoundingClientRect().bottom + 6, bottom: Math.max(40, map.h - bottom + 6) };
   };
 }
@@ -1748,6 +1793,55 @@ const relayout = () => {
   placePanels();
   if (map.place.zoom < 1.05) { map.fit(); map.draw(); } // a zoomed view stays where the user left it
 };
+// + − and «all of Spain» (style.css shows them on phones: not everyone knows the pinch, and one hand is enough)
+$("zoom-in").onclick = () => map.zoomBy(2);
+$("zoom-out").onclick = () => map.zoomBy(0.5);
+$("zoom-reset").onclick = () => map.reset();
+
+// phones: the card is a sheet. Swiped down it closes (from all open: it folds first); swiped up it opens all the way.
+// Inside, the content scrolls as usual: the sheet only follows the finger from the top of its content.
+(() => {
+  const card = $("card");
+  let t = null;
+  const settle = (fn) => {
+    card.style.transition = "transform .2s ease";
+    fn();
+    setTimeout(() => { card.style.transition = ""; }, 220);
+  };
+  card.addEventListener("touchstart", (e) => {
+    t = NARROW.matches && !VERTICAL && !KIOSK && e.touches.length === 1
+      ? { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, mode: null } : null;
+  }, { passive: true });
+  card.addEventListener("touchmove", (e) => {
+    if (!t) return;
+    const dy = e.touches[0].clientY - t.y, dx = e.touches[0].clientX - t.x;
+    if (!t.mode) {
+      if (Math.hypot(dx, dy) < 8) return;
+      const top = card.scrollTop <= 0, vertical = Math.abs(dy) > Math.abs(dx);
+      t.mode = vertical && top && dy > 0 ? "down" : vertical && top && dy < 0 && !card.classList.contains("full") ? "up" : "scroll";
+    }
+    if (t.mode === "scroll") return;
+    e.preventDefault();
+    t.dy = dy;
+    card.style.transform = t.mode === "down" ? `translateY(${dy}px)` : "";
+  }, { passive: false });
+  const release = () => {
+    if (!t) return;
+    const { mode, dy } = t;
+    t = null;
+    if (mode === "up") { if (dy < -30) card.classList.add("full"); return; }
+    if (mode !== "down") return;
+    if (card.classList.contains("full") && dy > 70 && dy < 260) {
+      settle(() => { card.style.transform = ""; card.classList.remove("full"); });
+    } else if (dy > 80) {
+      settle(() => { card.style.transform = "translateY(100%)"; });
+      setTimeout(() => { card.style.transform = ""; card.classList.remove("full"); select(-1); }, 200);
+    } else settle(() => { card.style.transform = ""; });
+  };
+  card.addEventListener("touchend", release);
+  card.addEventListener("touchcancel", release);
+})();
+
 layoutNarrow();
 const panelsObserver = new ResizeObserver(relayout);
 for (const el of [$("sim-banner"), document.querySelector(".top"), document.querySelector(".bottom")]) panelsObserver.observe(el);

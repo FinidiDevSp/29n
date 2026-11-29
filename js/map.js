@@ -182,7 +182,9 @@ export class MuniMap {
 
   resize() {
     const r = this.canvas.getBoundingClientRect();
-    this.dpr = window.devicePixelRatio || 1;
+    // at most 2 pixels per CSS pixel: phones of ×3 would paint 2.25 times as many for no visible gain
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.snap = null;
     this.w = r.width; this.h = r.height;
     this.canvas.width = Math.round(r.width * this.dpr);
     this.canvas.height = Math.round(r.height * this.dpr);
@@ -219,8 +221,32 @@ export class MuniMap {
     const cy = pad ? pad.top + (this.h - pad.top - pad.bottom) / 2 : this.h / 2;
     this.animateView({ s, ox: cx - ((x0 + x1) / 2) * s, oy: cy - ((y0 + y1) / 2) * s }, ms);
   }
+  /** The view at scale s (clamped) that keeps the screen point (mx, my) of `base` where it is. */
+  scaledView(mx, my, s, base = this.view) {
+    s = Math.max(this.fitScale * 0.7, Math.min(this.fitScale * 60, s));
+    const kk = s / base.s;
+    return { s, ox: mx - (mx - base.ox) * kk, oy: my - (my - base.oy) * kk };
+  }
+  /** The middle of the free area (inside the caller's padding). */
+  freeCentre() {
+    const pad = this.padding?.() || { left: 0, right: 0, top: 0, bottom: 0 };
+    return [pad.left + (this.w - pad.left - pad.right) / 2, pad.top + (this.h - pad.top - pad.bottom) / 2, pad];
+  }
+  /** Zoom by k about the middle of the free area (the + and − buttons); presses in a row add up. */
+  zoomBy(k, ms = 280) {
+    const base = this.anims.has("view") && this.viewTarget ? this.viewTarget : this.view, [cx, cy] = this.freeCentre();
+    this.animateView(this.scaledView(cx, cy, base.s * k, base), ms);
+  }
+  /** A municipality out of the free area (behind the card, off the screen): slide it into the middle, same zoom. */
+  bringIntoView(i, ms = 420) {
+    const l = this.data.munis[i].l, { s, ox, oy } = this.view, [cx, cy, pad] = this.freeCentre(), M = 28;
+    const X = l[0] * s + ox, Y = l[1] * s + oy;
+    if (X > pad.left + M && X < this.w - pad.right - M && Y > pad.top + M && Y < this.h - pad.bottom - M) return;
+    this.animateView({ s, ox: cx - l[0] * s, oy: cy - l[1] * s }, ms);
+  }
   animateView(to, ms = 700) {
     const from = this.view, t0 = performance.now();
+    this.viewTarget = to;
     const ls0 = Math.log(from.s), ls1 = Math.log(to.s);
     this.animate("view", (now) => {
       const t = Math.min(1, (now - t0) / ms), e = ease3(t);
@@ -583,8 +609,46 @@ export class MuniMap {
 
   draw() {
     const ctx = this.ctx;
+    // a finger moving the map: the last full picture, moved and scaled (a single copy, smooth on any phone); the full
+    // map again as soon as the finger pauses or lifts. Not while colours fade in (the picture would be stale).
+    if (this.gesture && this.snap && !this.anims.has("colors")) {
+      const { s, ox, oy } = this.view, v0 = this.snap.view, k = s / v0.s, d = this.dpr, cv = this.snap.cv;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = THEME.sea0; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+      ctx.drawImage(cv, (ox - v0.ox * k) * d, (oy - v0.oy * k) * d, cv.width * k, cv.height * k);
+      return;
+    }
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.paint(ctx, this.w, this.h, this.view, { fx: true });
+    if (this.gesture) this.takeSnap();
+  }
+  takeSnap() {
+    const cv = this.snap?.cv || document.createElement("canvas");
+    if (cv.width !== this.canvas.width || cv.height !== this.canvas.height) { cv.width = this.canvas.width; cv.height = this.canvas.height; }
+    const c = cv.getContext("2d");
+    c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.canvas, 0, 0);
+    this.snap = { cv, view: this.view };
+  }
+  /** A touch gesture starts (pan or pinch): from now on, moves are drawn from a snapshot. */
+  beginGesture() {
+    if (this.gesture) return;
+    this.anims.delete("view");
+    this.gesture = true;
+    this.takeSnap();
+  }
+  /** After each move: a pause of the finger brings the full map (and a fresh snapshot). */
+  gestureMoved() {
+    clearTimeout(this.gestureTimer);
+    this.gestureTimer = setTimeout(() => {
+      if (!this.gesture) return;
+      this.gesture = false; this.draw(); this.gesture = true; this.takeSnap();
+    }, 150);
+  }
+  endGesture() {
+    clearTimeout(this.gestureTimer);
+    if (!this.gesture) return;
+    this.gesture = false;
+    this.requestDraw();
   }
 
   /** The municipality under a point of the window (clientX, clientY), or -1. */
@@ -602,10 +666,10 @@ export class MuniMap {
   }
 
   /** Is a window point (clientX) on the curtain's handle? */
-  onHandle(clientX) {
+  onHandle(clientX, tol = 20) {
     if (!this.compare) return false;
     const r = this.canvas.getBoundingClientRect();
-    return Math.abs(clientX - r.left - this.compare.x * this.w) < 20;
+    return Math.abs(clientX - r.left - this.compare.x * this.w) < tol;
   }
 
   listen() {
@@ -621,30 +685,87 @@ export class MuniMap {
       this.requestDraw();
       this.onview?.();
     }, { passive: false });
-    let drag = null;
+    // pointers: one drags (or moves the curtain), two pinch-zoom (phones). A tap is a press that barely moves: a
+    // finger wobbles more than a mouse, so touch gets more room. Two quick taps on a phone zoom in there.
+    let drag = null, pinch = null, lastTap = null, lastType = "mouse";
+    const pts = new Map(); // pointerId → {x, y}
+    const startDrag = (x, y, curtain = false) => (drag = { x, y, v: this.view, moved: false, curtain, t: performance.now() });
+    const startPinch = () => {
+      const [a, b] = [...pts.values()], r = cv.getBoundingClientRect();
+      pinch = { d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top, v: this.view };
+      drag = null;
+    };
+    const zoomAt = (mx, my, s, base) => this.scaledView(mx, my, s, base);
+    const touchy = (e) => e.pointerType !== "mouse"; // fingers and pens move the map from a snapshot (draw)
     cv.addEventListener("pointerdown", (e) => {
-      drag = { x: e.clientX, y: e.clientY, v: this.view, moved: false, curtain: this.onHandle(e.clientX) };
-      this.anims.delete("curtain");
+      lastType = e.pointerType;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       cv.setPointerCapture(e.pointerId);
+      this.anims.delete("curtain");
+      if (pts.size === 2 && !drag?.curtain) { this.anims.delete("view"); if (touchy(e)) this.beginGesture(); startPinch(); return; }
+      if (pts.size > 2) return;
+      // the curtain's handle is easier to catch with a finger
+      startDrag(e.clientX, e.clientY, this.onHandle(e.clientX, e.pointerType === "touch" ? 32 : 20));
     });
     cv.addEventListener("pointermove", (e) => {
-      if (!drag) { if (this.compare) cv.style.cursor = this.onHandle(e.clientX) ? "ew-resize" : ""; return; }
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+      if (!pts.has(e.pointerId)) { if (this.compare) cv.style.cursor = this.onHandle(e.clientX) ? "ew-resize" : ""; return; }
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && pts.size >= 2) {
+        const [a, b] = [...pts.values()], r = cv.getBoundingClientRect();
+        const d = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+        // zoom about the first midpoint, then follow the midpoint (two fingers also pan)
+        const z = zoomAt(pinch.mx, pinch.my, pinch.v.s * (d / pinch.d), pinch.v);
+        this.anims.delete("view"); this.movedAt = performance.now();
+        this.view = { s: z.s, ox: z.ox + (mx - pinch.mx), oy: z.oy + (my - pinch.my) };
+        if (this.gesture) this.gestureMoved();
+        this.requestDraw();
+        return;
+      }
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y, slop = e.pointerType === "touch" ? 10 : 4;
+      if (!drag.moved && Math.hypot(dx, dy) > slop) drag.moved = true;
       if (drag.curtain) {
         const r = cv.getBoundingClientRect();
         this.compare.x = clamp01((e.clientX - r.left) / this.w) * 0.96 + 0.02;
         this.requestDraw();
-      } else if (drag.moved) { this.anims.delete("view"); this.movedAt = performance.now(); this.view = { ...drag.v, ox: drag.v.ox + dx, oy: drag.v.oy + dy }; this.requestDraw(); }
+      } else if (drag.moved) {
+        this.anims.delete("view"); this.movedAt = performance.now();
+        if (touchy(e)) { this.beginGesture(); this.gestureMoved(); }
+        this.view = { ...drag.v, ox: drag.v.ox + dx, oy: drag.v.oy + dy }; this.requestDraw();
+      }
     });
-    cv.addEventListener("pointerup", (e) => {
+    const end = (e, cancel) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (!pts.size) this.endGesture();
+      if (pinch) {
+        if (pts.size < 2) {
+          pinch = null;
+          this.onview?.();
+          // the finger left on the glass keeps panning, from where it is (never a tap)
+          if (pts.size === 1) { const [p] = [...pts.values()]; startDrag(p.x, p.y); drag.moved = true; }
+        }
+        return;
+      }
       const was = drag;
       drag = null;
-      if (was?.curtain) return;
-      if (was && !was.moved) cv.dispatchEvent(new CustomEvent("pick", { detail: { x: e.clientX, y: e.clientY } }));
-      else if (was) this.onview?.();
-    });
-    cv.addEventListener("dblclick", (e) => { if (!this.onHandle(e.clientX)) this.reset(); });
+      if (!was || was.curtain || cancel) { if (was && !was.curtain && was.moved) this.onview?.(); return; }
+      if (was.moved) { this.onview?.(); return; }
+      const now = e.timeStamp; // when the finger lifted, not when a busy page got round to it
+      if (e.pointerType === "touch" && lastTap && now - lastTap.t < 350 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+        // double tap: zoom in ×2.5 there
+        lastTap = null;
+        const r = cv.getBoundingClientRect();
+        this.animateView(zoomAt(e.clientX - r.left, e.clientY - r.top, this.view.s * 2.5, this.view), 350);
+        return;
+      }
+      lastTap = { t: now, x: e.clientX, y: e.clientY };
+      cv.dispatchEvent(new CustomEvent("pick", { detail: { x: e.clientX, y: e.clientY, touch: e.pointerType === "touch" } }));
+    };
+    cv.addEventListener("pointerup", (e) => end(e, false));
+    cv.addEventListener("pointercancel", (e) => end(e, true));
+    // double click (a mouse): back to all of Spain; on a phone double tap zooms in (above)
+    cv.addEventListener("dblclick", (e) => { if (lastType !== "touch" && !this.onHandle(e.clientX)) this.reset(); });
   }
 
   reset() {
