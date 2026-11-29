@@ -1,7 +1,7 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=0eeb712970";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=0eeb712970";
-import { makeSim } from "./sim.js?v=0eeb712970";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=0eeb712970";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=cca438b185";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=cca438b185";
+import { makeSim } from "./sim.js?v=cca438b185";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=cca438b185";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -19,8 +19,8 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=0eeb712970").then((r) => r.json()), fetch("data/base2023.json?v=0eeb712970").then((r) => r.json()),
-  fetch("data/senado.json?v=0eeb712970").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=cca438b185").then((r) => r.json()), fetch("data/base2023.json?v=cca438b185").then((r) => r.json()),
+  fetch("data/senado.json?v=cca438b185").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 const prev = prepare2023(geo, base);
