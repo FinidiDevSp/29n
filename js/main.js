@@ -1,7 +1,7 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=e494f1f0bf";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=e494f1f0bf";
-import { makeSim } from "./sim.js?v=e494f1f0bf";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=e494f1f0bf";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=e09c72e678";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=e09c72e678";
+import { makeSim } from "./sim.js?v=e09c72e678";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=e09c72e678";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -19,8 +19,8 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado] = await Promise.all([fetch("data/map.json?v=e494f1f0bf").then((r) => r.json()), fetch("data/base2023.json?v=e494f1f0bf").then((r) => r.json()),
-  fetch("data/senado.json?v=e494f1f0bf").then((r) => (r.ok ? r.json() : null)).catch(() => null)]); // the Senate's constituencies
+const [geo, base, senado] = await Promise.all([fetch("data/map.json?v=e09c72e678").then((r) => r.json()), fetch("data/base2023.json?v=e09c72e678").then((r) => r.json()),
+  fetch("data/senado.json?v=e09c72e678").then((r) => (r.ok ? r.json() : null)).catch(() => null)]); // the Senate's constituencies
 const prev = prepare2023(geo, base);
 // the candidacies' year: a simulation and live.py --test-2023 (year: 2023) replay 2023's, the live map has 2026's
 let YEAR = SIM ? 2023 : 2026;
@@ -67,11 +67,26 @@ function bubbleLayer() {
 /** The curtain and the circles follow the view. */
 function syncLayers(sweep = false) {
   if (!state.agg) return;
-  map.setCompare(state.mode === "compare" ? colors2023() : null, sweep);
-  if (state.mode === "bubbles") map.setBubbles(...bubbleLayer()); else if (map.bubbles) map.setBubbles(null);
+  map.setCompare(state.mode === "compare" && !state.preview ? colors2023() : null, sweep);
+  if (state.mode === "bubbles" && !state.preview) map.setBubbles(...bubbleLayer()); else if (map.bubbles) map.setBubbles(null);
 }
 
+// the polls close at 20:00 (Canary Islands: 21:00 peninsular time); until the first votes, a countdown
+const CLOSE = new Date("2026-11-29T20:00:00+01:00").getTime();
+function countdown() {
+  const left = CLOSE - Date.now(), box = $("waiting");
+  const h = Math.floor(left / 3.6e6), m = Math.floor((left % 3.6e6) / 6e4), s = Math.floor((left % 6e4) / 1000);
+  const t = left > 0 ? (h ? `${h} h ${String(m).padStart(2, "0")} min` : `${m} min ${String(s).padStart(2, "0")} s`) : null;
+  box.innerHTML = t
+    ? `<strong>Los resultados del 29-N, desde las 20:00</strong><span class="cd">Faltan <b>${t}</b></span>
+       <span>Mientras, el mapa muestra quién ganó en cada municipio en <b>2023</b>.</span>`
+    : `<strong>Colegios cerrados · a la espera de los primeros datos</strong>
+       <span>El Ministerio del Interior empieza a publicar el escrutinio en unos minutos (Canarias cierra a las 21:00). El mapa se actualiza solo; hasta entonces, 2023.</span>`;
+}
+setInterval(() => state.preview && countdown(), 1000);
+
 function colors(mode = state.mode) {
+  if (state.preview) return colors2023();
   const { agg, snap } = state, P = agg.P, rgb = snap.parties.map((p) => hexToRgb(p.c));
   if (mode === "senate") {
     // the party with most senators in each constituency; more intense the bigger its share of them
@@ -112,9 +127,13 @@ function render(snap, animate = true) {
   state.agg = aggregate(geo, snap);
   YEAR = snap.mode === "sim" ? 2023 : snap.year || 2026;
   const { agg } = state;
+  // before the first votes (the live page before 20:00): the map shows 2023, marked as such everywhere
+  state.preview = !SIM && snap.mode === "live" && !snap.test && !(agg.natValid > 0);
+  document.body.classList.toggle("preview", state.preview);
+  if (state.preview && state.mode !== "winner") markMode("winner");
   state.running = new Set(snap.parties.map((p) => space(p.n, YEAR)));
   state.win26 = geo.munis.map((_, i) => (agg.mWin[i] >= 0 ? spacesOf(agg, snap, i, YEAR)[0] || null : null));
-  map.watermark = fakeLabel(snap);
+  map.watermark = state.preview ? "2023" : fakeLabel(snap);
   if (snap.test) { // a test snapshot (live.py --test-2023…) in the live page: say so, like the simulation
     $("sim-banner").textContent = `PRUEBA · ${snap.test} · no son resultados del 29-N`;
     $("sim-banner").hidden = false;
@@ -137,7 +156,8 @@ function render(snap, animate = true) {
   else if (!animate || !old) map.setColors(cols, 0);
   else updateEffects(old, cols);
   syncLayers(false);
-  $("waiting").hidden = agg.natValid > 0 || snap.mode === "sim";
+  $("waiting").hidden = !state.preview;
+  if (state.preview) countdown();
   tween($("progress-num"), snap.progress, (x) => pct(x));
   $("progress-bar").style.width = `${(snap.progress * 100).toFixed(1)}%`;
   $("updated").textContent = clock(snap.time);
@@ -416,6 +436,18 @@ function renderLegend() {
   const title = (t) => `<div class="title"><span>${t}</span><span class="fold">${$("legend").classList.contains("open") ? "▴" : "▾"}</span></div>`;
   const sq = (c) => `<i style="background:${c}"></i>`;
   let html;
+  if (state.preview) {
+    const wins = new Map();
+    prev.forEach((p) => { if (!p) return; const n = p.names[p.win][0][0]; wins.set(n, { c: p.winColor, n: (wins.get(n)?.n || 0) + 1 }); });
+    const list = [...wins.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 8);
+    html = title("Así votó España en 2023") +
+      `<div class="chips">${list.map(([n, w]) => `<span class="chip">${sq(w.c)}${n} <span style="color:#7d8da2">${nf.format(w.n)}</span></span>`).join("")}</div>
+      <div class="note">Partido más votado en cada municipio en las generales de 2023 (número: municipios ganados). Los
+      resultados del 29-N sustituyen este mapa desde las 20:00.</div>`;
+    $("legend").innerHTML = html;
+    placePanels();
+    return;
+  }
   if (mode === "turnout") {
     html = title(`Participación: ${agg.natCensus ? pct(agg.natVoters / agg.natCensus) : "–"}`) +
       `<div class="ramp" style="background:linear-gradient(90deg,${TURNOUT.ramp.map((c) => `rgb(${c})`).join(",")})"></div>
@@ -541,7 +573,8 @@ function renderCard(i) {
       Diferencias en puntos respecto a 2023; la marca blanca, el % de 2023.</div>`;
     html += senateCard(i);
   }
-  html += `<div class="share"><button id="card-share">🔗 Compartir enlace</button>` +
+  html += `<div class="share"><button id="card-share">🔗 Enlace</button>` +
+    `<a id="card-wa" href="${whatsapp(i)}" target="_blank" rel="noopener" title="Enviar por WhatsApp">WhatsApp</a>` +
     `<button id="card-image" ${counted ? "" : 'disabled title="Cuando haya votos escrutados"'}>⬇ Imagen</button></div>` +
     (KIOSK ? "" : `<a class="page-link" href="${pageOf(i)}">Página de ${m.n}: resultados de 2023 y del 29-N →</a>`);
   // a card that opens slides in and grows its bars; one that is updated marks the figures that change
@@ -903,6 +936,7 @@ function tooltipHtml(i) {
     return head + `<span class="m">Senado · ${c?.n || "–"}:</span> ` +
       (won.map(([k, n]) => `${dot(snap.senado.parties[k].c)} ${snap.senado.parties[k].n} ${n}`).join(" · ") || `<span class="m">sin asignar</span>`);
   }
+  if (state.preview) return head + (before ? `<span class="m">En 2023:</span> ${dot(before.winColor)} ${before.winName} ${pct(before.share)}` : "");
   if (w < 0) return head + `<span class="m">Sin escrutar${before ? ` · 2023: ${before.winName}` : ""}</span>`;
   if (mode === "turnout") {
     const t = agg.mCensus[i] ? agg.mVoters[i] / agg.mCensus[i] : null;
@@ -1004,10 +1038,16 @@ function toast(text) {
   t.textContent = text; t.hidden = false;
   clearTimeout(toast.timer); toast.timer = setTimeout(() => (t.hidden = true), 2600);
 }
-async function share(i) {
-  const m = geo.munis[i], url = shareLink(i), { agg, snap } = state, w = agg.mWin[i];
-  const text = w >= 0 ? `${m.n}: gana ${snap.parties[w].n} con el ${pct(agg.mShare[i])} (escrutado ${pct(agg.mFrac[i], 0)})` +
+/** What a municipality's link says when shared. */
+function shareText(i) {
+  const m = geo.munis[i], { agg, snap } = state, w = agg.mWin[i];
+  return w >= 0 ? `${m.n}: gana ${snap.parties[w].n} con el ${pct(agg.mShare[i])} (escrutado ${pct(agg.mFrac[i], 0)})` +
     (fakeLabel(snap) ? ` · ${fakeLabel(snap)}, datos no reales` : "") : `${m.n} en el mapa del 29-N`;
+}
+/** WhatsApp (how most people share in Spain): the text and the link, ready to send. */
+const whatsapp = (i) => `https://wa.me/?text=${encodeURIComponent(`${shareText(i)}\n${shareLink(i)}`)}`;
+async function share(i) {
+  const m = geo.munis[i], url = shareLink(i), text = shareText(i);
   if (navigator.share && matchMedia("(pointer: coarse)").matches) {
     try { await navigator.share({ title: `29-N · ${m.n}`, text, url }); return; } catch (err) { if (err.name === "AbortError") return; }
   }
@@ -1107,6 +1147,8 @@ function boundsView(b, left, top, w, h) {
 }
 
 function exportImage(W, H) {
+  // before the first votes the map is 2023's: no image that could pass for tonight's
+  if (state.preview) return toast("Las imágenes del mapa, desde los primeros resultados (20:00)");
   const { cv, name } = makeMapImage(W, H);
   download(cv, name);
 }
@@ -1673,6 +1715,7 @@ function kioskNext() {
     tour.loop++;
     select(-1); map.reset();
     tour.say = () => {
+      if (state.preview) return caption("Resultados del 29-N desde las 20:00", "Así votó España en 2023");
       const n = state.mode === "change" ? changes().n : 0;
       caption(what(), `España · ${pct(state.snap.progress)} escrutado` +
         (n ? ` · <span class="hl">${nf.format(n)} municipios cambian de ganador</span>` : ""));
