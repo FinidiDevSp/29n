@@ -80,7 +80,16 @@
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="brand/figtree-800.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=e09c72e678">
+  <link rel="stylesheet" href="style.css?v=9becbde6d6">
+  <!-- visitas: GoatCounter (sin cookies); solo en el dominio público, nunca en local -->
+  <script>if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
+    const s = document.createElement("script"); s.async = true;
+    s.src = "//gc.zgo.at/count.js"; s.dataset.goatcounter = "https://quevotamipueblo.goatcounter.com/count"; document.head.append(s);
+    // Plausible (sin cookies): sus visitantes en tiempo real alimentan el contador de la esquina
+    window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments); };
+    plausible.init = plausible.init || function (i) { plausible.o = i || {}; }; plausible.init();
+    const p = document.createElement("script"); p.async = true; p.src = "https://plausible.io/js/pa-aMO5EAvkNz7R-TuhrK6BX.js"; document.head.append(p);
+  }</script>
 </head>
 <body>
   <canvas id="map" aria-label="Mapa de resultados por municipio" aria-describedby="about-map"></canvas>
@@ -102,13 +111,13 @@
   <div id="sim-banner" class="sim-banner" hidden>SIMULACIÓN · datos ficticios generados al azar a partir de los resultados de 2023 · no son resultados reales</div>
 
   <header class="hud top">
-    <div class="brand">
+    <a class="brand" id="home" href="./" title="Volver al inicio">
       <img class="brand-symbol" src="brand/symbol-negative.svg" alt="" width="40" height="53">
       <div>
         <h1>Qué vota mi pueblo</h1>
         <div class="kicker"><span id="badge" class="badge"></span>Elecciones generales · 29 nov 2026</div>
       </div>
-    </div>
+    </a>
     <div class="search">
       <input id="search" type="search" placeholder="Busca tu municipio…" autocomplete="off" spellcheck="false" aria-label="Buscar municipio">
       <div id="search-results" class="search-results" hidden></div>
@@ -211,7 +220,11 @@
       <div class="seats-bar" id="seats-bar"><div class="majority-mark"><span>176</span></div></div>
       <div class="seats-parties" id="seats-parties"></div>
     </div>
-    <div class="ticker"><span class="ticker-label">Últimos escrutados</span><div class="ticker-track"><div id="ticker-items"></div></div></div>
+    <div class="ticker"><span class="ticker-label">Últimos escrutados</span><div class="ticker-track"><div id="ticker-items"></div></div>
+      <div class="social">
+        <span id="visitors" class="visitors" hidden title="Personas en la web en los últimos 5 minutos"><i></i><b></b> <span>visitantes</span></span>
+        <a href="https://x.com/quevotamipueblo" target="_blank" rel="noopener" title="Síguenos en X: @quevotamipueblo"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>@quevotamipueblo</span></a>
+      </div></div>
   </footer>
 
   <div id="tooltip" class="tooltip" hidden></div>
@@ -220,6 +233,6 @@
     <strong>A la espera de los primeros datos</strong>
     <span>Los colegios cierran a las 20:00 (21:00 en Canarias, hora peninsular). El mapa se actualiza solo.</span>
   </div>
-  <script type="module" src="js/main.js?v=e09c72e678"></script>
+  <script type="module" src="js/main.js?v=9becbde6d6"></script>
 </body>
 </html>
