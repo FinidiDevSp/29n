@@ -1,7 +1,7 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=bde09e28de";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=bde09e28de";
-import { makeSim } from "./sim.js?v=bde09e28de";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=bde09e28de";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=91eb867654";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=91eb867654";
+import { makeSim } from "./sim.js?v=91eb867654";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=91eb867654";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -19,8 +19,8 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=bde09e28de").then((r) => r.json()), fetch("data/base2023.json?v=bde09e28de").then((r) => r.json()),
-  fetch("data/senado.json?v=bde09e28de").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=91eb867654").then((r) => r.json()), fetch("data/base2023.json?v=91eb867654").then((r) => r.json()),
+  fetch("data/senado.json?v=91eb867654").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 const prev = prepare2023(geo, base);
@@ -89,13 +89,29 @@ setInterval(() => state.preview && countdown(), 1000);
 
 // before the count: the Ministry's turnout updates of the day (14:00 and 18:00, tools/avances.py), never a result
 let AVANCES = null;
+/** «Actualizado» is the data's time; before the first votes, «Comprobado» and the time of the last check for new data
+ *  (every 30 s), so that a still map does not look stuck at the morning's empty file. */
+function showUpdated() {
+  const el = $("updated"), lab = el.previousSibling;
+  if (!state.snap) return;
+  if (state.preview && state.checked) {
+    lab.textContent = "Comprobado ";
+    el.textContent = clock(new Date(state.checked).toISOString());
+    el.parentElement.title = "Última comprobación de datos nuevos (cada 30 s). El Ministerio del Interior aún no ha publicado escrutinio.";
+  } else {
+    lab.textContent = "Actualizado ";
+    el.textContent = clock(state.snap.time);
+    el.parentElement.title = "Hora de los últimos datos del Ministerio del Interior";
+  }
+}
 function showAvance() {
   const el = $("turnout"), last = AVANCES?.nacional?.at(-1);
   el._v = null;
   if (SIM || !last) { el.textContent = "–"; el.parentElement.title = ""; return; }
-  el.textContent = `${pct(last.p / 100, 2)} a las ${last.hora}`;
+  el.textContent = `${pct(last.p / 100, 2)} · avance ${last.hora}`;
   el.parentElement.title = `Avance de participación del Ministerio del Interior a las ${last.hora}` +
-    (last.p2023 != null ? ` (2023: ${pct(last.p2023 / 100, 2)}, ${pts((last.p - last.p2023) / 100)} puntos)` : "");
+    (last.p2023 != null ? ` (2023: ${pct(last.p2023 / 100, 2)}, ${pts((last.p - last.p2023) / 100)} puntos)` : "") +
+    ". Es el último avance de la jornada; con los primeros datos del escrutinio pasa a ser la participación escrutada.";
 }
 function loadAvances() {
   if (SIM) return;
@@ -183,7 +199,7 @@ function render(snap, animate = true) {
   if (state.preview) countdown();
   tween($("progress-num"), snap.progress, (x) => pct(x));
   $("progress-bar").style.width = `${(snap.progress * 100).toFixed(1)}%`;
-  $("updated").textContent = clock(snap.time);
+  showUpdated();
   if (agg.natCensus) { tween($("turnout"), agg.natVoters / agg.natCensus, (x) => pct(x)); $("turnout").parentElement.title = ""; }
   else showAvance();
   if (animate && old) bump($("count"));
@@ -1890,6 +1906,8 @@ if (SIM) {
       const v = await fetch(`data/version.json?t=${Math.floor(Date.now() / POLL_MS)}`, { cache: "no-cache" }).catch(() => null);
       if (v?.ok) {
         const ver = await v.json();
+        state.checked = Date.now();
+        showUpdated();
         if (ver.time === last) return;
         key = encodeURIComponent(ver.time);
       }
