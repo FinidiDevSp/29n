@@ -1,7 +1,7 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=9becbde6d6";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=9becbde6d6";
-import { makeSim } from "./sim.js?v=9becbde6d6";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=9becbde6d6";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=09a6d2985b";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=09a6d2985b";
+import { makeSim } from "./sim.js?v=09a6d2985b";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=09a6d2985b";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -19,8 +19,8 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=9becbde6d6").then((r) => r.json()), fetch("data/base2023.json?v=9becbde6d6").then((r) => r.json()),
-  fetch("data/senado.json?v=9becbde6d6").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=09a6d2985b").then((r) => r.json()), fetch("data/base2023.json?v=09a6d2985b").then((r) => r.json()),
+  fetch("data/senado.json?v=09a6d2985b").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 const prev = prepare2023(geo, base);
@@ -86,6 +86,27 @@ function countdown() {
        <span>El Ministerio del Interior empieza a publicar el escrutinio en unos minutos (Canarias cierra a las 21:00). El mapa se actualiza solo; hasta entonces, 2023.</span>`;
 }
 setInterval(() => state.preview && countdown(), 1000);
+
+// before the count: the Ministry's turnout updates of the day (14:00 and 18:00, tools/avances.py), never a result
+let AVANCES = null;
+function showAvance() {
+  const el = $("turnout"), last = AVANCES?.nacional?.at(-1);
+  el._v = null;
+  if (SIM || !last) { el.textContent = "–"; el.parentElement.title = ""; return; }
+  el.textContent = `${pct(last.p / 100, 2)} a las ${last.hora}`;
+  el.parentElement.title = `Avance de participación del Ministerio del Interior a las ${last.hora}` +
+    (last.p2023 != null ? ` (2023: ${pct(last.p2023 / 100, 2)}, ${pts((last.p - last.p2023) / 100)} puntos)` : "");
+}
+function loadAvances() {
+  if (SIM) return;
+  fetch(`data/avances.json?t=${Date.now()}`).then((r) => (r.ok ? r.json() : null)).then((a) => {
+    if (!a) return;
+    AVANCES = a;
+    if (!state.agg?.natCensus) showAvance();
+  }).catch(() => {});
+}
+loadAvances();
+setInterval(() => !state.agg?.natCensus && loadAvances(), 5 * 60e3);
 
 function colors(mode = state.mode) {
   if (state.preview) return colors2023();
@@ -163,7 +184,8 @@ function render(snap, animate = true) {
   tween($("progress-num"), snap.progress, (x) => pct(x));
   $("progress-bar").style.width = `${(snap.progress * 100).toFixed(1)}%`;
   $("updated").textContent = clock(snap.time);
-  if (agg.natCensus) tween($("turnout"), agg.natVoters / agg.natCensus, (x) => pct(x)); else { $("turnout").textContent = "–"; $("turnout")._v = null; }
+  if (agg.natCensus) { tween($("turnout"), agg.natVoters / agg.natCensus, (x) => pct(x)); $("turnout").parentElement.title = ""; }
+  else showAvance();
   if (animate && old) bump($("count"));
   updateTicker();
   renderSeats();
