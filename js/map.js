@@ -455,7 +455,8 @@ export class MuniMap {
     ctx.strokeStyle = T.coast; ctx.lineWidth = 1.0 * px; ctx.stroke(this.lines.coast);
     ctx.globalAlpha = 1;
     if (this.bubbles) this.paintBubbles(ctx, s, px, fx ? clamp01((now - this.bubbles.t0) / 900) : 1);
-    if (this.arrows) this.paintArrows(ctx, s, px, fx ? clamp01((now - this.arrows.t0) / 900) : 1);
+    // images (no fx): the arrows of the fitted view, whatever the image's scale
+    if (this.arrows) this.paintArrows(ctx, fx ? s : this.fitScale, px, fx ? clamp01((now - this.arrows.t0) / 900) : 1);
     if (focus) {
       if (hover >= 0 && hover !== sel) {
         ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.4 * px; ctx.stroke(this.paths[hover]);

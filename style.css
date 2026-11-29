@@ -86,10 +86,15 @@ body.sim .views { top: 136px; }
 /* «Más mapas»: the parties of a view about one or two of them */
 .views optgroup, .views option { background: #0f1b2a; color: #dfe6ee; }
 body.light .views optgroup, body.light .views option { background: #ffffff; color: #0b1420; }
-.views .mode-params { display: flex; align-items: center; gap: 5px; }
-.views .mode-params select { flex: 1 1 0; min-width: 0; padding: 6px 8px; font-size: 12px; }
-.views .mode-params span { color: var(--muted); font-size: 11px; flex: none; }
-.views .mode-params[hidden] { display: none; }
+.views .sel-row { display: flex; gap: 6px; }
+.views .sel-row select { flex: 1 1 0; min-width: 0; padding: 7px 9px; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.mode-params { display: flex; align-items: center; gap: 5px; margin: 0 0 8px; }
+.mode-params select { flex: 1 1 0; min-width: 0; padding: 5px 8px; font-size: 12px; border-radius: 7px; cursor: pointer;
+                      background: rgba(255,255,255,.06); border: 1px solid var(--line); color: inherit; }
+.mode-params option { background: #0f1b2a; color: #dfe6ee; }
+body.light .mode-params option { background: #ffffff; color: #0b1420; }
+.mode-params span { color: var(--muted); font-size: 11px; flex: none; }
+.mode-params[hidden], body:not(:has(#legend .mode-params)) #mode-params { display: none; }
 body.preview #more-mode, body.preview #mode-params { display: none; }
 /* rows of a legend that take you to a municipality or a province */
 .legend .lg-h { margin-top: 8px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -611,7 +616,7 @@ body.vertical .waiting strong { font-size: calc(17 * var(--u)); }
                                      border: 1px solid var(--line); }
   body:not(.vertical) .views .sep, body:not(.vertical) .views #contact, body:not(.vertical) .views .grp { display: none; }
   body.preview:not(.vertical) .views button[data-mode]:not(.on) { display: none; } /* one row: the tools first until 20:00 */
-  body:not(.vertical) .views .tools, body:not(.vertical) .views .links { display: contents; }
+  body:not(.vertical) .views .tools, body:not(.vertical) .views .links, body:not(.vertical) .views .sel-row { display: contents; }
   .social { gap: 8px; padding: 0 9px; font-size: 11px; }
   .social a span, .visitors > span { display: none; }
   body .alerts, body.sim .alerts { top: auto; bottom: calc(var(--legend-b, 200px) + 54px); }

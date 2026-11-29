@@ -1,8 +1,8 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=e98c361650";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=e98c361650";
-import { makeSim } from "./sim.js?v=e98c361650";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=e98c361650";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=e98c361650";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=0f1f1e23a6";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=0f1f1e23a6";
+import { makeSim } from "./sim.js?v=0f1f1e23a6";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=0f1f1e23a6";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=0f1f1e23a6";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -20,8 +20,8 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=e98c361650").then((r) => r.json()), fetch("data/base2023.json?v=e98c361650").then((r) => r.json()),
-  fetch("data/senado.json?v=e98c361650").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=0f1f1e23a6").then((r) => r.json()), fetch("data/base2023.json?v=0f1f1e23a6").then((r) => r.json()),
+  fetch("data/senado.json?v=0f1f1e23a6").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 const prev = prepare2023(geo, base);
@@ -528,6 +528,7 @@ const SPACES_NOTE = "Se compara por espacios: Sumar 2023 (con Nueva Canarias) fr
 /** The legend of the view. Its title carries the key figure (on a phone it is folded to that line; a tap unfolds it). */
 function renderLegend() {
   const { mode, agg, snap } = state;
+  document.body.append($("mode-params")); // out of the legend before it is rewritten
   const title = (t) => `<div class="title"><span>${t}</span><span class="fold">${$("legend").classList.contains("open") ? "▴" : "▾"}</span></div>`;
   const sq = (c) => `<i style="background:${c}"></i>`;
   let html;
@@ -591,6 +592,8 @@ function renderLegend() {
       <div class="note">Más intenso, mayor % del ganador. Gris: sin escrutar. Número: municipios ganados.</div>`;
   }
   $("legend").innerHTML = html;
+  // its parties, under the title (taken out first: innerHTML would drop the element)
+  if (x) { fillParams(); if (!$("mode-params").hidden) $("legend").querySelector(".title").after($("mode-params")); }
   placePanels();
 }
 // on a phone the legend is folded: a tap unfolds it. Rows of «Más mapas» take you to a municipality or a province.
@@ -601,7 +604,7 @@ $("legend").addEventListener("click", (e) => {
     else { select(-1); map.zoomToBounds(go.dataset.b.split(",").map(Number)); }
     return;
   }
-  if (!NARROW.matches || e.target.closest("summary")) return;
+  if (!NARROW.matches || e.target.closest("summary, .mode-params")) return;
   $("legend").classList.toggle("open");
   renderLegend();
 });

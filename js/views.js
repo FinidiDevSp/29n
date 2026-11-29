@@ -5,8 +5,8 @@
 // Everything comes from the snapshot already loaded (live.json or the simulation) and 2023 (base2023.json): no new
 // data. Comparisons with 2023 go by «espacios» (model.js), as «Cambios vs 2023». No view puts parties in blocks.
 
-import { THEME } from "./map.js?v=e98c361650";
-import { hexToRgb, ideology, mix, space } from "./model.js?v=e98c361650";
+import { THEME } from "./map.js?v=0f1f1e23a6";
+import { hexToRgb, ideology, mix, space } from "./model.js?v=0f1f1e23a6";
 
 const nf = new Intl.NumberFormat("es-ES");
 const num = (x, d = 1) => x.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -531,7 +531,7 @@ V.sorpasso = {
 
 // Swing arrows between two parties: how the gap between them moved since 2023, one arrow per municipality; to the
 // right, towards the party on the right of the pair (in the seats bar's order), and to the left, the other way.
-const GIRO_PX = 22; // the arrow of a 25-point swing at the fitted zoom
+const GIRO_PX = 22; // the arrow of a swing of 20 points or more at the fitted zoom
 function giro(st, x) {
   const sa = spaceInfo(st, x.a), sb = spaceInfo(st, x.b);
   if (!sa.existed || !sb.existed || sa.id === sb.id) return null;
@@ -561,7 +561,7 @@ V.giro = {
       body: `<div class="flow-l"><span>${sq(pa.c)}← hacia ${esc(pa.n)}</span><b>${nf.format(ta)}</b></div>` +
         `<div class="flow-l"><span>${sq(pb.c)}hacia ${esc(pb.n)} →</span><b>${nf.format(tb)}</b></div>` +
         note(`Una flecha por municipio: cuánto ha cambiado desde 2023 la diferencia entre ${esc(g.sa.label)} y ${esc(g.sb.label)}. ` +
-          "Más larga, más giro (25 puntos, la más larga). Con toda España, solo los municipios con más votos: acércate para ver todos."),
+          "Más larga, más giro (20 puntos o más, la más larga). Con toda España, solo los municipios con más votos: acércate para ver todos."),
     };
   },
   tip(st, x, i) {
@@ -581,7 +581,7 @@ export function arrowsOf(st, x) {
   for (let i = 0; i < M; i++) {
     const v = g.shift[i];
     if (isNaN(v) || !v) continue;
-    const L = clamp(Math.abs(v) / 0.25) * GIRO_PX;
+    const L = Math.sqrt(clamp(Math.abs(v) / 0.2)) * GIRO_PX; // square root: a moderate swing still shows
     dx[i] = Math.sign(v) * L * cos; dy[i] = -L * sin; c[i] = v > 0 ? cb : ca;
   }
   const order = [...dx.keys()].filter((i) => c[i]).sort((a, b) => Math.abs(dx[a]) - Math.abs(dx[b]));
