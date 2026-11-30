@@ -32,5 +32,9 @@ td i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; mar
 .links li { break-inside: avoid; padding: 2px 0; }
 .links span { color: var(--muted); font-size: 13px; }
 .note { color: var(--muted); font-size: 13px; }
+.reps { padding: 0; list-style: none; }
+.reps li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.reps i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; }
+.reps span { color: var(--muted); font-size: 13px; }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; padding: 22px 0 40px; }
 footer a { color: var(--muted); }

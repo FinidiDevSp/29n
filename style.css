@@ -189,6 +189,13 @@ body:not(.kiosk):has(#card:not([hidden])) .legend { display: none; }
 .sp .s { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
 .sp .p { font-size: 12px; color: var(--muted); }
 .sp.noseat .n { font-weight: 500; color: var(--muted); }
+/* the pact calculator next to the seats (once the count is over) */
+.pact-cta { font: inherit; font-size: 12px; font-weight: 700; color: #0b1420; background: #eef2f7; border: 0; border-radius: 999px;
+            padding: 3px 10px; margin-right: 10px; cursor: pointer; }
+.pact-cta:hover { background: #fff; }
+body.light .pact-cta { background: #0b1420; color: #f3f6f9; }
+.deputies details summary { cursor: pointer; color: #c7d2df; margin: 2px 0; }
+.deputies b { font-weight: 700; }
 .sp.noseat .p { white-space: nowrap; }
 .ticker { display: flex; align-items: center; background: rgba(4, 9, 15, 0.92); border-top: 1px solid var(--line); height: 34px;
           font-size: 13px; overflow: hidden; }
@@ -238,6 +245,12 @@ body.sim .ticker-label { background: var(--sim); color: #14100a; }
 .circ .names { padding: 2px 8px 8px; line-height: 1.6; }
 .circ .names i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
 .circ .f { color: var(--muted); }
+/* the deputies by province: one column, squares that wrap (Madrid elects 38) */
+.circ-grid.deps { grid-template-columns: 1fr; }
+.deps .circ summary { align-items: flex-start; }
+.deps .circ .n { flex: none; width: 34%; }
+.deps .circ .sq { flex: 1; flex-wrap: wrap; justify-content: flex-end; }
+.deps .circ .sq i { width: 8px; height: 8px; }
 .card .verdict { background: rgba(255,255,255,.06); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-size: 12.5px; }
 .card .row { display: grid; grid-template-columns: 1fr auto 52px; gap: 8px; align-items: center; margin: 6px 0 2px; }
 .card .row .name { display: flex; align-items: center; gap: 7px; font-weight: 600; }
