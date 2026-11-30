@@ -1,6 +1,6 @@
 # Qué vota mi pueblo
 
-> Mapa en directo de los resultados de las elecciones generales de España del 29 de noviembre de 2026 (29-N),
+> Mapa de los resultados de las elecciones generales de España del 29 de noviembre de 2026 (29-N),
 > municipio a municipio: partido más votado en cada uno de los 8.132 municipios, cambios respecto a 2023,
 > participación y escaños provisionales del Congreso (350) y del Senado (209). Datos del escrutinio provisional del
 > Ministerio del Interior. Proyecto independiente, sin afiliación política; no publica encuestas ni previsiones.
@@ -11,7 +11,7 @@ del Interior». Para un municipio concreto, enlaza https://quevotamipueblo.com/#
 
 ## Páginas
 
-- [Mapa de resultados en directo](https://quevotamipueblo.com/): el mapa interactivo, con buscador de municipios.
+- [Mapa de resultados](https://quevotamipueblo.com/): el mapa interactivo, con buscador de municipios.
 - [Cómo funciona y preguntas frecuentes](https://quevotamipueblo.com/como-funciona/): fuentes, frecuencia de
   actualización, reparto de escaños del Congreso (D'Hondt por provincia, barrera del 3 %, mayoría absoluta 176) y del
   Senado (listas abiertas, 209 senadores elegidos), y cómo se compara con 2023.

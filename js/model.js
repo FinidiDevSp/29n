@@ -17,7 +17,7 @@ export function aggregate(geo, snap) {
   const P = snap.parties.length, M = geo.munis.length;
   const mv = new Float64Array(M * P), mValid = new Float64Array(M), mVoters = new Float64Array(M);
   const mCensus = new Float64Array(M), mFrac = new Float64Array(M), mWin = new Int16Array(M).fill(-1);
-  const mShare = new Float64Array(M);
+  const mShare = new Float64Array(M), mTie = new Uint8Array(M); // mTie: two or more parties tie for first
   const nat = new Float64Array(P);
   let natValid = 0, natVoters = 0, natCensus = 0;
   const prov = {};
@@ -25,18 +25,20 @@ export function aggregate(geo, snap) {
     const r = snap.munis[m.c];
     if (!r) return;
     const [f, cen, blank, nul, votes] = r;
-    let cand = 0, best = -1, bv = 0;
+    let cand = 0, best = -1, bv = 0, tie = 0;
     const pv = (prov[m.p] ??= { votes: new Float64Array(P), valid: 0 });
     for (const k in votes) {
       const v = votes[k], p = +k;
       mv[i * P + p] = v; nat[p] += v; pv.votes[p] += v; cand += v;
-      if (v > bv) { bv = v; best = p; }
+      // a tie keeps the first in order (the most voted nationally) as the colour, and is flagged
+      if (v > bv) { bv = v; best = p; tie = 0; } else if (v === bv && v > 0) tie = 1;
     }
+    mTie[i] = tie;
     mValid[i] = cand + blank; mVoters[i] = cand + blank + nul; mCensus[i] = cen; mFrac[i] = Math.min(1, f);
     if (best >= 0 && mValid[i] > 0) { mWin[i] = best; mShare[i] = bv / mValid[i]; }
     natValid += mValid[i]; natVoters += mVoters[i]; natCensus += cen; pv.valid += mValid[i];
   });
-  return { P, mv, mValid, mVoters, mCensus, mFrac, mWin, mShare, nat, natValid, natVoters, natCensus, prov,
+  return { P, mv, mValid, mVoters, mCensus, mFrac, mWin, mShare, mTie, nat, natValid, natVoters, natCensus, prov,
            seats: seatsOf(geo, snap, prov, P) };
 }
 

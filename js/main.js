@@ -1,8 +1,8 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=bcd5d72614";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=bcd5d72614";
-import { makeSim } from "./sim.js?v=bcd5d72614";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=bcd5d72614";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=bcd5d72614";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=fd4e1b573b";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=fd4e1b573b";
+import { makeSim } from "./sim.js?v=fd4e1b573b";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=fd4e1b573b";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=fd4e1b573b";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -20,8 +20,8 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=bcd5d72614").then((r) => r.json()), fetch("data/base2023.json?v=bcd5d72614").then((r) => r.json()),
-  fetch("data/senado.json?v=bcd5d72614").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=fd4e1b573b").then((r) => r.json()), fetch("data/base2023.json?v=fd4e1b573b").then((r) => r.json()),
+  fetch("data/senado.json?v=fd4e1b573b").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 const prev = prepare2023(geo, base);
@@ -98,10 +98,16 @@ setInterval(() => state.preview && countdown(), 1000);
 let AVANCES = null;
 /** «Actualizado» is the data's time; before the first votes, «Comprobado» and the time of the last check for new data
  *  (every 30 s), so that a still map does not look stuck at the morning's empty file. */
+/** The count is over (the real one, not a simulation or a test): the page speaks of results, not of a live count. */
+const isFinal = (snap = state.snap) => !!snap && snap.mode === "live" && !snap.test && snap.progress >= 0.999;
 function showUpdated() {
   const el = $("updated"), lab = el.previousSibling;
   if (!state.snap) return;
-  if (state.preview && state.checked) {
+  if (isFinal()) {
+    lab.textContent = "Escrutinio ";
+    el.textContent = "provisional";
+    el.parentElement.title = `Escrutinio provisional del Ministerio del Interior (últimos datos: ${clock(state.snap.time)} h)`;
+  } else if (state.preview && state.checked) {
     lab.textContent = "Comprobado ";
     el.textContent = clock(new Date(state.checked).toISOString());
     el.parentElement.title = "Última comprobación de datos nuevos (cada 30 s). El Ministerio del Interior aún no ha publicado escrutinio.";
@@ -189,8 +195,22 @@ function render(snap, animate = true) {
     if (!document.body.classList.contains("sim")) { document.body.classList.add("sim"); map.fit(); }
   } else if (snap.mode === "live" && document.body.classList.contains("sim")) {
     $("sim-banner").hidden = true;
-    $("badge").textContent = "En directo"; $("badge").className = "badge live";
     document.body.classList.remove("sim"); map.fit();
+  }
+  if (snap.mode === "live" && !snap.test) {
+    // once the count is over: «Resultados» instead of the pulsing «En directo»; the ticker shows the big cities
+    const fin = isFinal(snap);
+    $("badge").textContent = fin ? "Resultados" : "En directo"; $("badge").className = `badge ${fin ? "final" : "live"}`;
+    document.querySelector(".ticker-label").textContent = fin ? "Grandes ciudades" : "Últimos escrutados";
+    document.body.classList.toggle("final", fin);
+  }
+  // the Senate's joint candidacies led by the PSOE: a short name and a red of the PSOE's family (Interior gives them
+  // a green that reads as another party next to the PSOE's own 14)
+  for (const p of snap.senado?.parties || []) {
+    if (p._fixed) continue;
+    p._fixed = true;
+    if (/^SDP \(/i.test(p.n)) p.n = "SDP (PSOE, IU y otros)";
+    if (/PSOE/i.test(p.n) && p.n.trim().toUpperCase() !== "PSOE") p.c = "#f2787b";
   }
   // the Senate: its view and the Congreso | Senado switch, once there are Senate data
   const hasSenate = !!(src().senado && senado);
@@ -358,6 +378,12 @@ function ranked() {
   return s.parties.map((p, i) => ({ ...p, i, votes: s.nat[i], seats: s.seats[i] }))
     .filter((p) => p.votes > 0 || p.seats > 0).sort((a, b) => b.seats - a.seats || b.votes - a.votes);
 }
+/** The parties to choose in «Voto a…» and «Más mapas», by votes (not by seats: SALF has none and more votes than
+ *  several that do): those with 0,3 % or more, and at least the 12 most voted. */
+function byVotes() {
+  const valid = src().valid || 1, list = ranked().sort((a, b) => b.votes - a.votes);
+  return list.filter((p, k) => k < 12 || p.votes / valid >= 0.003);
+}
 
 /** The chamber on show (seats panel, drawer, images): its parties with seats, its size and its majority (the Senate
  *  has none tonight: the regional parliaments appoint more senators later). */
@@ -441,8 +467,14 @@ function renderSeats() {
   $("seats-note").innerHTML = ch.y2023 ? (ch.senate ? `Senado de 2023: ${ch.counted} senadores elegidos · el 29-N, desde las 20:00` : "Congreso de 2023 (23-J) · el 29-N, desde las 20:00")
     : ch.senate ? `${ch.counted} de ${ch.size} senadores elegidos hoy · provisional`
     : cmp ? `<span class="vs-key">▲▼ escaños vs 2023</span>${wholes ? ` · ${wholes}` : ""}` : "";
-  $("seats-parties").innerHTML = ch.list.slice(0, 9).map((p) => `<div class="sp"><i style="background:${p.c}"></i><span class="n">${p.n}</span>
-      <span class="s">${p.seats || 0}${badge(p.n)}</span>${v23(cmp?.per.get(p.n))}${p.share != null ? `<span class="p">${pct(p.share)}</span>` : ""}</div>`).join("") ||
+  // every party with seats (11 in 2023); before the first seats, the leaders in votes
+  const shown = ch.list.some((p) => p.seats > 0) ? ch.list.filter((p) => p.seats > 0) : ch.list.slice(0, 9);
+  // and, once there are seats, the candidacies without one but with a visible share (0,3 % or more), so none is missing
+  const noSeat = !ch.senate && shown.some((p) => p.seats > 0) ? ch.list.filter((p) => !p.seats && p.share >= 0.003) : [];
+  $("seats-parties").innerHTML = shown.map((p) => `<div class="sp"><i style="background:${p.c}"></i><span class="n">${p.n}</span>
+      <span class="s">${p.seats || 0}${badge(p.n)}</span>${v23(cmp?.per.get(p.n))}${p.share != null ? `<span class="p">${pct(p.share)}</span>` : ""}</div>`).join("") +
+    (noSeat.length ? `<div class="sp noseat" title="Candidaturas sin escaño con el 0,3 % o más de los votos válidos; todas, en «Escaños y partidos»">
+      <span class="n">Sin escaño:</span><span class="p">${noSeat.map((p) => `${p.n} ${pct(p.share)}`).join(" · ")}</span></div>` : "") ||
     `<div class="sp"><span class="p">${ch.senate ? "Aún no hay senadores asignados" : "Sin votos escrutados todavía · mayoría absoluta: 176 escaños"}</span></div>`;
 }
 
@@ -587,9 +619,13 @@ function renderLegend() {
   } else {
     const wins = new Map();
     agg.mWin.forEach((w) => w >= 0 && wins.set(w, (wins.get(w) || 0) + 1));
-    const list = [...wins.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+    // every party that wins somewhere (none left out), and the ties for first and the municipalities with no data
+    const list = [...wins.entries()].sort((a, b) => b[1] - a[1]);
+    const ties = agg.mTie.reduce((n, t, i) => n + (t && agg.mWin[i] >= 0 ? 1 : 0), 0);
+    const none = agg.mWin.reduce((n, w) => n + (w < 0 ? 1 : 0), 0);
+    const grey = !none ? "" : isFinal() ? ` Gris: sin datos del Ministerio (${nf.format(none)} ${none === 1 ? "municipio" : "municipios"}).` : " Gris: sin escrutar.";
     html = title("Partido más votado") + `<div class="chips">${list.map(([k, c]) => `<span class="chip">${sq(snap.parties[k].c)}${snap.parties[k].n} <span style="color:#7d8da2">${nf.format(c)}</span></span>`).join("") || "—"}</div>
-      <div class="note">Más intenso, mayor % del ganador. Gris: sin escrutar. Número: municipios ganados.</div>`;
+      <div class="note">Más intenso, mayor % del ganador.${grey} Número: municipios ganados${ties ? `; ${nf.format(ties)} con empate en cabeza (cuentan para el más votado en España)` : ""}.</div>`;
   }
   $("legend").innerHTML = html;
   // its parties, under the title (taken out first: innerHTML would drop the element)
@@ -611,7 +647,7 @@ $("legend").addEventListener("click", (e) => {
 
 function fillPartySelect() {
   const sel = $("party-mode");
-  const html = `<option value="">Voto a…</option>${ranked().slice(0, 12).map((p) => `<option value="${p.i}">Voto a ${p.n}</option>`).join("")}`;
+  const html = `<option value="">Voto a…</option>${byVotes().map((p) => `<option value="${p.i}">Voto a ${p.n}</option>`).join("")}`;
   if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
   sel.value = typeof state.mode === "number" ? String(state.mode) : "";
   fillParams();
@@ -621,7 +657,7 @@ function fillParams() {
   const x = extra(), box = $("mode-params"), n = x ? paramsOf(x.id) : 0;
   box.hidden = !n;
   if (!n) return;
-  const names = ranked().slice(0, 12).map((p) => p.n);
+  const names = byVotes().map((p) => p.n);
   for (const k of [x.a, x.b]) if (k && !names.includes(k)) names.push(k);
   const opts = names.map((s) => `<option value="${s.replace(/"/g, "&quot;")}">${s.replace(/</g, "&lt;")}</option>`).join("");
   for (const [id, v] of [["mp-a", x.a], ["mp-b", x.b]]) {
@@ -679,12 +715,16 @@ function renderCard(i) {
   let html = `<button class="close" id="card-close" aria-label="Cerrar">✕</button><h3>${m.n}</h3>
     <div class="meta">${provName(m)} · ${commName(m)} · ${nf.format(m.pop)} hab.</div>`;
   if (!counted) {
-    html += `<div class="verdict">Aún sin escrutar.${before ? ` En 2023 ganó <b>${before.winName}</b> con el ${pct(before.share)}.` : ""}</div>`;
+    html += `<div class="verdict">${isFinal() ? "Sin datos: el Ministerio del Interior no ha publicado el escrutinio de este municipio." : "Aún sin escrutar."}${before ? ` En 2023 ganó <b>${before.winName}</b> con el ${pct(before.share)}.` : ""}</div>`;
     html += senateCard(i);
   } else {
     const w = snap.parties[agg.mWin[i]], now = state.win26[i];
     const same = before && now && now.id === before.win;
-    html += `<div class="verdict">Gana <b style="color:${w.c}">${w.n}</b> con el ${pct(agg.mShare[i])}` +
+    const tied = agg.mTie[i] ? snap.parties.filter((p, k) => agg.mv[i * P + k] === agg.mv[i * P + agg.mWin[i]]) : null;
+    html += tied ? `<div class="verdict">Empate en cabeza: ${tied.map((p) => `<b style="color:${p.c}">${p.n}</b>`).join(" y ")}, ` +
+        `con ${nf.format(agg.mv[i * P + agg.mWin[i]])} votos cada uno (${pct(agg.mShare[i])})` +
+        (before ? ` · en 2023 ganó ${before.winName}` : "") + `</div>`
+      : `<div class="verdict">Gana <b style="color:${w.c}">${w.n}</b> con el ${pct(agg.mShare[i])}` +
       (before ? (same ? ` · repite como en 2023` : ` · <b class="tag">cambio</b> en 2023 ganó ${before.winName}`) : "") + `</div>`;
     // one row per space: the 2026 candidacies of a space together, against the same space in 2023
     const rows = spacesOf(agg, snap, i, YEAR).filter((s) => s.share > 0.004).slice(0, 7);
@@ -1273,7 +1313,7 @@ function paintKicker(ctx, snap, x, y) {
   const fake = fakeLabel(snap);
   ctx.textAlign = "left";
   ctx.fillStyle = fake ? "#ffb000" : "#ff3b4e"; ctx.font = `800 20px ${sans}`;
-  const k = fake || "● EN DIRECTO";
+  const k = fake || (isFinal(snap) ? "● RESULTADOS" : "● EN DIRECTO");
   ctx.fillText(k, x, y);
   const kw = ctx.measureText(k).width;
   ctx.fillStyle = "#93a3b8"; ctx.font = `600 20px ${sans}`;
@@ -1301,7 +1341,7 @@ const viewTitle = (mode = state.mode) => extra(mode) ? extra(mode).view.title(vi
   : mode === "compare" ? "Ganador en 2023 (izquierda) y ahora (derecha)"
   : mode === "bubbles" ? "Un círculo por municipio, del tamaño de sus votos"
   : typeof mode === "number" ? `Voto a ${state.snap.parties[mode].n}` : "Partido más votado en cada municipio";
-const fileStem = (snap) => `29N-${fakeLabel(snap) ? (snap.mode === "sim" ? "simulacion" : "prueba") : "directo"}`;
+const fileStem = (snap) => `29N-${fakeLabel(snap) ? (snap.mode === "sim" ? "simulacion" : "prueba") : isFinal(snap) ? "resultados" : "directo"}`;
 
 /** Paint with the map showing another view (its colours, curtain and circles), then put everything back. */
 function withView(mode, fn) {
@@ -1392,13 +1432,19 @@ function paintMapImage(W, H, mode, bounds, title) {
     ctx.fillStyle = "#93a3b8"; ctx.font = `500 19px ${sans}`;
     if (p.share != null) ctx.fillText(pct(p.share), x + numW + 10, yy + 16);
   });
+  // the parties with seats that do not fit the grid, in one line under it (none of them left out)
+  const rest = ch.list.slice(8).filter((p) => p.seats > 0);
+  if (rest.length) {
+    ctx.fillStyle = "#c7d2df"; ctx.font = `500 20px ${sans}`;
+    ctx.fillText(`Además: ${rest.map((p) => `${p.n} ${p.seats}`).join(" · ")}`, 56, by + 82 + (story ? 96 : 76) + 54, W - 112);
+  }
   // stories: the municipalities each party wins, to fill the tall format
   if (story) {
     const wins = new Map();
     agg.mWin.forEach((w) => w >= 0 && wins.set(w, (wins.get(w) || 0) + 1));
-    const list = [...wins.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
-    const total = list.reduce((s, [, n]) => s + n, 0) || 1;
-    let ly = by + 82 + 2 * 96 + 40;
+    const all = [...wins.entries()].sort((a, b) => b[1] - a[1]), list = all.slice(0, 6);
+    const others = all.slice(6).reduce((s, [, n]) => s + n, 0);
+    let ly = by + 82 + 2 * 96 + 40 + (rest.length ? 24 : 0);
     ctx.fillStyle = "#eef2f7"; ctx.font = `700 30px Georgia, serif`; ctx.fillText("Municipios ganados", 56, ly);
     ly += 30;
     for (const [k, n] of list) {
@@ -1407,6 +1453,11 @@ function paintMapImage(W, H, mode, bounds, title) {
       ctx.fillStyle = p.c; ctx.fillRect(56 + 150, ly + 4, w, 24);
       ctx.fillStyle = "#ffffff"; ctx.font = `700 20px ${sans}`; ctx.fillText(nf.format(n), 56 + 160 + w, ly + 23);
       ly += 40;
+    }
+    if (others) {
+      ctx.fillStyle = "#93a3b8"; ctx.font = `500 19px ${sans}`;
+      ctx.fillText(`Otros: ${all.slice(6).map(([k, n]) => `${snap.parties[k].n} ${nf.format(n)}`).join(" · ")}`, 56, ly + 20, W - 112);
+      ly += 34;
     }
     if (ly > H - 60) console.warn("stories: the municipalities block runs past the footer", ly);
   }
@@ -1574,7 +1625,8 @@ async function visitors() {
     const r = await fetch("https://plausible.io/api/stats/quevotamipueblo.com/current-visitors", { cache: "no-store" });
     const n = r.ok ? +(await r.text()) : NaN;
     const box = $("visitors");
-    if (!(n >= 1)) { box.hidden = true; return; }
+    // a handful of people reads as an empty room: the figure only shows from 50 up
+    if (!(n >= 50) && !params.has("visitantes")) { box.hidden = true; return; }
     const b = box.querySelector("b"), was = b._v;
     tween(b, n, (x) => nf.format(Math.round(x)), 1200);
     box.querySelector("span").textContent = n === 1 ? "visitante" : "visitantes";
@@ -2060,7 +2112,7 @@ if (SIM) {
   $("badge").className = "badge live";
   $("source").textContent = "Fuente: Ministerio del Interior, escrutinio provisional de las elecciones al Congreso por municipio " +
     "(sin el voto CERA). Escaños: reparto provisional del Ministerio. Comparación con los resultados definitivos de 2023 " +
-    "(Infoelectoral). " + SPACES_NOTE + " Límites municipales: IGN. Se actualiza cada 10 minutos.";
+    "(Infoelectoral). " + SPACES_NOTE + " Límites municipales: IGN. Se actualiza sola si el Ministerio publica datos nuevos.";
   // A small version.json first (its URL changes every 30 s, so a CDN can cache it for everybody), then live.json only
   // when it is new, at a URL keyed by its time (cacheable too). Without version.json, live.json every time.
   let last = null;
