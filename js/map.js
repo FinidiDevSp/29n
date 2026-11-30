@@ -142,6 +142,8 @@ export class MuniMap {
     this.compare = null; // {colors, x}: 2023 on the left of x (a fraction of the width), the shown colours on the right
     this.bubbles = null; // {r: radius in px at the fitted zoom per municipality, c: colours, order, t0}
     this.arrows = null; // {dx, dy: px at the fitted zoom per municipality, c: colours, order, w: votes, t0}
+    this.sec = null; // the street view of a municipality: its census sections (setSections)
+    this.maxZoom = 60; // times the fitted scale; more with a street view (sections are a few hundred metres)
     this.intro = null; // time the reveal started: lines and labels fade in with it
     this.groupCache = new WeakMap(); // colours array → fills grouped by colour
     this.colorVersion = 0; // bumped whenever `shown` changes
@@ -224,7 +226,7 @@ export class MuniMap {
   }
   /** The view at scale s (clamped) that keeps the screen point (mx, my) of `base` where it is. */
   scaledView(mx, my, s, base = this.view) {
-    s = Math.max(this.fitScale * 0.7, Math.min(this.fitScale * 60, s));
+    s = Math.max(this.fitScale * 0.7, Math.min(this.fitScale * this.maxZoom, s));
     const kk = s / base.s;
     return { s, ox: mx - (mx - base.ox) * kk, oy: my - (my - base.oy) * kk };
   }
@@ -346,6 +348,162 @@ export class MuniMap {
     this.bubbles = this.bubbleLayer(values, colors, grow ? performance.now() : 0);
     if (grow) this.animate("bubbles", (now) => now - (this.bubbles?.t0 ?? 0) < 900); else this.draw();
   }
+  /** The street view of a municipality: its census sections drawn over it ({i, p: its province, unit, rings: [encoded
+   *  rings of each section]}), or null to remove them. Colours: setSectionColors. Screen only (not in the images). */
+  setSections(layer) {
+    if (!layer) { if (this.sec) { this.sec = null; this.maxZoom = 60; this.requestDraw(); } return; }
+    this.maxZoom = 6000; // close enough to read the streets' names (~2 px per metre)
+    const shift = layer.p === "35" || layer.p === "38";
+    const paths = layer.rings.map((r) => pathOf(r, layer.unit, true, new Path2D(), shift));
+    const all = new Path2D();
+    paths.forEach((p) => all.addPath(p));
+    const boxes = layer.rings.map((rs) => {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const r of rs) {
+        const a = decode(r, layer.unit);
+        for (let k = 0; k < a.length; k += 2) {
+          const x = a[k] + (shift ? CANARY[0] : 0), y = a[k + 1] + (shift ? CANARY[1] : 0);
+          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        }
+      }
+      return [x0, y0, x1, y1];
+    });
+    const b = boxes.reduce((a, c) => [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[2]), Math.max(a[3], c[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+    this.sec = { i: layer.i, paths, all, boxes, bounds: b, colors: paths.map(() => THEME.empty), hover: -1, sel: -1, marked: new Set() };
+    this.requestDraw();
+  }
+  /** The named streets of the street view ({p: province, unit, names, w: [[name, rank, encoded line]]}, from
+   *  OpenStreetMap: tools/calles_osm.py): thin lines over the sections and, closer, their names along them. */
+  setStreets(layer) {
+    if (!this.sec) return;
+    if (!layer) { this.sec.streets = null; this.requestDraw(); return; }
+    const shift = layer.p === "35" || layer.p === "38", [dx, dy] = shift ? CANARY : [0, 0];
+    const byRank = [0, 1, 2, 3].map(() => new Path2D());
+    const ways = layer.w.map(([n, r, enc]) => {
+      const a = decode(enc, layer.unit);
+      for (let k = 0; k < a.length; k += 2) { a[k] += dx; a[k + 1] += dy; }
+      const p = byRank[Math.min(3, r)];
+      p.moveTo(a[0], a[1]);
+      let len = 0, x0 = a[0], y0 = a[1], x1 = a[0], y1 = a[1];
+      // the name goes on the longest nearly straight run (pieces within 20° of its first one), centred, along it
+      let best = 0, bs = 0, be = 2, rs = 0, dir = null;
+      for (let k = 2; k < a.length; k += 2) {
+        p.lineTo(a[k], a[k + 1]);
+        len += Math.hypot(a[k] - a[k - 2], a[k + 1] - a[k - 1]);
+        const d = Math.atan2(a[k + 1] - a[k - 1], a[k] - a[k - 2]);
+        let turn = dir == null ? 0 : Math.abs(d - dir);
+        if (turn > Math.PI) turn = 2 * Math.PI - turn;
+        if (dir == null || turn > 0.35) { rs = k - 2; dir = d; }
+        const run = Math.hypot(a[k] - a[rs], a[k + 1] - a[rs + 1]);
+        if (run > best) { best = run; bs = rs; be = k; }
+        x0 = Math.min(x0, a[k]); x1 = Math.max(x1, a[k]); y0 = Math.min(y0, a[k + 1]); y1 = Math.max(y1, a[k + 1]);
+      }
+      const ang = Math.atan2(a[be + 1] - a[bs + 1], a[be] - a[bs]);
+      return { n: layer.names[n], r, len, seg: best, cx: (a[bs] + a[be]) / 2, cy: (a[bs + 1] + a[be + 1]) / 2,
+               ang: ang > Math.PI / 2 ? ang - Math.PI : ang < -Math.PI / 2 ? ang + Math.PI : ang, b: [x0, y0, x1, y1] };
+    });
+    // the main roads first, then the longest pieces: they get their names before the small streets
+    ways.sort((a, b) => a.r - b.r || b.seg - a.seg);
+    this.sec.streets = { byRank, ways, widths: new Map() };
+    this.requestDraw();
+  }
+  paintStreets(ctx, px, s) {
+    const st = this.sec.streets, zoom = s / this.fitScale;
+    if (!st || zoom < 25) return;
+    const light = document.body.classList.contains("light"), a = clamp01((zoom - 25) / 40);
+    ctx.save();
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.strokeStyle = light ? `rgba(20,30,45,${0.3 * a})` : `rgba(235,240,248,${0.3 * a})`;
+    const f = Math.min(4, Math.max(1, s / 300)); // wider streets closer in, as on a street map
+    [2.4, 1.7, 1.1, 0.8].forEach((w, r) => { ctx.lineWidth = w * f * px; ctx.stroke(st.byRank[r]); });
+    ctx.restore();
+  }
+  paintStreetNames(ctx, w, h, { s, ox, oy }, ui) {
+    // s: px per km. Main roads from 150, streets from 350, pedestrian ones from 700 (a 100 m street: 70 px)
+    const st = this.sec?.streets;
+    if (!st || s < 150) return;
+    const maxRank = s >= 700 ? 3 : s >= 350 ? 2 : 1, light = document.body.classList.contains("light");
+    ctx.save();
+    ctx.font = `600 ${10.5 * ui}px ${FONT}`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 3 * ui; ctx.lineJoin = "round";
+    ctx.strokeStyle = light ? "rgba(255,255,255,0.9)" : "rgba(6,10,16,0.85)";
+    ctx.fillStyle = light ? "#223042" : "#e6ecf3";
+    const boxes = [], seen = new Map();
+    let placed = 0;
+    for (const wy of st.ways) {
+      if (wy.r > maxRank) continue;
+      const X = wy.cx * s + ox, Y = wy.cy * s + oy;
+      if (X < -40 || Y < -20 || X > w + 40 || Y > h + 20) continue;
+      let tw = st.widths.get(wy.n);
+      if (tw == null) st.widths.set(wy.n, (tw = ctx.measureText(wy.n).width / ui));
+      tw *= ui;
+      if (wy.seg * s < tw + 14 * ui) continue;
+      // the same street: one name every 220 px
+      const near = seen.get(wy.n);
+      if (near && near.some(([x, y]) => Math.hypot(x - X, y - Y) < 220 * ui)) continue;
+      const c = Math.abs(Math.cos(wy.ang)), sn = Math.abs(Math.sin(wy.ang)), hw = (tw / 2) * c + 6 * ui * sn + 2, hh = (tw / 2) * sn + 6 * ui * c + 2;
+      const b = [X - hw, Y - hh, X + hw, Y + hh];
+      if (boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+      boxes.push(b);
+      seen.set(wy.n, [...(near || []), [X, Y]]);
+      ctx.save();
+      ctx.translate(X, Y); ctx.rotate(wy.ang);
+      ctx.strokeText(wy.n, 0, 0.5); ctx.fillText(wy.n, 0, 0.5);
+      ctx.restore();
+      if (++placed >= 220) break;
+    }
+    ctx.restore();
+    this.streetBoxes = boxes;
+  }
+  /** The sections' colours ([r, g, b] or null each). */
+  setSectionColors(colors) {
+    if (!this.sec) return;
+    this.sec.colors = colors.map((c) => c || THEME.empty);
+    this.requestDraw();
+  }
+  /** The section under a point of the window (clientX, clientY), or -1. */
+  hitSection(px, py) {
+    if (!this.sec) return -1;
+    const r = this.canvas.getBoundingClientRect(), { s, ox, oy } = this.view;
+    const x = (px - r.left - ox) / s, y = (py - r.top - oy) / s, B = this.sec.bounds;
+    if (x < B[0] || x > B[2] || y < B[1] || y > B[3]) return -1;
+    for (let k = 0; k < this.sec.paths.length; k++) {
+      const b = this.sec.boxes[k];
+      if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue;
+      if (this.hitCtx.isPointInPath(this.sec.paths[k], x, y, "evenodd")) return k;
+    }
+    return -1;
+  }
+  /** Zoom so that a box fills `frac` of the free area, up to `max` times the fitted scale (sections are small). */
+  zoomToBox(b, frac = 0.8, max = 3000, ms = 900) {
+    const [x0, y0, x1, y1] = b, [cx, cy, pad] = this.freeCentre();
+    const W = (this.w - pad.left - pad.right) * frac, H = (this.h - pad.top - pad.bottom) * frac;
+    const s = Math.min(this.fitScale * max, W / Math.max(1e-3, x1 - x0), H / Math.max(1e-3, y1 - y0));
+    this.animateView({ s, ox: cx - ((x0 + x1) / 2) * s, oy: cy - ((y0 + y1) / 2) * s }, ms);
+  }
+  paintSections(ctx, px) {
+    const S = this.sec;
+    ctx.fillStyle = rgbCss(THEME.empty); ctx.fill(this.paths[S.i]); // the municipality's coarse outline, under them
+    for (let k = 0; k < S.paths.length; k++) { ctx.fillStyle = rgbCss(S.colors[k]); ctx.fill(S.paths[k], "evenodd"); }
+    ctx.strokeStyle = "rgba(6,10,16,0.55)"; ctx.lineWidth = 0.7 * px;
+    for (const p of S.paths) ctx.stroke(p);
+    this.paintStreets(ctx, px, 1 / px);
+    if (S.marked.size) {
+      ctx.strokeStyle = "#ffb000"; ctx.lineWidth = 2.4 * px;
+      for (const k of S.marked) ctx.stroke(S.paths[k]);
+    }
+    if (S.hover >= 0 && S.hover !== S.sel) {
+      ctx.fillStyle = "rgba(255,255,255,0.13)"; ctx.fill(S.paths[S.hover], "evenodd");
+      ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.4 * px; ctx.stroke(S.paths[S.hover]);
+    }
+    if (S.sel >= 0) {
+      ctx.save();
+      ctx.shadowColor = "rgba(255,255,255,0.85)"; ctx.shadowBlur = 10;
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.6 * px; ctx.stroke(S.paths[S.sel]);
+      ctx.restore();
+    }
+  }
   /** Arrows from each municipality ({dx, dy, c, order, w}: see `arrows`; `w`, votes: the small ones only zoomed in), drawn over the colours; null to remove them. */
   setArrows(layer) {
     if (!layer) { if (this.arrows) { this.arrows = null; this.draw(); } return; }
@@ -387,6 +545,7 @@ export class MuniMap {
       this.fillMunis(ctx, this.compare.colors, fx);
       ctx.restore();
     }
+    if (fx && this.sec) this.paintSections(ctx, px);
     this.paintOver(ctx, w, h, view, { labels, watermark, focus, ui, fx, sel, hover, band, intro, now, px });
   }
 
@@ -491,6 +650,7 @@ export class MuniMap {
     ctx.textAlign = "left";
     ctx.fillText("ISLAS CANARIAS", ix0 * s + ox + 8 * ui, iy0 * s + oy + 12 * ui);
     ctx.letterSpacing = "0px";
+    if (fx && this.sec) this.paintStreetNames(ctx, w, h, view, ui); // the street view's street names
     if (labels) this.paintLabels(ctx, w, h, view, ui);
     ctx.globalAlpha = 1;
     if (this.compare) this.paintHandle(ctx, w, h, ui, band || (fx && this.padding ? (({ top, bottom }) => [top, h - bottom])(this.padding()) : [0, h]));
@@ -708,7 +868,7 @@ export class MuniMap {
       e.preventDefault();
       const k = Math.exp(-e.deltaY * 0.0016), r = cv.getBoundingClientRect();
       const mx = e.clientX - r.left, my = e.clientY - r.top, v = this.view;
-      const s = Math.max(this.fitScale * 0.7, Math.min(this.fitScale * 60, v.s * k)), kk = s / v.s;
+      const s = Math.max(this.fitScale * 0.7, Math.min(this.fitScale * this.maxZoom, v.s * k)), kk = s / v.s;
       this.anims.delete("view");
       this.movedAt = performance.now();
       this.view = { s, ox: mx - (mx - v.ox) * kk, oy: my - (my - v.oy) * kk };

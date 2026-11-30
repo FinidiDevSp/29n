@@ -5,8 +5,8 @@
 // Everything comes from the snapshot already loaded (live.json or the simulation) and 2023 (base2023.json): no new
 // data. Comparisons with 2023 go by «espacios» (model.js), as «Cambios vs 2023». No view puts parties in blocks.
 
-import { THEME } from "./map.js?v=59f5cdc070";
-import { hexToRgb, ideology, mix, space } from "./model.js?v=59f5cdc070";
+import { THEME } from "./map.js?v=0c2469eeeb";
+import { hexToRgb, ideology, mix, space } from "./model.js?v=0c2469eeeb";
 
 const nf = new Intl.NumberFormat("es-ES");
 const num = (x, d = 1) => x.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -35,7 +35,16 @@ const head = (t) => `<div class="lg-h">${t}</div>`;
 let E = null; // {geo, prev, b23, existed, provBounds}
 
 /** Once, after the map is made (the Canary Islands' boxes have moved by then). */
-export function initViews({ geo, base, prev }) {
+export function initViews(args) { E = contextOf(args); }
+/** Run fn with the views computing over another set of places (the census sections of the street view: sections.js). */
+export function withContext(ctx, fn) {
+  const keep = E;
+  E = ctx;
+  try { return fn(); } finally { E = keep; }
+}
+/** What the views need of a set of places: geo ({munis: [{c, p, b}], provinces}), 2023 by place (base: base2023.json
+ *  shape) and its prepare2023. */
+export function contextOf({ geo, base, prev }) {
   const b23 = geo.munis.map((m) => {
     const b = base.munis[m.c];
     if (!b) return null;
@@ -49,7 +58,7 @@ export function initViews({ geo, base, prev }) {
     const b = (provBounds[m.p] ??= [Infinity, Infinity, -Infinity, -Infinity]);
     b[0] = Math.min(b[0], m.b[0]); b[1] = Math.min(b[1], m.b[1]); b[2] = Math.max(b[2], m.b[2]); b[3] = Math.max(b[3], m.b[3]);
   }
-  E = { geo, prev, b23, existed: new Set(base.parties.map((p) => space(p.n, 2023))), provBounds };
+  return { geo, prev, b23, existed: new Set(base.parties.map((p) => space(p.n, 2023))), provBounds };
 }
 
 const idx = (snap, n) => snap.parties.findIndex((p) => p.n === n);

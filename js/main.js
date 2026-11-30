@@ -1,8 +1,9 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=59f5cdc070";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=59f5cdc070";
-import { makeSim } from "./sim.js?v=59f5cdc070";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=59f5cdc070";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=59f5cdc070";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=0c2469eeeb";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=0c2469eeeb";
+import { makeSim } from "./sim.js?v=0c2469eeeb";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=0c2469eeeb";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=0c2469eeeb";
+import * as SX from "./sections.js?v=0c2469eeeb";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -20,12 +21,12 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=59f5cdc070").then((r) => r.json()), fetch("data/base2023.json?v=59f5cdc070").then((r) => r.json()),
-  fetch("data/senado.json?v=59f5cdc070").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=0c2469eeeb").then((r) => r.json()), fetch("data/base2023.json?v=0c2469eeeb").then((r) => r.json()),
+  fetch("data/senado.json?v=0c2469eeeb").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=59f5cdc070").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=0c2469eeeb").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -51,6 +52,22 @@ window.qvmp = { map, state: null }; // for the tests and the console (state and 
 initViews({ geo, base, prev }); // «Más mapas» (views.js)
 const state = { mode: "winner", snap: null, agg: null, lastFrac: null, ticker: [], selected: -1 };
 window.qvmp.state = state;
+// the street view (sections.js): a municipality's census sections, with the view on show; not in the video layouts
+let pendingSection = null; // a section from a link (#m=…&s=…), once the sections are loaded
+SX.init({
+  map, geo, TURNOUT, renderCard, select: (i) => select(i), onChange: () => writeHash(),
+  main: () => ({ mode: state.mode, snap: state.snap, agg: state.agg, year: YEAR, preview: state.preview }),
+}).then(() => { if (state.selected >= 0 && SX.has(state.selected)) { renderCard(state.selected); openSections(state.selected, true); } });
+/** Load a municipality's sections onto the map (and zoom to them). */
+function openSections(i, zoom) {
+  if (KIOSK || VERTICAL || !SX.has(i)) return;
+  if (zoom) map.zoomToBox(geo.munis[i].b, 0.85, 400);
+  SX.open(i).then((d) => {
+    if (!d || state.selected !== i) return;
+    if (pendingSection) { SX.pickCode(pendingSection); pendingSection = null; }
+    else if (zoom) map.zoomToBox(SX.focusBounds(), 0.92, 400, 1100); // then into the town
+  });
+}
 const commName = (m) => geo.communities[geo.provinces[m.p]?.k] || "";
 const provName = (m) => geo.provinces[m.p]?.n || "";
 const byCode = new Map(geo.munis.map((m, i) => [m.c, i]));
@@ -240,6 +257,7 @@ function render(snap, animate = true) {
   else if (!animate || !old) map.setColors(cols, 0);
   else updateEffects(old, cols);
   syncLayers(false);
+  SX.recolor();
   $("waiting").hidden = !state.preview;
   if (state.preview) countdown();
   tween($("progress-num"), snap.progress, (x) => pct(x));
@@ -741,12 +759,14 @@ function updateTicker() {
 // ------------------------------------------------------------------------------------------------- municipality card
 
 function renderCard(i) {
+  if (SX.sectionOpen(i)) return SX.renderSectionCard(); // a section's card stays until «← municipality»
   const { agg, snap } = state, P = agg.P, m = geo.munis[i], before = prev[i];
   const counted = agg.mWin[i] >= 0;
   let html = `<button class="close" id="card-close" aria-label="Cerrar">✕</button><h3>${m.n}</h3>
     <div class="meta">${provName(m)} · ${commName(m)} · ${nf.format(m.pop)} hab.</div>`;
   if (!counted) {
     html += `<div class="verdict">${isFinal() ? "Sin datos: el Ministerio del Interior no ha publicado el escrutinio de este municipio." : "Aún sin escrutar."}${before ? ` En 2023 ganó <b>${before.winName}</b> con el ${pct(before.share)}.` : ""}</div>`;
+    if (!KIOSK && !VERTICAL) html += SX.cardBlock(i);
     html += deputiesCard(i) + senateCard(i);
   } else {
     const w = snap.parties[agg.mWin[i]], now = state.win26[i];
@@ -780,6 +800,7 @@ function renderCard(i) {
     const t = agg.mCensus[i] ? agg.mVoters[i] / agg.mCensus[i] : null;
     html += `<div class="foot">Escrutado ${pct(agg.mFrac[i], 0)} · participación ${pct(t)}${before?.turnout && t != null ? ` (${pts(t - before.turnout)} puntos)` : ""}.
       Diferencias en puntos respecto a 2023; la marca blanca, el % de 2023.</div>`;
+    if (!KIOSK && !VERTICAL) html += SX.cardBlock(i); // the street view, before the deputies and senators
     html += deputiesCard(i) + senateCard(i);
   }
   html += `<div class="share"><button id="card-share">🔗 Enlace</button>` +
@@ -803,6 +824,7 @@ function renderCard(i) {
   $("card-close").onclick = () => select(-1);
   $("card-share").onclick = () => share(i);
   $("card-image").onclick = () => inDark(() => exportCard(i));
+  SX.bindCard(i);
 }
 
 /** The static page of a municipality (tools/pages.py: the same slugs; a name repeated in its province gets its code). */
@@ -820,14 +842,18 @@ window.qvmp.pageOf = pageOf;
 
 const TITLE = document.title;
 function select(i, zoom = false) {
+  const was = state.selected;
   state.selected = i;
   map.selected = i;
+  if (i !== was) SX.close(); // another municipality: the street view goes
+  else SX.unpick(); // the same one again: back to its card
   document.title = i < 0 ? TITLE : `${geo.munis[i].n}: resultados de las elecciones generales del 29-N · Qué vota mi pueblo`;
   if (i < 0) { $("card").hidden = true; $("card").classList.remove("full"); map.draw(); writeHash(); return; }
   renderCard(i);
   // GoatCounter (public site only): which municipalities people open, as events «municipio/Nombre (Provincia)»
   if (!KIOSK) window.goatcounter?.count?.({ path: `municipio/${geo.munis[i].n} (${provName(geo.munis[i])})`, title: geo.munis[i].n, event: true });
-  if (zoom) map.zoomTo(geo.munis[i].b);
+  if (SX.has(i) && !KIOSK && !VERTICAL) openSections(i, zoom); // the street view: its sections, zoomed in
+  else if (zoom) map.zoomTo(geo.munis[i].b);
   else map.draw();
   writeHash();
 }
@@ -1153,7 +1179,18 @@ $("map").addEventListener("pointermove", (e) => {
   const tip = $("tooltip");
   // touch: no hover; a tap opens the card instead of a tooltip stuck under the finger
   if (e.buttons || e.pointerType !== "mouse") { tip.hidden = true; return; }
-  const i = map.hit(e.clientX, e.clientY);
+  const k = SX.hit(e.clientX, e.clientY); // a section of the street view
+  SX.hover(k);
+  const i = k >= 0 ? -1 : map.hit(e.clientX, e.clientY);
+  if (k >= 0 && state.agg) {
+    if (map.hover !== -1) { map.hover = -1; map.draw(); }
+    tip.innerHTML = SX.tip(k);
+    tip.hidden = false;
+    const o = document.body.getBoundingClientRect();
+    tip.style.left = `${Math.min(e.clientX + 14, o.right - tip.offsetWidth - 8) - o.left}px`;
+    tip.style.top = `${Math.min(e.clientY + 14, o.bottom - tip.offsetHeight - 8) - o.top}px`;
+    return;
+  }
   if (i !== map.hover) { map.hover = i; map.draw(); }
   if (i < 0 || !state.agg) { tip.hidden = true; return; }
   tip.innerHTML = tooltipHtml(i);
@@ -1201,10 +1238,13 @@ function tooltipHtml(i) {
   }
   return head + win + counted;
 }
-$("map").addEventListener("pointerleave", () => { $("tooltip").hidden = true; map.hover = -1; map.draw(); });
+$("map").addEventListener("pointerleave", () => { $("tooltip").hidden = true; map.hover = -1; SX.hover(-1); map.draw(); });
 $("map").addEventListener("pick", (e) => {
+  const k = SX.hit(e.detail.x, e.detail.y);
+  if (k >= 0) { SX.pick(k); return; } // a section of the street view: its card
   const i = map.hit(e.detail.x, e.detail.y);
-  select(i);
+  // a municipality with a street view: a click takes you into it (its sections, zoomed in)
+  select(i, i >= 0 && i !== state.selected && SX.has(i) && !KIOSK && !VERTICAL);
   // phones: the card covers the bottom of the map; the municipality slides above it if it was under it
   if (i >= 0 && NARROW.matches && !VERTICAL && !KIOSK) map.bringIntoView(i);
 });
@@ -1240,7 +1280,7 @@ function setMode(mode) {
   // the Senate view shows the Senate's seats; leaving it brings back the Congress
   if (mode === "senate") setChamber("senado");
   else if (was === "senate") setChamber("congreso");
-  if (state.snap) { map.setColors(colors(), 500); syncLayers(true); renderLegend(); fillPartySelect(); }
+  if (state.snap) { map.setColors(colors(), 500); syncLayers(true); renderLegend(); fillPartySelect(); SX.recolor(); }
   writeHash();
 }
 window.qvmp.setMode = setMode; // for the tests and the console
@@ -1265,6 +1305,7 @@ function applyMode(key) {
 function hashOf(i = state.selected) {
   const h = [];
   if (i >= 0) h.push(`m=${geo.munis[i].c}`);
+  if (i >= 0 && i === state.selected && SX.pickedCode()) h.push(`s=${SX.pickedCode()}`);
   if (state.mode !== "winner" && state.snap) h.push(`v=${encodeURIComponent(modeKey(state.mode)).replace(/%3A/g, ":")}`);
   const pl = map.place;
   if (i < 0 && pl.zoom > 1.15) h.push(`z=${pl.zoom.toFixed(2)}/${Math.round(pl.cx)}/${Math.round(pl.cy)}`);
@@ -1282,12 +1323,13 @@ function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.has("v")) applyMode(h.get("v"));
   const i = byCode.get(h.get("m") || "");
+  pendingSection = i != null && h.has("s") ? h.get("s") : null; // a section: once its municipality's are loaded
   if (i != null) select(i, true);
   else if (h.has("z")) {
     const [zoom, cx, cy] = h.get("z").split("/").map(Number);
     if ([zoom, cx, cy].every(isFinite)) map.place = { zoom: clamp(zoom, 0.7, 60), cx, cy };
   }
-  if (state.snap) { map.setColors(colors(), 0); syncLayers(true); renderLegend(); fillPartySelect(); }
+  if (state.snap) { map.setColors(colors(), 0); syncLayers(true); renderLegend(); fillPartySelect(); SX.recolor(); }
   if (h.has("pacto")) { state.pact = new Set(h.get("pacto").split(",").map(decodeURIComponent)); togglePanel("pact", true); }
 }
 addEventListener("hashchange", readHash);
@@ -1711,7 +1753,7 @@ function applyTheme(light, save = true) {
   $("theme-toggle").setAttribute("aria-pressed", String(light));
   $("theme-toggle").title = light ? "Volver al modo oscuro" : "Modo claro (prensa e impresión)";
   if (save) localStorage.setItem("qvmp-theme", light ? "light" : "dark");
-  if (state.agg) { map.setColors(colors(), 0); syncLayers(); renderLegend(); } else map.draw();
+  if (state.agg) { map.setColors(colors(), 0); syncLayers(); renderLegend(); SX.recolor(); } else map.draw();
 }
 /** Run fn with the dark theme (the images), then back to the light one if it was on. */
 function inDark(fn) {

@@ -269,6 +269,33 @@ body.sim .ticker-label { background: var(--sim); color: #14100a; }
 .card .bar b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
 .card .bar u { position: absolute; top: -1px; bottom: -1px; width: 2px; background: rgba(255,255,255,.65); text-decoration: none; }
 .card .foot { color: var(--faint); font-size: 11px; margin-top: 10px; }
+/* the street view (sections.js): its block in the municipality's card and a section's card */
+.sx-block { margin-top: 12px; padding: 10px 11px; border-radius: 9px; background: rgba(255,176,0,.07); border: 1px solid rgba(255,176,0,.28); }
+.sx-h { display: flex; flex-direction: column; gap: 1px; margin-bottom: 8px; }
+.sx-h b { font-size: 13.5px; }
+.sx-h span, .sx-note, .sx-what { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.sx-what { color: #c7d2df; margin-top: 8px; }
+.sx-note { margin-top: 4px; }
+.sx-search input { width: 100%; background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 16px; padding: 7px 12px; outline: none; font-size: 13px; }
+.sx-search input:focus { border-color: rgba(238,242,247,.5); }
+.sx-hits { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+.sx-hits button { display: flex; justify-content: space-between; gap: 8px; text-align: left; background: none; border: 0; border-radius: 6px;
+                  padding: 6px 8px; cursor: pointer; font-size: 12.5px; }
+.sx-hits button span { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.sx-hits button:hover, .sx-hits button.on { background: rgba(255,255,255,.08); }
+.sx-back { background: rgba(255,255,255,.07); border: 1px solid var(--line); border-radius: 14px; padding: 3px 10px; font-size: 12px;
+           cursor: pointer; margin-bottom: 8px; }
+.sx-back:hover { background: #eef2f7; color: #0b1420; }
+.sx-found { background: rgba(255,176,0,.12); border: 1px solid rgba(255,176,0,.4); border-radius: 8px; padding: 7px 9px; font-size: 12.5px;
+            margin-bottom: 10px; line-height: 1.5; }
+.sx-found a { color: inherit; }
+.sx-streets { margin-top: 12px; font-size: 12px; line-height: 1.6; color: #c7d2df; }
+.sx-streets span { color: var(--muted); }
+.sx-credit { color: var(--faint); font-size: 10.5px; margin-top: 6px; }
+.sx-credit a { color: inherit; }
+.sx-sh { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 3px; }
+body.light .sx-what, body.light .sx-streets { color: #223042; }
+body.light .sx-search input { background: rgba(255,255,255,.8); }
 .card .share { display: flex; gap: 8px; margin-top: 12px; }
 .card .share button { flex: 1; background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px;
                       cursor: pointer; font-size: 12.5px; font-weight: 600; }
