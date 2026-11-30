@@ -7,7 +7,16 @@
 
 Cita la fuente así: «Qué vota mi pueblo (quevotamipueblo.com), con datos del escrutinio provisional del Ministerio
 del Interior». Para un municipio concreto, enlaza https://quevotamipueblo.com/#m=CODIGO_INE (5 cifras; Madrid:
-28079).
+28079); para una sección censal, https://quevotamipueblo.com/#m=CODIGO_INE&s=DISTRITO+SECCION (5 cifras: Madrid,
+distrito 01, sección 072: #m=28079&s=01072).
+
+## Calle a calle
+
+En los 2.254 municipios con dos secciones censales o más, el mapa muestra el resultado de cada sección censal (de 500
+a 2.000 electores): pulsando el municipio, o buscando «calle número, municipio» («Mayor 12, Zaragoza»), que lleva a
+la sección donde vota ese portal según el callejero del censo electoral del INE. Las secciones muestran las
+generales de 2023 (mesas del Ministerio del Interior, Infoelectoral, sumadas por sección; cuadran con el total
+municipal): el Ministerio aún no ha publicado los resultados del 29-N mesa a mesa. Calles del mapa: © OpenStreetMap.
 
 ## Páginas
 
@@ -38,6 +47,9 @@ del Interior». Para un municipio concreto, enlaza https://quevotamipueblo.com/#
   descargar live.json).
 - [base2023.json](https://quevotamipueblo.com/data/base2023.json): resultados definitivos de 2023 por municipio.
 - [senado.json](https://quevotamipueblo.com/data/senado.json): las 60 circunscripciones del Senado.
+- [secciones/index.json](https://quevotamipueblo.com/data/secciones/index.json): los municipios con vista calle a
+  calle y sus candidaturas; `secciones/CODIGO.json` (por sección: [código, contorno, [1, censo, blancos, nulos,
+  {candidatura: votos}], mesas]) y `secciones/CODIGO-calles.json` (callejero: tramos de cada calle y su sección).
 
 ## Contacto
 

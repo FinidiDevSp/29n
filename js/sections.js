@@ -6,9 +6,9 @@
 // are not out yet): the sections show 2023, and say so. When a 2026 file comes (index.year === 2026), the same views
 // show 2026 and the views that compare with 2023 work too, place by place.
 
-import { THEME } from "./map.js?v=0c2469eeeb";
-import { aggregate, hexToRgb, mix, prepare2023, space, SPACE_LABEL } from "./model.js?v=0c2469eeeb";
-import { contextOf, extraOf, withContext } from "./views.js?v=0c2469eeeb";
+import { THEME } from "./map.js?v=203e5c9308";
+import { aggregate, hexToRgb, mix, prepare2023, space, SPACE_LABEL } from "./model.js?v=203e5c9308";
+import { contextOf, extraOf, withContext } from "./views.js?v=203e5c9308";
 
 const nf = new Intl.NumberFormat("es-ES");
 const pct = (x, d = 1) => (x == null || !isFinite(x) ? "–" : `${(x * 100).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d })} %`);
@@ -175,7 +175,7 @@ export function hover(k) {
 }
 export function tip(k) {
   const X = S.data, { agg, snap } = X, w = agg.mWin[k], c = X.geo.munis[k].c, p = plan();
-  let html = `<b>${label(c)}</b> <span class="m">${esc(distLabel(c))} · ${X.year}</span><br>`;
+  let html = `<b>${label(c)} · ${esc(D.geo.munis[S.i].n)}</b> <span class="m">${esc(distLabel(c))} · ${X.year}</span><br>`;
   if (w < 0) return html + `<span class="m">Sin votos</span>`;
   if (p.kind === "turnout") return html + `Participación <b>${pct(agg.mVoters[k] / agg.mCensus[k])}</b>`;
   if (p.kind === "party") return html + `${esc(p.ps.map((q) => snap.parties[q].n).join(" + "))} <b>${pct(shareOf(p.ps, k))}</b> <span class="m">· gana ${esc(snap.parties[w].n)}</span>`;
@@ -295,21 +295,59 @@ export const renderSectionCard = renderSection;
 
 // ------------------------------------------------------------------------------------------------- streets
 
+/** A municipality's street finder (INE's callejero: tools/secciones.py), loaded once: {list, bySec}. */
+const streetCache = new Map();
+function streetsFor(i) {
+  const c = codeOf(i);
+  if (!streetCache.has(c)) {
+    streetCache.set(c, fetch(`data/secciones/${c}-calles.json`).then((r) => (r.ok ? r.json() : { types: [], streets: [] })).then((x) => {
+      const list = x.streets.map(([t, n, rows], j) => ({ j, type: x.types[t] || "", name: n, rows, key: norm(n) }));
+      const bySec = new Map();
+      for (const s of list) for (const r of s.rows) {
+        const m = bySec.get(r[3]) || new Map();
+        m.set(s.j, [...(m.get(s.j) || []), r]);
+        bySec.set(r[3], m);
+      }
+      return { list, bySec };
+    }).catch(() => { streetCache.delete(c); return { list: [], bySec: new Map() }; }));
+  }
+  return streetCache.get(c);
+}
 function loadStreets(i) {
   if (S.streets || S.i !== i) return Promise.resolve(S.streets);
-  return (S.streetsP ||= fetch(`data/secciones/${codeOf(i)}-calles.json`).then((r) => (r.ok ? r.json() : { types: [], streets: [] })).then((x) => {
-    S.streetsP = null;
+  return streetsFor(i).then((x) => {
     if (S.i !== i) return null;
-    S.streets = x.streets.map(([t, n, rows], j) => ({ j, type: x.types[t] || "", name: n, rows, key: norm(n) }));
-    S.bySec = new Map();
-    for (const s of S.streets) for (const r of s.rows) {
-      const m = S.bySec.get(r[3]) || new Map();
-      m.set(s.j, [...(m.get(s.j) || []), r]);
-      S.bySec.set(r[3], m);
-    }
+    S.streets = x.list; S.bySec = x.bySec;
     showHits(i);
     return S.streets;
-  }));
+  });
+}
+/** The streets of a municipality that match a query («Mayor 12»), for the site's search box: {list: [{j, type,
+ *  name, secs}], num}. */
+export async function findStreets(i, q) {
+  if (!has(i)) return { list: [], num: null };
+  const { list } = await streetsFor(i), { toks, num } = parseQuery(q);
+  return { list: match(list, toks, num).map((s) => ({ j: s.j, type: s.type, name: s.name, secs: new Set(s.rows.map((r) => r[3])).size })), num };
+}
+/** Go to a street (and number) of a municipality whose card is open: its section, or the sections it runs through. */
+export function goToStreet(i, j, num) {
+  return open(i).then((d) => (d ? loadStreets(i) : null)).then((list) => { if (list && S.i === i) chooseStreet(list[j], num); });
+}
+/** Streets with every word of the query; first the whole name, then the name starting with it, then a street with
+ *  the number asked for, then words that start as typed; shorter names first. */
+function match(list, toks, num = null) {
+  if (!toks.length) return [];
+  const phrase = toks.join(" ");
+  const hasNum = (s) => s.rows.some((r) => (r[0] === (num % 2 ? 1 : 2) && r[1] <= num && num <= r[2]));
+  return list.filter((s) => toks.every((t) => s.key.includes(t)))
+    .map((s) => {
+      const words = s.key.split(" ");
+      let score = s.key === phrase ? 0 : s.key.startsWith(phrase) ? 2 : s.key.includes(` ${phrase}`) ? 3 : 6;
+      if (num && !hasNum(s)) score += 2;
+      score += toks.filter((t) => !words.some((w) => w.startsWith(t))).length;
+      return [score + s.key.length / 100, s];
+    })
+    .sort((a, b) => a[0] - b[0]).slice(0, 7).map((x) => x[1]);
 }
 function range(r) {
   const [par, a, b] = r;
@@ -325,7 +363,7 @@ function streetsOf(c) {
     `${esc(s.type)} ${esc(s.name)} <span>(${rows.map(range).join(", ")})</span>`).join("<br>");
 }
 const STOP = new Set(["calle", "c", "cl", "avenida", "av", "avda", "plaza", "pl", "pza", "paseo", "po", "camino", "cm", "ronda",
-  "travesia", "via", "carretera", "ctra", "glorieta", "pasaje", "de", "del", "la", "las", "los", "el", "carrer", "rua", "kalea"]);
+  "travesia", "carretera", "ctra", "glorieta", "pasaje", "de", "del", "la", "las", "los", "el", "carrer", "rua", "kalea"]);
 function parseQuery(q) {
   const m = q.match(/^(.*?)[\s,]+(?:n[ºo°.]?\s*)?(\d{1,4})\s*[a-z]?$/i);
   return { toks: norm(m ? m[1] : q).split(" ").filter((t) => t && !STOP.has(t)), num: m ? +m[2] : null };
@@ -335,9 +373,7 @@ function showHits(i) {
   if (!q || !box || S.i !== i) return;
   const { toks, num } = parseQuery(q.value);
   if (!toks.length || !S.streets) { box.hidden = !toks.length; box.innerHTML = toks.length ? `<div class="sx-note">Cargando el callejero…</div>` : ""; return; }
-  const list = S.streets.filter((s) => toks.every((t) => s.key.includes(t)))
-    .map((s) => [(s.key.split(" ").some((w) => w.startsWith(toks[0])) ? 0 : 2) + (s.key.startsWith(toks[0]) ? 0 : 1) + s.key.length / 100, s])
-    .sort((a, b) => a[0] - b[0]).slice(0, 7).map((x) => x[1]);
+  const list = match(S.streets, toks, num);
   box.innerHTML = list.map((s, j) => {
     const n = new Set(s.rows.map((r) => r[3])).size;
     return `<button data-k="${s.j}" class="${j ? "" : "on"}">${esc(s.type)} ${esc(s.name)}${num ? `, ${num}` : ""}<span>${n} ${n === 1 ? "sección" : "secciones"}</span></button>`;
@@ -351,17 +387,22 @@ function chooseStreet(s, num) {
   const kOf = (c) => X.geo.munis.findIndex((m) => m.c === c);
   const secs = [...new Set(s.rows.map((r) => r[3]))];
   const name = `<b>${esc(s.type)} ${esc(s.name)}${num ? `, ${num}` : ""}</b>`;
-  let code = null;
+  let code = null, near = "";
   if (num) {
     const par = num % 2 ? 1 : 2;
-    const r = s.rows.find((r) => r[0] === par && r[1] <= num && num <= r[2]) || s.rows.find((r) => r[0] === 0);
+    let r = s.rows.find((r) => r[0] === par && r[1] <= num && num <= r[2]) || s.rows.find((r) => r[0] === 0);
+    if (!r) { // a number with no voters registered: the closest stretch on the same side, if it is close
+      const gap = (r) => (num < r[1] ? r[1] - num : num - r[2]);
+      const best = s.rows.filter((r) => r[0] === par).sort((a, b) => gap(a) - gap(b))[0];
+      if (best && gap(best) <= 12) { r = best; near = ` El ${num} no figura en el callejero del censo (sin electores en ese portal); el tramo más cercano, ${range(best)}, vota aquí.`; }
+    }
     if (r) code = r[3];
   } else if (secs.length === 1) code = secs[0];
   const sec = D.map.sec;
   if (code && kOf(code) >= 0) {
     sec.marked = new Set();
     const k = kOf(code);
-    pick(k, `${name} vota en la <b>${label(code).toLowerCase()}</b> (${esc(distLabel(code).replace(/^Distrito/, "distrito"))}).`);
+    pick(k, `${name} vota en la <b>${label(code).toLowerCase()}</b> (${esc(distLabel(code).replace(/^Distrito/, "distrito"))}).${near}`);
     D.map.zoomToBox(boxWithRoom(sec.boxes[k]));
     return;
   }
@@ -369,7 +410,8 @@ function chooseStreet(s, num) {
   const ks = secs.map(kOf).filter((k) => k >= 0);
   sec.marked = new Set(ks);
   const rows = s.rows.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const msg = `${name} pasa por ${ks.length} secciones (en amarillo).${num ? ` No encuentro el número ${num} en el callejero.` : " Con el número sabrás cuál es la tuya:"}<br>` +
+  const where = ks.length === 1 ? "está en una sola sección (en amarillo)" : `pasa por ${ks.length} secciones (en amarillo)`;
+  const msg = `${name} ${where}.${num ? ` El número ${num} no está en el callejero del INE; sus tramos:` : " Con el número sabrás cuál es la tuya:"}<br>` +
     rows.map((r) => `<a href="#" data-c="${r[3]}">${range(r)}</a> → ${label(r[3]).toLowerCase()}`).join("<br>");
   if (ks.length) {
     pick(ks[0], msg);

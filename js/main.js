@@ -1,9 +1,9 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=0c2469eeeb";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=0c2469eeeb";
-import { makeSim } from "./sim.js?v=0c2469eeeb";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=0c2469eeeb";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=0c2469eeeb";
-import * as SX from "./sections.js?v=0c2469eeeb";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=203e5c9308";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=203e5c9308";
+import { makeSim } from "./sim.js?v=203e5c9308";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=203e5c9308";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=203e5c9308";
+import * as SX from "./sections.js?v=203e5c9308";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -21,12 +21,12 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=0c2469eeeb").then((r) => r.json()), fetch("data/base2023.json?v=0c2469eeeb").then((r) => r.json()),
-  fetch("data/senado.json?v=0c2469eeeb").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=203e5c9308").then((r) => r.json()), fetch("data/base2023.json?v=203e5c9308").then((r) => r.json()),
+  fetch("data/senado.json?v=203e5c9308").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=0c2469eeeb").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=203e5c9308").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -1363,29 +1363,73 @@ async function share(i) {
 }
 
 // search
+// municipalities and, with a comma, streets: «Mayor 12, Zaragoza» (or «Zaragoza, Mayor 12») goes to the census
+// section where that number votes (sections.js); with a municipality's street view open, its streets come up too
 const searchIndex = geo.munis.map((m, i) => ({ i, key: norm(m.n), pop: m.pop }));
-let hits = [], hitAt = 0;
-$("search").addEventListener("input", (e) => {
-  const q = norm(e.target.value.trim());
-  if (q.length < 2) { $("search-results").hidden = true; return; }
-  hits = searchIndex.filter((s) => s.key.includes(q))
-    .sort((a, b) => (b.key.startsWith(q) - a.key.startsWith(q)) || b.pop - a.pop).slice(0, 8);
+const muniHits = (q) => searchIndex.filter((s) => s.key.includes(q))
+  .sort((a, b) => (b.key === q) - (a.key === q) || (b.key.startsWith(q) - a.key.startsWith(q)) || b.pop - a.pop);
+let hits = [], hitAt = 0, searchSeq = 0, searchHint = "";
+async function streetHits(i, q) {
+  const r = await SX.findStreets(i, q);
+  return r.list.map((s) => ({ i, j: s.j, num: r.num, label: `${s.type} ${s.name}${r.num ? `, ${r.num}` : ""}`, secs: s.secs }));
+}
+$("search").addEventListener("input", async (e) => {
+  const raw = e.target.value.trim(), seq = ++searchSeq;
+  if (norm(raw).length < 2) { $("search-results").hidden = true; return; }
+  const parts = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  let list = [];
+  searchHint = "";
+  if (parts.length >= 2) {
+    const a = parts.slice(0, -1).join(" "), b = parts.at(-1);
+    for (const [street, town] of [[a, b], [b, a]]) {
+      const t = muniHits(norm(town)).find((h) => SX.has(h.i));
+      if (!t) continue;
+      list = await streetHits(t.i, street);
+      if (seq !== searchSeq) return;
+      if (list.length) break;
+      searchHint = `No encuentro esa calle en ${geo.munis[t.i].n}`;
+    }
+    if (!list.length && !searchHint) searchHint = "Calle a calle: solo en municipios con dos secciones censales o más";
+  } else {
+    const q = norm(raw);
+    list = muniHits(q).slice(0, 8).map((h) => ({ i: h.i }));
+    const i = state.selected;
+    if (i >= 0 && SX.has(i) && !list.some((h) => geo.munis[h.i].n && norm(geo.munis[h.i].n).startsWith(q))) {
+      const st = await streetHits(i, raw);
+      if (seq !== searchSeq) return;
+      list = [...st.slice(0, 6), ...list].slice(0, 9);
+    }
+    if (!list.some((h) => h.j != null)) searchHint = "¿Tu calle? Escribe «calle y número, municipio»: Mayor 12, Zaragoza";
+  }
+  hits = list;
   hitAt = 0;
   showHits();
 });
 function showHits() {
   const box = $("search-results");
-  box.innerHTML = hits.map((h, k) => `<button data-i="${h.i}" class="${k === hitAt ? "on" : ""}">${geo.munis[h.i].n}<span>${provName(geo.munis[h.i])}</span></button>`).join("") ||
+  box.innerHTML = hits.map((h, k) => {
+    const m = geo.munis[h.i], on = k === hitAt ? "on" : "";
+    return h.j != null
+      ? `<button data-k="${k}" class="${on} street">${h.label}<span>${m.n} · ${h.secs} ${h.secs === 1 ? "sección" : "secciones"}</span></button>`
+      : `<button data-k="${k}" class="${on}">${m.n}<span>${provName(m)}</span></button>`;
+  }).join("") + (searchHint ? `<div class="search-hint">${searchHint}</div>` : "") ||
     `<button disabled>Sin resultados</button>`;
   box.hidden = false;
-  box.querySelectorAll("button[data-i]").forEach((b) => b.onclick = () => choose(+b.dataset.i));
+  box.querySelectorAll("button[data-k]").forEach((b) => b.onclick = () => choose(hits[+b.dataset.k]));
 }
-function choose(i) { $("search-results").hidden = true; $("search").value = geo.munis[i].n; select(i, true); }
+function choose(h) {
+  $("search-results").hidden = true;
+  if (h.j == null) { $("search").value = geo.munis[h.i].n; select(h.i, true); return; }
+  // a street: its municipality's card and street view, then the section of that number
+  $("search").value = `${h.label}, ${geo.munis[h.i].n}`;
+  select(h.i, false);
+  SX.goToStreet(h.i, h.j, h.num);
+}
 $("search").addEventListener("keydown", (e) => {
   if ($("search-results").hidden || !hits.length) return;
   if (e.key === "ArrowDown") { hitAt = (hitAt + 1) % hits.length; showHits(); e.preventDefault(); }
   if (e.key === "ArrowUp") { hitAt = (hitAt - 1 + hits.length) % hits.length; showHits(); e.preventDefault(); }
-  if (e.key === "Enter") choose(hits[hitAt].i);
+  if (e.key === "Enter") choose(hits[hitAt]);
   if (e.key === "Escape") $("search-results").hidden = true;
 });
 document.addEventListener("keydown", (e) => {
