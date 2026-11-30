@@ -5,8 +5,8 @@
 // Everything comes from the snapshot already loaded (live.json or the simulation) and 2023 (base2023.json): no new
 // data. Comparisons with 2023 go by «espacios» (model.js), as «Cambios vs 2023». No view puts parties in blocks.
 
-import { THEME } from "./map.js?v=20fbb53e03";
-import { hexToRgb, ideology, mix, space } from "./model.js?v=20fbb53e03";
+import { THEME } from "./map.js?v=48c7ee5697";
+import { family, hexToRgb, ideology, mix, space } from "./model.js?v=48c7ee5697";
 
 const nf = new Intl.NumberFormat("es-ES");
 const num = (x, d = 1) => x.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -468,73 +468,91 @@ V.swing = {
   },
 };
 
+// Feudos and sorpasso count each party with the candidacies that are the same party somewhere (its family, model.js):
+// the PP with UPN-PP, its coalition in Navarra, where no candidacy is called «PP». Not by space (Frente Amplio is not
+// Podemos), nor lists of several parties; two parties of the same family are compared on their own.
+function side(st, name, other = null) {
+  const f = family(name), k = idx(st.snap, name);
+  const own = other != null && family(other) === f;
+  // not the lists of several parties («NC-BC, PODEMOS, IU, SUMAR» is not Podemos)
+  const fam = st.snap.parties.map((p, j) => (family(p.n) === f && (j === k || !p.n.includes(",")) ? j : -1)).filter((j) => j >= 0);
+  const ps = own || !fam.length ? [k] : fam;
+  return { ps, label: ps.length > 1 ? ps.map((p) => st.snap.parties[p].n).join(" + ") : name, c: st.snap.parties[k].c,
+           id: own ? null : space(name, st.year) };
+}
+
 // A party's strongholds: its share against its share in all Spain («×2: el doble de su media»).
 V.strong = {
   label: "Feudos de un partido", params: 1,
-  title: (st, x) => `Feudos de ${x.a}: su voto frente a su media en España`,
-  ratio(st, k, i) { return counted(st.agg, i) && st.agg.nat[k] > 0 ? (st.agg.mv[i * st.agg.P + k] / st.agg.mValid[i]) / (st.agg.nat[k] / st.agg.natValid) : null; },
+  title: (st, x) => `Feudos de ${side(st, x.a).label}: su voto frente a su media en España`,
+  ratio(st, s, i) {
+    const nat = natNow(st.agg, s.ps);
+    return counted(st.agg, i) && nat > 0 ? spaceNow(st.agg, s.ps, i) / nat : null;
+  },
   colors(st, x) {
-    const k = idx(st.snap, x.a), c = hexToRgb(st.snap.parties[k].c);
+    const s = side(st, x.a), c = hexToRgb(s.c);
     return E.geo.munis.map((_, i) => {
-      const r = this.ratio(st, k, i);
+      const r = this.ratio(st, s, i);
       return r == null ? null : r < 1 ? mix(BASE, c, 0.1 * r) : mix(BASE, c, 0.2 + 0.8 * clamp(Math.log2(r) / 2));
     });
   },
   legend(st, x) {
-    const k = idx(st.snap, x.a), p = st.snap.parties[k], c = hexToRgb(p.c);
-    const all = rankable(st.agg, 0), dbl = all.filter((i) => this.ratio(st, k, i) >= 2).length;
-    const pool = rankable(st.agg, 3000).sort((a, b) => this.ratio(st, k, b) - this.ratio(st, k, a)).slice(0, 5);
-    const f = (i) => `×${num(this.ratio(st, k, i))}`;
+    const s = side(st, x.a), c = hexToRgb(s.c);
+    const all = rankable(st.agg, 0), dbl = all.filter((i) => this.ratio(st, s, i) >= 2).length;
+    const pool = rankable(st.agg, 3000).sort((a, b) => this.ratio(st, s, b) - this.ratio(st, s, a)).slice(0, 5);
+    const f = (i) => `×${num(this.ratio(st, s, i))}`;
     return {
-      title: `${esc(p.n)}: ${pct(st.agg.nat[k] / st.agg.natValid)} en España · doble en ${nf.format(dbl)}`,
+      title: `${esc(s.label)}: ${pct(natNow(st.agg, s.ps))} en España · doble en ${nf.format(dbl)}`,
       body: gradient([BASE, mix(BASE, c, 0.1), mix(BASE, c, 0.6), c], "por debajo", "×4", "×1 · ×2") +
         (pool.length ? head("Sus feudos (más de 3.000 votos)") + pool.map((i) => row(i, f(i))).join("") : "") +
-        note("Su porcentaje en cada municipio dividido por el de toda España: ×2, el doble de su media. Muestra dónde es fuerte aunque no gane."),
+        note("Su porcentaje en cada municipio dividido por el de toda España: ×2, el doble de su media. Muestra dónde es fuerte aunque no gane." +
+          (s.ps.length > 1 ? ` ${esc(s.label)}: el partido con sus coaliciones.` : "")),
     };
   },
   tip(st, x, i) {
-    const k = idx(st.snap, x.a), p = st.snap.parties[k], r = this.ratio(st, k, i);
-    return `${dot(p.c)} ${esc(p.n)} <b>${pct(st.agg.mv[i * st.agg.P + k] / st.agg.mValid[i])}</b> <span class="m">· ×${num(r)} su media en España</span>`;
+    const s = side(st, x.a), r = this.ratio(st, s, i);
+    return `${dot(s.c)} ${esc(s.label)} <b>${pct(spaceNow(st.agg, s.ps, i))}</b> <span class="m">· ×${num(r)} su media en España</span>`;
   },
 };
 
 // Sorpasso: where A is ahead of B (and in 2023, by spaces).
 V.sorpasso = {
   label: "Sorpasso: quién supera a quién", params: 2,
-  title: (st, x) => `${x.a} frente a ${x.b}: quién queda por delante`,
+  title: (st, x) => `${side(st, x.a, x.b).label} frente a ${side(st, x.b, x.a).label}: quién queda por delante`,
   colors(st, x) {
-    const { agg, snap } = st, a = idx(snap, x.a), b = idx(snap, x.b), P = agg.P, ca = hexToRgb(snap.parties[a].c), cb = hexToRgb(snap.parties[b].c);
-    if (a === b) return E.geo.munis.map(() => null);
+    const { agg } = st, A = side(st, x.a, x.b), B = side(st, x.b, x.a), ca = hexToRgb(A.c), cb = hexToRgb(B.c);
+    if (x.a === x.b) return E.geo.munis.map(() => null);
     return E.geo.munis.map((_, i) => {
       if (!counted(agg, i)) return null;
-      const d = (agg.mv[i * P + a] - agg.mv[i * P + b]) / agg.mValid[i];
+      const d = spaceNow(agg, A.ps, i) - spaceNow(agg, B.ps, i);
       return d === 0 ? mix(BASE, neutral(), 0.25) : mix(BASE, d > 0 ? ca : cb, 0.25 + 0.75 * clamp(Math.abs(d) / 0.2));
     });
   },
   legend(st, x) {
-    const { agg, snap } = st, a = idx(snap, x.a), b = idx(snap, x.b), P = agg.P, pa = snap.parties[a], pb = snap.parties[b];
-    if (a === b) return { title: "Elige dos partidos distintos", body: "" };
-    const sa = space(x.a, st.year), sb = space(x.b, st.year), both = E.existed.has(sa) && E.existed.has(sb);
+    const { agg } = st, A = side(st, x.a, x.b), B = side(st, x.b, x.a);
+    if (x.a === x.b) return { title: "Elige dos partidos distintos", body: "" };
+    const both = A.id && B.id && E.existed.has(A.id) && E.existed.has(B.id);
     let na = 0, nb = 0, na23 = 0, nb23 = 0;
     for (let i = 0; i < agg.mWin.length; i++) {
       if (!counted(agg, i)) continue;
-      const d = agg.mv[i * P + a] - agg.mv[i * P + b];
+      const d = spaceNow(agg, A.ps, i) - spaceNow(agg, B.ps, i);
       if (d > 0) na++; else if (d < 0) nb++;
-      if (both && E.prev[i]) { const e = space23(i, sa) - space23(i, sb); if (e > 0) na23++; else if (e < 0) nb23++; }
+      if (both && E.prev[i]) { const e = space23(i, A.id) - space23(i, B.id); if (e > 0) na23++; else if (e < 0) nb23++; }
     }
     const was = (n) => (both ? ` <span class="m">(2023: ${nf.format(n)})</span>` : "");
     return {
-      title: `${esc(pa.n)} supera a ${esc(pb.n)} en ${nf.format(na)} ${na === 1 ? "municipio" : "municipios"}`,
-      body: `<div class="flow-l"><span>${sq(pa.c)}${esc(pa.n)} por delante</span><b>${nf.format(na)}${was(na23)}</b></div>` +
-        `<div class="flow-l"><span>${sq(pb.c)}${esc(pb.n)} por delante</span><b>${nf.format(nb)}${was(nb23)}</b></div>` +
-        note(`En toda España: ${esc(pa.n)} ${pct(agg.nat[a] / agg.natValid)} · ${esc(pb.n)} ${pct(agg.nat[b] / agg.natValid)}. ` +
-          `Más intenso, más ventaja.${both ? " 2023, en los mismos municipios y por espacios." : ""}`),
+      title: `${esc(A.label)} supera a ${esc(B.label)} en ${nf.format(na)} ${na === 1 ? "municipio" : "municipios"}`,
+      body: `<div class="flow-l"><span>${sq(A.c)}${esc(A.label)} por delante</span><b>${nf.format(na)}${was(na23)}</b></div>` +
+        `<div class="flow-l"><span>${sq(B.c)}${esc(B.label)} por delante</span><b>${nf.format(nb)}${was(nb23)}</b></div>` +
+        note(`En toda España: ${esc(A.label)} ${pct(natNow(agg, A.ps))} · ${esc(B.label)} ${pct(natNow(agg, B.ps))}. ` +
+          `Más intenso, más ventaja.${A.ps.length + B.ps.length > 2 ? " Cada partido con sus coaliciones (el PP con UPN-PP en Navarra)." : ""}` +
+          `${both ? " 2023, en los mismos municipios y por espacios." : ""}`),
     };
   },
   tip(st, x, i) {
-    const { agg, snap } = st, a = idx(snap, x.a), b = idx(snap, x.b), P = agg.P, V = agg.mValid[i];
-    const sa = agg.mv[i * P + a] / V, sb = agg.mv[i * P + b] / V;
-    return `${dot(snap.parties[a].c)} ${esc(x.a)} ${pct(sa)} · ${dot(snap.parties[b].c)} ${esc(x.b)} ${pct(sb)} <span class="m">(${pts(sa - sb)} p.)</span>`;
+    const { agg } = st, A = side(st, x.a, x.b), B = side(st, x.b, x.a);
+    const sa = spaceNow(agg, A.ps, i), sb = spaceNow(agg, B.ps, i);
+    return `${dot(A.c)} ${esc(A.label)} ${pct(sa)} · ${dot(B.c)} ${esc(B.label)} ${pct(sb)} <span class="m">(${pts(sa - sb)} p.)</span>`;
   },
 };
 
