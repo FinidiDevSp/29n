@@ -1,9 +1,9 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=203e5c9308";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=203e5c9308";
-import { makeSim } from "./sim.js?v=203e5c9308";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=203e5c9308";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=203e5c9308";
-import * as SX from "./sections.js?v=203e5c9308";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=20fbb53e03";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=20fbb53e03";
+import { makeSim } from "./sim.js?v=20fbb53e03";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=20fbb53e03";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=20fbb53e03";
+import * as SX from "./sections.js?v=20fbb53e03";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -21,12 +21,12 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=203e5c9308").then((r) => r.json()), fetch("data/base2023.json?v=203e5c9308").then((r) => r.json()),
-  fetch("data/senado.json?v=203e5c9308").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=20fbb53e03").then((r) => r.json()), fetch("data/base2023.json?v=20fbb53e03").then((r) => r.json()),
+  fetch("data/senado.json?v=20fbb53e03").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=203e5c9308").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=20fbb53e03").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -55,7 +55,7 @@ window.qvmp.state = state;
 // the street view (sections.js): a municipality's census sections, with the view on show; not in the video layouts
 let pendingSection = null; // a section from a link (#m=…&s=…), once the sections are loaded
 SX.init({
-  map, geo, TURNOUT, renderCard, select: (i) => select(i), onChange: () => writeHash(),
+  map, geo, base, TURNOUT, renderCard, select: (i) => select(i), onChange: () => writeHash(),
   main: () => ({ mode: state.mode, snap: state.snap, agg: state.agg, year: YEAR, preview: state.preview }),
 }).then(() => { if (state.selected >= 0 && SX.has(state.selected)) { renderCard(state.selected); openSections(state.selected, true); } });
 /** Load a municipality's sections onto the map (and zoom to them). */
@@ -258,6 +258,8 @@ function render(snap, animate = true) {
   else updateEffects(old, cols);
   syncLayers(false);
   SX.recolor();
+  // a city opened before its districts' results arrived (a link, on load): its street view now
+  if (state.selected >= 0 && SX.has(state.selected) && !SX.active(state.selected)) { renderCard(state.selected); openSections(state.selected, true); }
   $("waiting").hidden = !state.preview;
   if (state.preview) countdown();
   tween($("progress-num"), snap.progress, (x) => pct(x));
@@ -1371,7 +1373,7 @@ const muniHits = (q) => searchIndex.filter((s) => s.key.includes(q))
 let hits = [], hitAt = 0, searchSeq = 0, searchHint = "";
 async function streetHits(i, q) {
   const r = await SX.findStreets(i, q);
-  return r.list.map((s) => ({ i, j: s.j, num: r.num, label: `${s.type} ${s.name}${r.num ? `, ${r.num}` : ""}`, secs: s.secs }));
+  return r.list.map((s) => ({ i, j: s.j, num: r.num, label: `${s.type} ${s.name}${r.num ? `, ${r.num}` : ""}`, places: s.places }));
 }
 $("search").addEventListener("input", async (e) => {
   const raw = e.target.value.trim(), seq = ++searchSeq;
@@ -1389,7 +1391,7 @@ $("search").addEventListener("input", async (e) => {
       if (list.length) break;
       searchHint = `No encuentro esa calle en ${geo.munis[t.i].n}`;
     }
-    if (!list.length && !searchHint) searchHint = "Calle a calle: solo en municipios con dos secciones censales o más";
+    if (!list.length && !searchHint) searchHint = `Por calle, de momento: ${SX.cities().join(", ")} (resultados del 29-N por distrito)`;
   } else {
     const q = norm(raw);
     list = muniHits(q).slice(0, 8).map((h) => ({ i: h.i }));
@@ -1399,7 +1401,7 @@ $("search").addEventListener("input", async (e) => {
       if (seq !== searchSeq) return;
       list = [...st.slice(0, 6), ...list].slice(0, 9);
     }
-    if (!list.some((h) => h.j != null)) searchHint = "¿Tu calle? Escribe «calle y número, municipio»: Mayor 12, Zaragoza";
+    if (!list.some((h) => h.j != null) && list.some((h) => SX.has(h.i))) searchHint = "¿Tu calle? Escribe «calle y número, municipio»: Mayor 12, Zaragoza";
   }
   hits = list;
   hitAt = 0;
@@ -1410,7 +1412,7 @@ function showHits() {
   box.innerHTML = hits.map((h, k) => {
     const m = geo.munis[h.i], on = k === hitAt ? "on" : "";
     return h.j != null
-      ? `<button data-k="${k}" class="${on} street">${h.label}<span>${m.n} · ${h.secs} ${h.secs === 1 ? "sección" : "secciones"}</span></button>`
+      ? `<button data-k="${k}" class="${on} street">${h.label}<span>${m.n} · ${h.places} ${SX.unitName(h.places)}</span></button>`
       : `<button data-k="${k}" class="${on}">${m.n}<span>${provName(m)}</span></button>`;
   }).join("") + (searchHint ? `<div class="search-hint">${searchHint}</div>` : "") ||
     `<button disabled>Sin resultados</button>`;

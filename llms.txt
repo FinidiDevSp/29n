@@ -7,16 +7,18 @@
 
 Cita la fuente así: «Qué vota mi pueblo (quevotamipueblo.com), con datos del escrutinio provisional del Ministerio
 del Interior». Para un municipio concreto, enlaza https://quevotamipueblo.com/#m=CODIGO_INE (5 cifras; Madrid:
-28079); para una sección censal, https://quevotamipueblo.com/#m=CODIGO_INE&s=DISTRITO+SECCION (5 cifras: Madrid,
-distrito 01, sección 072: #m=28079&s=01072).
+28079); para un distrito municipal, https://quevotamipueblo.com/#m=CODIGO_INE&s=DISTRITO (2 cifras: Madrid,
+distrito 01, Centro: #m=28079&s=01).
 
-## Calle a calle
+## Por distrito (y calle a calle, cuando se publique)
 
-En los 2.254 municipios con dos secciones censales o más, el mapa muestra el resultado de cada sección censal (de 500
-a 2.000 electores): pulsando el municipio, o buscando «calle número, municipio» («Mayor 12, Zaragoza»), que lleva a
-la sección donde vota ese portal según el callejero del censo electoral del INE. Las secciones muestran las
-generales de 2023 (mesas del Ministerio del Interior, Infoelectoral, sumadas por sección; cuadran con el total
-municipal): el Ministerio aún no ha publicado los resultados del 29-N mesa a mesa. Calles del mapa: © OpenStreetMap.
+En las siete ciudades que el Ministerio del Interior divide en distritos municipales (Madrid, Barcelona, València,
+Sevilla, Zaragoza, Málaga y Bilbao: 92 distritos), el mapa muestra el resultado del 29-N de cada distrito, del mismo
+escrutinio provisional: pulsando la ciudad, o buscando «calle número, ciudad» («Delicias 25, Zaragoza»), que lleva al
+distrito donde vota ese portal según el callejero del censo electoral del INE. Las comparaciones con 2023 usan las
+mesas de 2023 sumadas por distrito. El Ministerio aún no ha publicado los resultados del 29-N mesa a mesa; cuando lo
+haga, el mapa bajará a sección censal (de 500 a 2.000 electores) en todos los municipios con más de una. Calles del
+mapa: © OpenStreetMap.
 
 ## Páginas
 
@@ -47,9 +49,11 @@ municipal): el Ministerio aún no ha publicado los resultados del 29-N mesa a me
   descargar live.json).
 - [base2023.json](https://quevotamipueblo.com/data/base2023.json): resultados definitivos de 2023 por municipio.
 - [senado.json](https://quevotamipueblo.com/data/senado.json): las 60 circunscripciones del Senado.
-- [secciones/index.json](https://quevotamipueblo.com/data/secciones/index.json): los municipios con vista calle a
-  calle y sus candidaturas; `secciones/CODIGO.json` (por sección: [código, contorno, [1, censo, blancos, nulos,
-  {candidatura: votos}], mesas]) y `secciones/CODIGO-calles.json` (callejero: tramos de cada calle y su sección).
+- En live.json, `dists`: el escrutinio por distrito municipal ({código INE: {distrito: [fracción escrutada, censo,
+  blancos, nulos, {candidatura: votos}]}}). [barrios/index.json](https://quevotamipueblo.com/data/barrios/index.json):
+  las ciudades con distritos; `barrios/CODIGO.json` (nombres y contornos de los distritos, y `y23`: 2023 sumado por
+  distrito, con las candidaturas de base2023.json) y `barrios/CODIGO-calles.json` (callejero: tramos de cada calle y su
+  sección censal, cuyas dos primeras cifras son el distrito).
 
 ## Contacto
 
