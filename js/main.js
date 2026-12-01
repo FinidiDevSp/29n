@@ -1,13 +1,15 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=3b228fba95";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=3b228fba95";
-import { makeSim } from "./sim.js?v=3b228fba95";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=3b228fba95";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=3b228fba95";
-import * as SX from "./sections.js?v=3b228fba95";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=e4ca1ec621";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=e4ca1ec621";
+import { makeSim } from "./sim.js?v=e4ca1ec621";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=e4ca1ec621";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=e4ca1ec621";
+import * as SX from "./sections.js?v=e4ca1ec621";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
 const pct = (x, d = 1) => (x == null || !isFinite(x) ? "–" : `${(x * 100).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d })} %`);
+/** A share counted: «100 %» only when it is, never rounded up to it (a 99,62 % is «99,6 %»). */
+const scrPct = (x) => (x == null || !isFinite(x) ? "–" : x >= 1 ? "100 %" : pct(Math.min(x, 0.999)));
 const pts = (x) => (x == null || !isFinite(x) ? "" : `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toLocaleString("es-ES", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}`);
 const clock = (iso) => new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
 const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -21,12 +23,12 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=3b228fba95").then((r) => r.json()), fetch("data/base2023.json?v=3b228fba95").then((r) => r.json()),
-  fetch("data/senado.json?v=3b228fba95").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=e4ca1ec621").then((r) => r.json()), fetch("data/base2023.json?v=e4ca1ec621").then((r) => r.json()),
+  fetch("data/senado.json?v=e4ca1ec621").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=3b228fba95").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=e4ca1ec621").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -427,7 +429,8 @@ function chamber() {
   const s = src();
   if (state.chamber === "senado" && s.senado) {
     const t = senateTotals();
-    return { senate: true, list: t.list.map((p) => ({ ...p, share: null })), size: t.size, majority: null, counted: t.counted, y2023: s.y2023 };
+    return { senate: true, list: t.list.map((p) => ({ ...p, share: null })), size: t.size, majority: null, counted: t.counted, y2023: s.y2023,
+      progress: s.y2023 ? null : s.senado.progress };
   }
   const list = ranked();
   return { senate: false, list: list.map((p) => ({ ...p, share: s.valid ? p.votes / s.valid : null })), size: 350, majority: 176,
@@ -501,7 +504,7 @@ function renderSeats() {
   const cmp = ch.counted ? vs2023(ch) : null;
   const wholes = cmp?.wholes.map((w) => `<span class="vs-key" title="${w.title}">${w.label.replace("Izquierda", "Izq.")} ${w.now} ${v23(w)}</span>`).join(" · ");
   $("seats-note").innerHTML = ch.y2023 ? (ch.senate ? `Senado de 2023: ${ch.counted} senadores elegidos · el 29-N, desde las 20:00` : "Congreso de 2023 (23-J) · el 29-N, desde las 20:00")
-    : ch.senate ? `${ch.counted} de ${ch.size} senadores elegidos hoy · provisional`
+    : ch.senate ? `${ch.counted} de ${ch.size} senadores elegidos · provisional` + (ch.progress != null && ch.progress < 1 ? ` · Senado escrutado al ${scrPct(ch.progress)}` : "")
     : cmp ? `<span class="vs-key">▲▼ escaños vs 2023</span>${wholes ? ` · ${wholes}` : ""}` : "";
   // the investiture weeks: the pact calculator, right where the majority is
   if (!ch.senate && !ch.y2023 && isFinal() && !KIOSK) $("seats-note").insertAdjacentHTML("afterbegin", `<button class="pact-cta" data-pact title="Calculadora de pactos: suma los escaños de los partidos que elijas">Σ ¿Quién suma 176?</button>`);
@@ -561,7 +564,27 @@ function senateCard(i) {
     (elected.length ? lines : `<span class="f">Aún sin senadores asignados</span>`) +
     (next && elected.length ? `<br><span class="f">Siguiente: ${next[0]} (${party(next[1]).n}), a ${nf.format(elected.at(-1)[2] - next[2])} votos</span>` : "") +
     (y2023 ? `<br><span class="f">Elecciones de 2023 · los senadores del 29-N, desde las 20:00</span></div>`
-      : `<br><span class="f">Escrutado ${pct(d[0], 0)} de la ${c.l === 70 ? "isla" : "provincia"} · provisional</span></div>`);
+      : `<br><span class="f">Senado: escrutado ${scrPct(d[0])} de la ${c.l === 70 ? "isla" : "provincia"} · provisional</span></div>`);
+}
+/** «Senadores más ajustados»: open lists, so candidate against candidate, the last one elected and the first one out
+ * (they can be of the same party), with how much of the constituency is counted. */
+function closestSenators(s) {
+  const rows = [];
+  for (const c of senado?.circs || []) {
+    const d = s.circ[c.co];
+    if (!d) continue;
+    const last = d[2].filter((x) => x[3]).at(-1), next = d[2].find((x) => !x[3]);
+    if (last && next) rows.push({ c, d, last, next, gap: last[2] - next[2] });
+  }
+  if (!rows.length) return "";
+  rows.sort((a, b) => a.gap - b.gap);
+  const dot = (x) => `<i style="background:${s.parties[x[1]].c}"></i>`, party = (x) => s.parties[x[1]].n;
+  const pair = (a, b) => a[1] === b[1] ? `${dot(a)}${a[0]} sobre ${b[0]} <span class="f">(los dos de ${party(a)})</span>`
+    : `${dot(a)}${a[0]} <span class="f">(${party(a)})</span> sobre ${dot(b)}${b[0]} <span class="f">(${party(b)})</span>`;
+  return `<h4>Senadores más ajustados</h4><p class="rank-note">Votos de diferencia entre el último senador elegido y el
+    primer candidato que se queda fuera. Con el escrutinio sin terminar (el % de cada provincia o isla), aún puede cambiar.</p>` +
+    rows.slice(0, 8).map(({ c, d, last, next, gap }) => `<div class="flow"><span><b>${c.n.split("/").pop()}</b> · escrutado ${scrPct(d[0])}:
+      ${pair(last, next)}</span><b>${nf.format(gap)}</b></div>`).join("");
 }
 /** The Congress block of a municipality's card: its province's deputies (provisional) and the seat that was closest. */
 function deputiesCard(i) {
@@ -645,7 +668,7 @@ function renderLegend() {
     const t = snap.senado ? senateTotals() : null;
     html = title(t?.list.length ? `Senado: ${t.list.slice(0, 2).map((p) => `${p.n} ${p.seats}`).join(" · ")}` : "Senado") +
       `<div class="chips">${t?.list.map((p) => `<span class="chip">${sq(p.c)}${p.n} <b>${p.seats}</b></span>`).join("") || "Aún sin senadores"}</div>
-      <div class="note">Color: la candidatura con más senadores en cada provincia o isla (más intenso, más de los que elige). ${t ? `${t.counted} de ${t.size} elegidos hoy, provisional.` : ""}</div>`;
+      <div class="note">Color: la candidatura con más senadores en cada provincia o isla (más intenso, más de los que elige). ${t ? `${t.counted} de ${t.size} elegidos, provisional${snap.senado.progress < 1 ? ` (Senado escrutado al ${scrPct(snap.senado.progress)})` : ""}.` : ""}</div>`;
   } else if (mode === "compare") {
     const { n } = changes();
     html = title(`2023 | 2026 · ${nf.format(n)} ${n === 1 ? "cambia" : "cambian"} de ganador`) +
@@ -887,7 +910,8 @@ function renderDrawer() {
     (ch.majority ? `<line x1="0" y1="-1.04" x2="0" y2="-0.3" stroke="#eef2f7" stroke-width="0.006" stroke-dasharray="0.02 0.015"/>` : "");
   $("drawer-title").textContent = (ch.senate ? "Reparto de senadores" : "Reparto de escaños") + (ch.y2023 ? " en 2023" : "");
   if (ch.senate) {
-    $("majority-line").innerHTML = ch.y2023 ? `<b>${colors.length}</b> senadores elegidos en 2023. Los del 29-N, desde las 20:00.` : `<b>${colors.length}</b> de ${ch.size} senadores elegidos hoy (provisional). Los parlamentos autonómicos designan después otros, que completan la cámara: aquí no hay mayoría que marcar.`;
+    $("majority-line").innerHTML = ch.y2023 ? `<b>${colors.length}</b> senadores elegidos en 2023. Los del 29-N, desde las 20:00.` : `<b>${colors.length}</b> de ${ch.size} senadores elegidos (provisional). Los parlamentos autonómicos designan después otros, que completan la cámara: aquí no hay mayoría que marcar.` +
+      (ch.progress < 1 ? ` <span class="rank-note">El Ministerio ha escrutado el ${scrPct(ch.progress)} del voto al Senado (el Congreso, el 100 %): en las provincias e islas sin terminar, un senador ajustado aún puede cambiar.</span>` : "");
     $("party-head").innerHTML = `<tr><th></th><th>Candidatura</th><th class="num">Senadores</th></tr>`;
     $("party-rows").innerHTML = ch.list.map((p) => `<tr><td><i style="background:${p.c}"></i></td><td>${p.n}</td><td class="num s">${p.seats}</td></tr>`).join("") ||
       `<tr><td></td><td colspan="2">Aún no hay senadores asignados</td></tr>`;
@@ -899,8 +923,8 @@ function renderDrawer() {
         const squares = Array.from({ length: c.s }, (_, k) => `<i style="background:${el[k] ? s.parties[el[k][1]].c : "#2a3442"}"></i>`).join("");
         return `<details class="circ" data-co="${c.co}" ${open === c.co ? "open" : ""}><summary><span class="n">${c.n.split("/").pop()}</span><span class="sq">${squares}</span></summary>
           <div class="names">${el.map((x) => `<i style="background:${s.parties[x[1]].c}"></i>${x[0]} <span class="f">${s.parties[x[1]].n}</span>`).join("<br>") || "Sin asignar"}
-          <br><span class="f">${ch.y2023 ? "Elegidos en 2023" : `Escrutado ${d ? pct(d[0], 0) : "–"}`}</span></div></details>`;
-      }).join("") + `</div>`;
+          <br><span class="f">${ch.y2023 ? "Elegidos en 2023" : `Escrutado ${d ? scrPct(d[0]) : "–"}`}</span></div></details>`;
+      }).join("") + `</div>` + (ch.y2023 ? "" : closestSenators(s));
     $("flows").querySelectorAll("details.circ").forEach((el) => el.addEventListener("toggle", () => {
       if (el.open) { state.openCirc = el.dataset.co; $("flows").querySelectorAll("details.circ[open]").forEach((o) => o !== el && (o.open = false)); }
       else if (state.openCirc === el.dataset.co) state.openCirc = null;
@@ -1559,7 +1583,8 @@ function paintMapImage(W, H, mode, bounds, title) {
     ctx.fillStyle = "#93a3b8"; ctx.font = `700 15px ${sans}`; ctx.textAlign = "center"; ctx.fillText(String(ch.majority), 56 + bw * (ch.majority / ch.size), by - 14);
   } else {
     ctx.fillStyle = "#93a3b8"; ctx.font = `700 15px ${sans}`;
-    ctx.fillText(`SENADO · ${ch.counted} de ${ch.size} senadores elegidos hoy (provisional)`, 56, by - 12);
+    ctx.fillText(`SENADO · ${ch.counted} de ${ch.size} senadores elegidos (provisional)` +
+      (ch.progress != null && ch.progress < 1 ? ` · escrutado ${scrPct(ch.progress)}` : ""), 56, by - 12);
   }
   ctx.textAlign = "left";
   const top = ch.list.slice(0, 8);
