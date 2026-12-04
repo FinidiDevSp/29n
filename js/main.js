@@ -1,9 +1,9 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=83308b4b9e";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=83308b4b9e";
-import { makeSim } from "./sim.js?v=83308b4b9e";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=83308b4b9e";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=83308b4b9e";
-import * as SX from "./sections.js?v=83308b4b9e";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=31967db73e";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=31967db73e";
+import { makeSim } from "./sim.js?v=31967db73e";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=31967db73e";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=31967db73e";
+import * as SX from "./sections.js?v=31967db73e";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -23,12 +23,12 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=83308b4b9e").then((r) => r.json()), fetch("data/base2023.json?v=83308b4b9e").then((r) => r.json()),
-  fetch("data/senado.json?v=83308b4b9e").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=31967db73e").then((r) => r.json()), fetch("data/base2023.json?v=31967db73e").then((r) => r.json()),
+  fetch("data/senado.json?v=31967db73e").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=83308b4b9e").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=31967db73e").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -581,9 +581,9 @@ function closestSenators(s) {
   const dot = (x) => `<i style="background:${s.parties[x[1]].c}"></i>`, party = (x) => s.parties[x[1]].n;
   const pair = (a, b) => a[1] === b[1] ? `${dot(a)}${a[0]} sobre ${b[0]} <span class="f">(los dos de ${party(a)})</span>`
     : `${dot(a)}${a[0]} <span class="f">(${party(a)})</span> sobre ${dot(b)}${b[0]} <span class="f">(${party(b)})</span>`;
-  return `<h4>Senadores más ajustados</h4><p class="rank-note">Votos de diferencia entre el último senador elegido y el
-    primer candidato que se queda fuera. Con el escrutinio sin terminar (el % de cada provincia o isla), aún puede cambiar.</p>` +
-    rows.slice(0, 8).map(({ c, d, last, next, gap }) => `<div class="flow"><span><b>${c.n.split("/").pop()}</b> · escrutado ${scrPct(d[0])}:
+  return `<h4>Senadores más ajustados</h4><p class="rank-note">Votos entre el último elegido y el primero que se queda
+    fuera. Donde el escrutinio no ha terminado, aún puede cambiar.</p>` +
+    rows.slice(0, 4).map(({ c, d, last, next, gap }) => `<div class="flow"><span><b>${c.n.split("/").pop()}</b> · escrutado ${scrPct(d[0])}:
       ${pair(last, next)}</span><b>${nf.format(gap)}</b></div>`).join("");
 }
 /** The Congress block of a municipality's card: its province's deputies (provisional) and the seat that was closest. */
