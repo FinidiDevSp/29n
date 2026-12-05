@@ -5,3 +5,5 @@ Allow: /
 Disallow: /dev/
 
 Sitemap: https://quevotamipueblo.com/sitemap.xml
+
+Sitemap: https://quevotamipueblo.com/analisis/sitemap.xml

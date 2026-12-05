@@ -1,9 +1,10 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=f04ea2d682";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=f04ea2d682";
-import { makeSim } from "./sim.js?v=f04ea2d682";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=f04ea2d682";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=f04ea2d682";
-import * as SX from "./sections.js?v=f04ea2d682";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=469e0469eb";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=469e0469eb";
+import { makeSim } from "./sim.js?v=469e0469eb";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=469e0469eb";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=469e0469eb";
+import * as SX from "./sections.js?v=469e0469eb";
+import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=469e0469eb";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -23,12 +24,12 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=f04ea2d682").then((r) => r.json()), fetch("data/base2023.json?v=f04ea2d682").then((r) => r.json()),
-  fetch("data/senado.json?v=f04ea2d682").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=469e0469eb").then((r) => r.json()), fetch("data/base2023.json?v=469e0469eb").then((r) => r.json()),
+  fetch("data/senado.json?v=469e0469eb").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=f04ea2d682").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=469e0469eb").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -1071,7 +1072,7 @@ function renderRank() {
 }
 // the side panels: one at a time
 const PANELS = { drawer: () => renderDrawer(), rank: () => renderRank(), pact: () => renderPact(), size: () => renderSize(),
-  thread: () => renderThread() };
+  thread: () => renderThread(), discover: () => renderDiscover($("discover-body"), { go: discoverGo, current: state.mode }) };
 function togglePanel(id, open = $(id).hidden) {
   for (const k in PANELS) $(k).hidden = k !== id || !open;
   if (open) PANELS[id]();
@@ -1082,6 +1083,24 @@ $("rank-toggle").onclick = () => togglePanel("rank");
 $("pact-toggle").onclick = () => togglePanel("pact");
 $("seats-note").addEventListener("click", (e) => { if (e.target.closest("[data-pact]")) togglePanel("pact", true); });
 $("rank-close").onclick = () => togglePanel("rank", false);
+$("discover-toggle").onclick = () => togglePanel("discover");
+$("discover-close").onclick = () => togglePanel("discover", false);
+/** A card of Descubre does what its button (hidden in the column) does: the same toasts before the first votes. */
+function discoverGo(kind, id) {
+  if (kind === "view") {
+    togglePanel("discover", false);
+    document.querySelector(`.views button[data-mode="${id}"]`)?.click();
+  } else if (kind === "extra") {
+    togglePanel("discover", false);
+    const sel = $("more-mode");
+    sel.value = id;
+    sel.dispatchEvent(new Event("change"));
+  } else if (kind === "panel") togglePanel(id, true);
+}
+$("discover-sub").textContent = `${DISCOVER_COUNT} mapas, rankings y herramientas`;
+// «Análisis» in the site's menu once there is an article (tools/blog.py writes analisis/index.json)
+fetch("analisis/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))
+  .then((d) => { if (d?.posts?.length) $("nav-analisis").hidden = false; }).catch(() => {});
 $("pact-close").onclick = () => togglePanel("pact", false);
 
 // wide screens: the legend and the card on the right, under the count, as tall as the room above the bottom panel
@@ -1301,6 +1320,10 @@ function markMode(mode) {
   $("more-mode").value = x ? x.id : "";
   $("more-mode").classList.toggle("on", !!x);
   if (!x) $("mode-params").hidden = true;
+  // the views only Descubre opens: its button says which one is on
+  const label = labelOf(mode), hiddenView = !!label && !document.querySelector(`.views > button[data-mode="${mode}"]:not(.in-discover)`);
+  $("discover-toggle").classList.toggle("on", hiddenView);
+  $("discover-sub").textContent = hiddenView ? `Viendo: ${label}` : `${DISCOVER_COUNT} mapas, rankings y herramientas`;
 }
 function setMode(mode) {
   const was = state.mode;
@@ -1359,6 +1382,9 @@ function readHash() {
   }
   if (state.snap) { map.setColors(colors(), 0); syncLayers(true); renderLegend(); fillPartySelect(); SX.recolor(); }
   if (h.has("pacto")) { state.pact = new Set(h.get("pacto").split(",").map(decodeURIComponent)); togglePanel("pact", true); }
+  // a panel from a link (the articles of «Análisis»): #panel=descubre|destacados|pactos|campo|escanos
+  const PANEL_OF = { descubre: "discover", destacados: "rank", pactos: "pact", campo: "size", escanos: "drawer" };
+  if (PANEL_OF[h.get("panel")]) togglePanel(PANEL_OF[h.get("panel")], true);
 }
 addEventListener("hashchange", readHash);
 
