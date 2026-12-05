@@ -1,9 +1,9 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=aa256995ea";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=aa256995ea";
-import { makeSim } from "./sim.js?v=aa256995ea";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=aa256995ea";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=aa256995ea";
-import * as SX from "./sections.js?v=aa256995ea";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=f04ea2d682";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=f04ea2d682";
+import { makeSim } from "./sim.js?v=f04ea2d682";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=f04ea2d682";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=f04ea2d682";
+import * as SX from "./sections.js?v=f04ea2d682";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -23,12 +23,12 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=aa256995ea").then((r) => r.json()), fetch("data/base2023.json?v=aa256995ea").then((r) => r.json()),
-  fetch("data/senado.json?v=aa256995ea").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=f04ea2d682").then((r) => r.json()), fetch("data/base2023.json?v=f04ea2d682").then((r) => r.json()),
+  fetch("data/senado.json?v=f04ea2d682").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=aa256995ea").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=f04ea2d682").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
