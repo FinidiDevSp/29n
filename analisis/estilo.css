@@ -154,3 +154,5 @@ footer.site a { color: var(--muted); }
   .cifras b { font-size: 28px; }
   blockquote { font-size: 19px; }
 }
+/* four figures: two by two, not three and one */
+.cifras:has(> div:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); }
