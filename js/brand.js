@@ -17,6 +17,10 @@ const fonts = [800, 600].map((w) => {
   document.fonts.add(f);
   return f.load().catch(() => {});
 });
+// Inter (the interface's font; style.css loads it too), one variable file for weights 400-800
+const inter = new FontFace("Inter", `url("${asset("inter.woff2")}") format("woff2")`, { weight: "400 800" });
+document.fonts.add(inter);
+fonts.push(inter.load().catch(() => {}));
 /** Resolves when the images and the font can be drawn on a canvas (the exports are synchronous: await it once). */
 export const brandReady = Promise.all([...[SYMBOL, LOGO].map((img) => img.decode().catch(() => {})), ...fonts]);
 

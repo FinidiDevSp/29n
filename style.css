@@ -13,6 +13,8 @@
 }
 @font-face { font-family: "Figtree"; font-weight: 800; font-display: swap; src: url("brand/figtree-800.woff2") format("woff2"); }
 @font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("brand/figtree-600.woff2") format("woff2"); }
+/* Inter (SIL OFL, brand/inter.woff2, tools/brand.py --inter): the same letters on every system */
+@font-face { font-family: "Inter"; font-weight: 400 800; font-display: swap; src: url("brand/inter.woff2") format("woff2"); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #08111c; color: var(--ink); font-family: var(--sans);
              font-variant-numeric: tabular-nums; }
