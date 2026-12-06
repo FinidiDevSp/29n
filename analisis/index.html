@@ -47,6 +47,19 @@
       cifras del Ministerio del Interior y del INE, y el mapa listo para comprobarlo.</p>
     <p class="dek">Pronto, los primeros análisis.</p>
     <div class="grid"></div>
+    <section class="nl" id="boletin">
+  <div class="nl-t"><small>Boletín semanal</small><b>Lo que dicen los datos, cada viernes en tu correo</b>
+    <span>Los análisis de la semana, un dato del mapa y lo que viene. Gratis, sin publicidad; te das de baja con un clic.</span></div>
+  <form class="nl-f" action="https://5d4b817a.sibforms.com/serve/MUIFAFsTzfLCKOFnlGBnAcHG7UBiqpAARkJeOe6-isMCVkaOaGkpqVetGODIcM4tQeCvSYIKOIAZdcqkqrM0jZnIZYuS77fntnQwykHDzClANCJyZ-B5sNbPdeWafPmSIJa6boaPRGrtzrM1pGj-ZlnEU5N_ehHSEH9CKUitl5SflcREAG7ztxaC1LSbRRASC8hBXCe-Fvev2aaYEA==" method="post" data-ok="../boletin/revisa-tu-correo/">
+    <input type="email" name="EMAIL" required placeholder="tu@correo.es" autocomplete="email" aria-label="Tu correo">
+    <input type="text" name="email_address_check" value="" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+    <input type="hidden" name="locale" value="es">
+    <input type="hidden" name="html_type" value="simple">
+    <button type="submit">Apuntarme</button>
+    <label><input type="checkbox" name="OPT_IN" value="1" required> Acepto la <a href="../privacidad/">política de privacidad</a>.
+      Te enviaremos un correo para confirmar.</label>
+  </form>
+</section>
     <section class="explore"><h2>Explora el mapa</h2><div class="grid"><a class="mapcard" href="../#v=change"><img src="../brand/descubre/change.jpg" alt="" loading="lazy"><span><small>Ábrelo en el mapa</small><b>¿Dónde ha cambiado el ganador?</b></span><i>→</i></a><a class="mapcard" href="../#v=bubbles"><img src="../brand/descubre/bubbles.jpg" alt="" loading="lazy"><span><small>Ábrelo en el mapa</small><b>¿Y si cada pueblo pesara lo que vota?</b></span><i>→</i></a><a class="mapcard" href="../#panel=destacados"><img src="../brand/descubre/rank.jpg" alt="" loading="lazy"><span><small>Ábrelo en el mapa</small><b>Los más reñidos, los más fieles</b></span><i>→</i></a><a class="mapcard" href="../#panel=pactos"><img src="../brand/descubre/pact.jpg" alt="" loading="lazy"><span><small>Ábrelo en el mapa</small><b>¿Quién suma 176?</b></span><i>→</i></a></div></section>
   </main>
 <footer class="site"><div class="wrap">
@@ -55,7 +68,14 @@
       citan encuestas o estimaciones de otros, lo dicen.</p>
     <p><a href="../">Mapa</a> · <a href="../resultados/">Resultados por municipio</a> · <a href="../analisis/">Análisis</a> ·
       <a href="../analisis/feed.xml">RSS</a> · <a href="../como-funciona/">Cómo funciona</a> ·
-      <a href="https://x.com/quevotamipueblo" rel="noopener">@quevotamipueblo</a> · <a href="mailto:contacto@quevotamipueblo.com">Contacto</a></p>
+      <a href="https://x.com/quevotamipueblo" rel="noopener">@quevotamipueblo</a> · <a href="mailto:contacto@quevotamipueblo.com">Contacto</a> · <a href="../boletin/">Boletín</a> · <a href="../privacidad/">Privacidad</a></p>
   </div></footer>
-</body>
+<script>
+document.querySelectorAll(".nl-f").forEach((f) => f.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const b = f.querySelector("button"); b.disabled = true; b.textContent = "Enviando…";
+  try { await fetch(f.action, { method: "POST", mode: "no-cors", body: new FormData(f) }); location.href = f.dataset.ok; }
+  catch { b.disabled = false; b.textContent = "Apuntarme"; alert("No se ha podido enviar. Inténtalo de nuevo en un momento."); }
+}));
+</script></body>
 </html>

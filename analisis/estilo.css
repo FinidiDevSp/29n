@@ -156,3 +156,22 @@ footer.site a { color: var(--muted); }
 }
 /* four figures: two by two, not three and one */
 .cifras:has(> div:nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); }
+
+/* the newsletter's box (tools/boletin.py) */
+.nl { display: grid; grid-template-columns: 1fr 1.1fr; gap: 22px; align-items: center; margin: 40px 0; padding: 24px;
+      border-radius: 18px; border: 1px solid rgba(255,210,63,.35);
+      background: radial-gradient(circle at 0% 0%, rgba(255,210,63,.12), transparent 55%), linear-gradient(140deg, #13253d, #0b1625); }
+.nl-t small { color: var(--accent); font-weight: 800; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; }
+.nl-t b { display: block; font: 800 23px/1.2 var(--head); color: #fff; margin: 6px 0 8px; }
+.nl-t span { color: var(--muted); font-size: 15px; line-height: 1.5; }
+.nl-f { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.nl-f input[type=email] { font: 16px "Inter", sans-serif; padding: 12px 16px; border-radius: 999px; border: 1px solid var(--line);
+                          background: rgba(255,255,255,.07); color: #fff; outline: none; min-width: 0; }
+.nl-f input[type=email]:focus { border-color: var(--accent); }
+.nl-f button { font: 800 15px "Inter", sans-serif; padding: 12px 20px; border-radius: 999px; border: 0; background: var(--accent); color: #0b1420; cursor: pointer; }
+.nl-f button:hover { background: #fff; }
+.nl-f label { grid-column: 1 / -1; font-size: 13px; color: var(--muted); display: block; line-height: 1.45; }
+.nl-f label input { margin: 0 6px 0 0; vertical-align: -2px; }
+.nl-f label a { color: var(--ink); }
+.nl-f .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+@media (max-width: 760px) { .nl { grid-template-columns: 1fr; padding: 20px; } .nl-f { grid-template-columns: 1fr; } }

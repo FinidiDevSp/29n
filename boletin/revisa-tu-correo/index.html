@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111c">
+  <title>Revisa tu correo · Qué vota mi pueblo</title>
+  <meta name="description" content="Te hemos enviado un correo para confirmar tu suscripción.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://quevotamipueblo.com/boletin/revisa-tu-correo/">
+  <link rel="alternate" type="application/rss+xml" title="Análisis · Qué vota mi pueblo" href="https://quevotamipueblo.com/analisis/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Qué vota mi pueblo">
+  <meta property="og:title" content="Revisa tu correo · Qué vota mi pueblo">
+  <meta property="og:description" content="Te hemos enviado un correo para confirmar tu suscripción.">
+  <meta property="og:url" content="https://quevotamipueblo.com/boletin/revisa-tu-correo/">
+  <meta property="og:image" content="https://quevotamipueblo.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@quevotamipueblo">
+  <link rel="icon" href="../../favicon.ico" sizes="48x48">
+  <link rel="icon" href="../../brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../brand/apple-touch-icon.png">
+  <link rel="preload" href="../../brand/figtree-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../analisis/estilo.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://quevotamipueblo.com/boletin/revisa-tu-correo/#page", "url": "https://quevotamipueblo.com/boletin/revisa-tu-correo/", "name": "Revisa tu correo", "inLanguage": "es-ES", "isPartOf": {"@id": "https://quevotamipueblo.com/#web"}}]}</script>
+  <script>if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
+    const s = document.createElement("script"); s.async = true;
+    s.src = "//gc.zgo.at/count.js"; s.dataset.goatcounter = "https://quevotamipueblo.goatcounter.com/count"; document.head.append(s);
+    window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments); };
+    plausible.init = plausible.init || function (i) { plausible.o = i || {}; }; plausible.init();
+    const p = document.createElement("script"); p.async = true; p.src = "https://plausible.io/js/pa-aMO5EAvkNz7R-TuhrK6BX.js"; document.head.append(p);
+  }</script>
+</head>
+<body class="list">
+<header class="site"><div class="wrap bar">
+    <a class="logo" href="../../"><img src="../../brand/symbol-negative.svg" alt="" width="30" height="40">Qué vota mi pueblo</a>
+    <nav aria-label="Secciones"><a href="../../">Mapa</a><a href="../../resultados/">Resultados</a><a href="../../analisis/">Análisis</a><a href="../../como-funciona/">Cómo funciona</a></nav>
+    <a class="cta" href="../../">Ver el mapa →</a>
+  </div></header>
+  <main class="wrap narrow">
+    <h1>📬 Revisa tu correo</h1>
+    <p class="dek">Te hemos enviado un mensaje para confirmar que la dirección es tuya. Pulsa el botón que trae y ya
+      estarás dentro. Si no lo ves en unos minutos, mira en la carpeta de spam o de promociones.</p>
+  </main>
+<footer class="site"><div class="wrap">
+    <p><b>Qué vota mi pueblo</b> es un proyecto independiente, sin afiliación política, que publica los resultados
+      oficiales municipio a municipio. Los análisis cuentan cifras del Ministerio del Interior, el INE y el IGN; cuando
+      citan encuestas o estimaciones de otros, lo dicen.</p>
+    <p><a href="../../">Mapa</a> · <a href="../../resultados/">Resultados por municipio</a> · <a href="../../analisis/">Análisis</a> ·
+      <a href="../../analisis/feed.xml">RSS</a> · <a href="../../como-funciona/">Cómo funciona</a> ·
+      <a href="https://x.com/quevotamipueblo" rel="noopener">@quevotamipueblo</a> · <a href="mailto:contacto@quevotamipueblo.com">Contacto</a> · <a href="../../boletin/">Boletín</a> · <a href="../../privacidad/">Privacidad</a></p>
+  </div></footer>
+<script>
+document.querySelectorAll(".nl-f").forEach((f) => f.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const b = f.querySelector("button"); b.disabled = true; b.textContent = "Enviando…";
+  try { await fetch(f.action, { method: "POST", mode: "no-cors", body: new FormData(f) }); location.href = f.dataset.ok; }
+  catch { b.disabled = false; b.textContent = "Apuntarme"; alert("No se ha podido enviar. Inténtalo de nuevo en un momento."); }
+}));
+</script>
+</body>
+</html>

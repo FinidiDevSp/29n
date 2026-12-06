@@ -53,11 +53,13 @@ export function labelOf(mode) {
 }
 
 let posts = null; // the latest articles of «Análisis» (null: not asked yet; []: none)
+let newsletter = false; // the weekly newsletter is open (tools/boletin.py, boletin.json «activo»)
 async function latestPosts() {
   if (posts) return posts;
   try {
-    const r = await fetch("analisis/index.json", { cache: "no-cache" });
-    posts = r.ok ? (await r.json()).posts.slice(0, 3) : [];
+    const r = await fetch("analisis/index.json", { cache: "no-cache" }), d = r.ok ? await r.json() : null;
+    posts = d ? d.posts.slice(0, 3) : [];
+    newsletter = !!d?.boletin;
   } catch { posts = []; }
   return posts;
 }
@@ -77,9 +79,10 @@ export async function renderDiscover(root, { go, current }) {
     s.cards.map((c) => card(c, on(c.id))).join("")}${s.title === "Para ver y leer" ? list : ""}</div></section>`).join("");
   root.innerHTML = body("");
   const list = await latestPosts();
-  if (list.length) {
+  const nl = newsletter ? card({ href: "boletin/", id: "boletin", q: "Recibe el boletín cada semana", sub: "Los análisis y un dato del mapa, en tu correo" }, " post") : "";
+  if (list.length || nl) {
     root.innerHTML = `<section class="dc-sec"><h4>Análisis</h4><div class="dc-grid">${list.map((p) => card({ href: `analisis/${p.slug}/`, img: p.thumb,
-      q: p.title, sub: p.date_text }, " post")).join("")}</div></section>` + body("");
+      q: p.title, sub: p.date_text }, " post")).join("")}${nl}</div></section>` + body("");
   }
   root.querySelectorAll("button.dc").forEach((b) => (b.onclick = () => go(b.dataset.kind, b.dataset.id)));
 }

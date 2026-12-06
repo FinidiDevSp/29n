@@ -1,10 +1,10 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=455768dda4";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=455768dda4";
-import { makeSim } from "./sim.js?v=455768dda4";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=455768dda4";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=455768dda4";
-import * as SX from "./sections.js?v=455768dda4";
-import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=455768dda4";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=db02a659eb";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=db02a659eb";
+import { makeSim } from "./sim.js?v=db02a659eb";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=db02a659eb";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=db02a659eb";
+import * as SX from "./sections.js?v=db02a659eb";
+import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=db02a659eb";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -24,12 +24,12 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=455768dda4").then((r) => r.json()), fetch("data/base2023.json?v=455768dda4").then((r) => r.json()),
-  fetch("data/senado.json?v=455768dda4").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=db02a659eb").then((r) => r.json()), fetch("data/base2023.json?v=db02a659eb").then((r) => r.json()),
+  fetch("data/senado.json?v=db02a659eb").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=455768dda4").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=db02a659eb").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -1101,7 +1101,7 @@ function discoverGo(kind, id) {
 $("discover-sub").textContent = `${DISCOVER_COUNT} mapas, rankings y herramientas`;
 // «Análisis» in the site's menu once there is an article (tools/blog.py writes analisis/index.json)
 fetch("analisis/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))
-  .then((d) => { if (d?.posts?.length) $("nav-analisis").hidden = false; }).catch(() => {});
+  .then((d) => { if (d?.posts?.length) $("nav-analisis").hidden = false; if (d?.boletin) $("nav-boletin").hidden = false; }).catch(() => {});
 $("pact-close").onclick = () => togglePanel("pact", false);
 
 // wide screens: the legend and the card on the right, under the count, as tall as the room above the bottom panel
