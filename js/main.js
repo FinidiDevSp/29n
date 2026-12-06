@@ -1,10 +1,10 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=38fb4c089d";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=38fb4c089d";
-import { makeSim } from "./sim.js?v=38fb4c089d";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=38fb4c089d";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=38fb4c089d";
-import * as SX from "./sections.js?v=38fb4c089d";
-import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=38fb4c089d";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=ddb0ee0d57";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=ddb0ee0d57";
+import { makeSim } from "./sim.js?v=ddb0ee0d57";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=ddb0ee0d57";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=ddb0ee0d57";
+import * as SX from "./sections.js?v=ddb0ee0d57";
+import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=ddb0ee0d57";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -24,12 +24,12 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=38fb4c089d").then((r) => r.json()), fetch("data/base2023.json?v=38fb4c089d").then((r) => r.json()),
-  fetch("data/senado.json?v=38fb4c089d").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=ddb0ee0d57").then((r) => r.json()), fetch("data/base2023.json?v=ddb0ee0d57").then((r) => r.json()),
+  fetch("data/senado.json?v=ddb0ee0d57").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=38fb4c089d").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=ddb0ee0d57").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -835,7 +835,10 @@ function renderCard(i) {
   html += `<div class="share"><button id="card-share">🔗 Enlace</button>` +
     `<a id="card-wa" href="${whatsapp(i)}" target="_blank" rel="noopener" title="Enviar por WhatsApp">WhatsApp</a>` +
     `<button id="card-image" ${counted ? "" : 'disabled title="Cuando haya votos escrutados"'}>⬇ Imagen</button></div>` +
-    (KIOSK ? "" : `<a class="page-link" href="${pageOf(i)}">Página de ${m.n}: resultados de 2023 y del 29-N →</a>`);
+    (KIOSK ? "" : `<a class="page-link" href="${pageOf(i)}">Página de ${m.n}: resultados de 2023 y del 29-N →</a>`) +
+    // the weekly newsletter, where interest is highest: someone looking at their town (analisis/index.json «boletin»)
+    (state.newsletter && !KIOSK && !VERTICAL ? `<a class="nl-card" href="boletin/" data-goatcounter-click="boletin-ficha"
+      title="El boletín semanal de Qué vota mi pueblo">✉<span>Recibe cada viernes los datos de tu pueblo y de España</span><b>Apuntarme →</b></a>` : "");
   // a card that opens slides in and grows its bars; one that is updated marks the figures that change
   const card = $("card"), fresh = state.cardFor !== i || card.hidden;
   const rowsOf = () => new Map([...card.querySelectorAll(".row")].map((r) => [r.querySelector(".name").textContent, r.querySelector(".v")]));
@@ -1101,7 +1104,10 @@ function discoverGo(kind, id) {
 $("discover-sub").textContent = `${DISCOVER_COUNT} mapas, rankings y herramientas`;
 // «Análisis» in the site's menu once there is an article (tools/blog.py writes analisis/index.json)
 fetch("analisis/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null))
-  .then((d) => { if (d?.posts?.length) $("nav-analisis").hidden = false; if (d?.boletin) $("nav-boletin").hidden = false; }).catch(() => {});
+  .then((d) => {
+    if (d?.posts?.length) $("nav-analisis").hidden = false;
+    if (d?.boletin) { $("nav-boletin").hidden = false; state.newsletter = true; if (state.selected >= 0 && !$("card").hidden) renderCard(state.selected); }
+  }).catch(() => {});
 $("pact-close").onclick = () => togglePanel("pact", false);
 
 // wide screens: the legend and the card on the right, under the count, as tall as the room above the bottom panel
