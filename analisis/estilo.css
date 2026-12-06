@@ -175,3 +175,7 @@ footer.site a { color: var(--muted); }
 .nl-f label a { color: var(--ink); }
 .nl-f .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 @media (max-width: 760px) { .nl { grid-template-columns: 1fr; padding: 20px; } .nl-f { grid-template-columns: 1fr; } }
+/* «Explora el mapa»: narrow cards, so the kicker stays on one line */
+.explore .grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+.explore .mapcard small { font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+.explore .mapcard i { padding: 0 2px; }
