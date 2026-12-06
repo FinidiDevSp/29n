@@ -20,6 +20,7 @@ export const SECTIONS = [
     { id: "rank", kind: "panel", q: "Los que cambian, los más reñidos, los más fieles", sub: "Lo más llamativo" },
     { id: "pact", kind: "panel", q: "¿Quién suma 176?", sub: "Calculadora de pactos" },
     { id: "size", kind: "panel", q: "¿Votan distinto el campo y la ciudad?", sub: "El voto por tamaño del municipio" },
+    { id: "age", kind: "panel", q: "¿Votan distinto los pueblos jóvenes y los envejecidos?", sub: "Edad y voto (datos del INE)" },
     { id: "drawer", kind: "panel", q: "Escaños, diputados y senadores", sub: "Hemiciclo y electos por provincia" },
     { id: "thread", kind: "panel", q: "Imágenes listas para redes", sub: "Hilo de 4 a 6 imágenes con texto" },
   ] },

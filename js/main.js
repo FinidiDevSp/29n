@@ -1,10 +1,10 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=ff68f8ebca";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=ff68f8ebca";
-import { makeSim } from "./sim.js?v=ff68f8ebca";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=ff68f8ebca";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=ff68f8ebca";
-import * as SX from "./sections.js?v=ff68f8ebca";
-import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=ff68f8ebca";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=2e26672c08";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=2e26672c08";
+import { makeSim } from "./sim.js?v=2e26672c08";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=2e26672c08";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=2e26672c08";
+import * as SX from "./sections.js?v=2e26672c08";
+import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=2e26672c08";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -24,12 +24,12 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=ff68f8ebca").then((r) => r.json()), fetch("data/base2023.json?v=ff68f8ebca").then((r) => r.json()),
-  fetch("data/senado.json?v=ff68f8ebca").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=2e26672c08").then((r) => r.json()), fetch("data/base2023.json?v=2e26672c08").then((r) => r.json()),
+  fetch("data/senado.json?v=2e26672c08").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=ff68f8ebca").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=2e26672c08").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -282,6 +282,7 @@ function render(snap, animate = true) {
   if (!$("rank").hidden) renderRank();
   if (!$("pact").hidden) renderPact();
   if (!$("size").hidden) renderSize();
+  if (!$("age").hidden) renderAge();
   if (!$("thread").hidden) $("thread-stale").hidden = false; // its images are made on demand: «Actualizar»
   if (animate && old) announce(old);
   else trackProvinces(true);
@@ -1072,7 +1073,7 @@ function renderRank() {
 }
 // the side panels: one at a time
 const PANELS = { drawer: () => renderDrawer(), rank: () => renderRank(), pact: () => renderPact(), size: () => renderSize(),
-  thread: () => renderThread(), discover: () => renderDiscover($("discover-body"), { go: discoverGo, current: state.mode }) };
+  thread: () => renderThread(), age: () => renderAge(), discover: () => renderDiscover($("discover-body"), { go: discoverGo, current: state.mode }) };
 function togglePanel(id, open = $(id).hidden) {
   for (const k in PANELS) $(k).hidden = k !== id || !open;
   if (open) PANELS[id]();
@@ -1383,7 +1384,7 @@ function readHash() {
   if (state.snap) { map.setColors(colors(), 0); syncLayers(true); renderLegend(); fillPartySelect(); SX.recolor(); }
   if (h.has("pacto")) { state.pact = new Set(h.get("pacto").split(",").map(decodeURIComponent)); togglePanel("pact", true); }
   // a panel from a link (the articles of «Análisis»): #panel=descubre|destacados|pactos|campo|escanos
-  const PANEL_OF = { descubre: "discover", destacados: "rank", pactos: "pact", campo: "size", escanos: "drawer" };
+  const PANEL_OF = { descubre: "discover", destacados: "rank", pactos: "pact", campo: "size", escanos: "drawer", edad: "age" };
   if (PANEL_OF[h.get("panel")]) togglePanel(PANEL_OF[h.get("panel")], true);
 }
 addEventListener("hashchange", readHash);
@@ -1876,11 +1877,14 @@ const SIZES = [{ max: 1000, n: "Menos de 1.000 hab.", s: "< 1.000" }, { max: 100
   { max: 100000, n: "De 10.000 a 100.000 hab.", s: "10.000–100.000" }, { max: Infinity, n: "Más de 100.000 hab.", s: "> 100.000" }];
 const SIZE_OF = geo.munis.map((m) => SIZES.findIndex((s) => m.pop < s.max));
 const BASE_SPACE = base.parties.map((p) => space(p.n, 2023));
-function sizeData() {
+/** The vote of groups of municipalities (by size; «Edad y voto»: by age), by space, with 2023 in the same ones. */
+function sizeData(groups = SIZES, groupOf = (i) => SIZE_OF[i]) {
   const { agg, snap } = state, P = agg.P, sp26 = snap.parties.map((p) => space(p.n, YEAR));
-  const B = SIZES.map((s) => ({ ...s, munis: 0, counted: 0, valid: 0, voters: 0, census: 0, sp: new Map(), valid23: 0, sp23: new Map() }));
+  const B = groups.map((s) => ({ ...s, munis: 0, counted: 0, valid: 0, voters: 0, census: 0, sp: new Map(), valid23: 0, sp23: new Map() }));
   geo.munis.forEach((m, i) => {
-    const b = B[SIZE_OF[i]];
+    const g = groupOf(i);
+    if (g == null || g < 0) return;
+    const b = B[g];
     b.munis++;
     if (agg.mWin[i] < 0) return;
     b.counted++; b.valid += agg.mValid[i]; b.voters += agg.mVoters[i]; b.census += agg.mCensus[i];
@@ -1901,38 +1905,42 @@ function sizeData() {
 }
 function renderSize() {
   if (!state.agg?.natValid) { $("size-body").innerHTML = `<p class="rk-empty">Aún no hay votos escrutados.</p>`; return; }
-  const d = sizeData();
+  renderGroups("size", sizeData(), `Votos escrutados según la población del municipio (padrón). Debajo, la diferencia en puntos con 2023 en los mismos
+      municipios, por espacios. ${SPACES_NOTE}`, makeSizeImage);
+}
+/** A panel of groups of municipalities: a bar per group and the table of the main spaces (Campo y ciudad, Edad). */
+function renderGroups(id, d, source, image) {
   const cell = (b, id) => {
     const s = d.share(b, id), o = d.share23(b, id);
     if (s == null) return `<td class="num">–</td>`;
     return `<td class="num"><b>${pct(s)}</b><span class="${o == null ? "new" : s - o >= 0 ? "up" : "down"}">${o == null ? "nuevo" : pts(s - o)}</span></td>`;
   };
-  $("size-body").innerHTML = d.B.map((b) => {
+  $(`${id}-body`).innerHTML = d.B.map((b) => {
     const segs = d.top.map((id) => ({ id, s: d.share(b, id) || 0 }));
-    return `<div class="sz"><div class="sz-h"><b>${b.n}</b><span>${nf.format(b.counted)} de ${nf.format(b.munis)} municipios · ${d.natCensus ? pct(b.census / d.natCensus, 0) : "–"} del censo escrutado</span></div>
+    return `<div class="sz"><div class="sz-h"><b>${b.n}</b><span>${b.sub ? `${b.sub} · ` : ""}${nf.format(b.counted)} de ${nf.format(b.munis)} municipios · ${d.natCensus ? pct(b.census / d.natCensus, 0) : "–"} del censo escrutado</span></div>
       <div class="sz-bar">${segs.map((x) => `<i style="width:${x.s * 100}%;background:${d.info.get(x.id).c}" title="${d.info.get(x.id).n}: ${pct(x.s)}"></i>`).join("")}</div></div>`;
   }).join("") +
     `<table class="parties sz-t"><thead><tr><th></th>${d.B.map((b) => `<th class="num">${b.s}</th>`).join("")}</tr></thead><tbody>` +
     d.top.map((id) => `<tr><td><i style="background:${d.info.get(id).c}"></i> ${d.info.get(id).n}</td>${d.B.map((b) => cell(b, id)).join("")}</tr>`).join("") +
-    `</tbody></table><div class="pact-tools"><button id="size-image">⬇ Imagen</button></div>
-    <p class="source">Votos escrutados según la población del municipio (padrón). Debajo, la diferencia en puntos con 2023 en los mismos
-      municipios, por espacios. ${SPACES_NOTE}</p>`;
-  $("size-image").onclick = () => { const { cv, name } = inDark(makeSizeImage); download(cv, name); };
+    `</tbody></table><div class="pact-tools"><button id="${id}-image">⬇ Imagen</button></div>
+    <p class="source">${source}</p>`;
+  $(`${id}-image`).onclick = () => { const { cv, name } = inDark(image); download(cv, name); };
 }
 /** Town and country as an image (1080×1350): for each of the main spaces, a bar per size of municipality. */
-function makeSizeImage() {
+function makeSizeImage(d = sizeData(), o = { title: "Campo y ciudad", sub: "Voto según el tamaño del municipio", unit: " hab.",
+  foot: "Marca blanca: el mismo espacio en 2023, en los mismos municipios. Tamaño: población del padrón.", file: "campo-y-ciudad" }) {
   const W = 1080, H = 1350, cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
-  const ctx = cv.getContext("2d"), { snap } = state, d = sizeData();
+  const ctx = cv.getContext("2d"), { snap } = state;
   const g = ctx.createRadialGradient(W * 0.7, H * 0.2, 0, W * 0.7, H * 0.2, H);
   g.addColorStop(0, THEME.sea1); g.addColorStop(1, THEME.sea0);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const y = paintStripe(ctx, W, snap);
   paintKicker(ctx, snap, 56, y + 70);
   ctx.textAlign = "left"; ctx.fillStyle = "#eef2f7"; ctx.font = `700 60px Georgia, serif`;
-  ctx.fillText("Campo y ciudad", 56, y + 150);
+  ctx.fillText(o.title, 56, y + 150);
   ctx.fillStyle = "#93a3b8"; ctx.font = `500 23px ${sans}`;
-  ctx.fillText(`Voto según el tamaño del municipio · ${pct(snap.progress)} escrutado, ${clock(snap.time)} h`, 56, y + 196, W - 112);
+  ctx.fillText(`${o.sub} · ${pct(snap.progress)} escrutado, ${clock(snap.time)} h`, 56, y + 196, W - 112);
   const spaces = d.top.slice(0, 5), top = y + 250, blockH = (H - 100 - top) / spaces.length;
   const max = Math.max(0.05, ...spaces.flatMap((id) => d.B.map((b) => d.share(b, id) || 0)));
   const barX = 290, barW = W - 56 - barX - 210;
@@ -1942,7 +1950,7 @@ function makeSizeImage() {
     ctx.fillStyle = "#ffffff"; ctx.font = `800 28px ${sans}`; ctx.textAlign = "left"; ctx.fillText(inf.n, 86, by + 24, W - 150);
     d.B.forEach((b, j) => {
       const ry = by + 40 + j * rowH, s = d.share(b, id), o = d.share23(b, id);
-      ctx.fillStyle = "#93a3b8"; ctx.font = `600 19px ${sans}`; ctx.textAlign = "right"; ctx.fillText(b.s + " hab.", barX - 16, ry + rowH / 2 + 6);
+      ctx.fillStyle = "#93a3b8"; ctx.font = `600 19px ${sans}`; ctx.textAlign = "right"; ctx.fillText(b.s + o.unit, barX - 16, ry + rowH / 2 + 6);
       ctx.fillStyle = "rgba(255,255,255,0.06)"; ctx.fillRect(barX, ry + 4, barW, rowH - 8);
       ctx.fillStyle = inf.c; ctx.fillRect(barX, ry + 4, barW * ((s || 0) / max), rowH - 8);
       if (o != null) { ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(barX + barW * Math.min(1, o / max) - 1.5, ry, 3, rowH); }
@@ -1955,10 +1963,46 @@ function makeSizeImage() {
     });
   });
   ctx.textAlign = "left"; ctx.fillStyle = "#5d6e84"; ctx.font = `400 18px ${sans}`;
-  ctx.fillText("Marca blanca: el mismo espacio en 2023, en los mismos municipios. Tamaño: población del padrón.", 56, H - 66, W - 112);
+  ctx.fillText(o.foot, 56, H - 66, W - 112);
   paintFooter(ctx, W, H, snap);
-  return { cv, name: `${fileStem(snap)}-campo-y-ciudad-${clock(snap.time).replace(":", "")}.png` };
+  return { cv, name: `${fileStem(snap)}-${o.file}-${clock(snap.time).replace(":", "")}.png` };
 }
+
+// ------------------------------------------------------------------------------------------------- age and vote
+//
+// «Edad y voto»: the municipalities in five groups with the same valid votes, from the youngest to the most aged (share
+// of people aged 65 or more, INE: data/edad.json, tools/ine_edad.py --web). A comparison of municipalities, not of
+// people: nobody publishes the vote by age (the panel says so).
+
+const dec = (x, d = 1) => x.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+let AGE = null; // {fecha, fuente, m: {code: [‰ aged 65+, ‰ aged 18-29, mean age × 10, people]}}
+async function loadAge() {
+  if (!AGE) AGE = await fetch("data/edad.json").then((r) => r.json());
+  return AGE;
+}
+function ageData() {
+  const { agg } = state, order = [];
+  geo.munis.forEach((m, i) => { if (agg.mWin[i] >= 0 && AGE.m[m.c]) order.push(i); });
+  order.sort((a, b) => AGE.m[geo.munis[a].c][0] - AGE.m[geo.munis[b].c][0]);
+  const total = order.reduce((t, i) => t + agg.mValid[i], 0), of = new Int8Array(geo.munis.length).fill(-1);
+  let acc = 0;
+  for (const i of order) { of[i] = Math.min(4, Math.floor((acc / total) * 5)); acc += agg.mValid[i]; }
+  const G = ["Los más jóvenes", "2.º grupo", "3.er grupo", "4.º grupo", "Los más envejecidos"].map((n, k) => ({ n, s: `${k + 1}.º`, o65: 0, pop: 0 }));
+  for (const i of order) { const a = AGE.m[geo.munis[i].c], g = G[of[i]]; g.o65 += a[0] * a[3]; g.pop += a[3]; }
+  G.forEach((g) => { g.sub = `${dec(g.o65 / g.pop / 10)} % de 65 años o más`; g.s = `${dec(g.o65 / g.pop / 10, 0)} % ≥65`; });
+  return sizeData(G, (i) => of[i]);
+}
+async function renderAge() {
+  if (!state.agg?.natValid) { $("age-body").innerHTML = `<p class="rk-empty">Aún no hay votos escrutados.</p>`; return; }
+  $("age-body").innerHTML = `<p class="rk-empty">Cargando los datos del INE…</p>`;
+  try { await loadAge(); } catch { $("age-body").innerHTML = `<p class="rk-empty">No se han podido cargar los datos de edad.</p>`; return; }
+  renderGroups("age", ageData(), `Los municipios ordenados por su porcentaje de habitantes de 65 años o más (${AGE.fuente}, ${AGE.fecha}) y
+    repartidos en cinco grupos con los mismos votos válidos. Debajo, la diferencia con 2023 en los mismos municipios. ${SPACES_NOTE}`,
+    () => makeSizeImage(ageData(), { title: "Edad y voto", sub: "Municipios según su % de mayores de 65", unit: "",
+      foot: "Marca blanca: 2023. Comparación entre municipios, no entre personas. Edad: INE.", file: "edad-y-voto" }));
+}
+$("age-close").onclick = () => togglePanel("age", false);
+$("age-toggle").onclick = () => togglePanel("age");
 $("size-toggle").onclick = () => togglePanel("size");
 $("size-close").onclick = () => togglePanel("size", false);
 

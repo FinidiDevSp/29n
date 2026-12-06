@@ -86,7 +86,7 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="brand/figtree-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="brand/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=ff68f8ebca">
+  <link rel="stylesheet" href="style.css?v=2e26672c08">
   <!-- visitas: GoatCounter (sin cookies); solo en el dominio público, nunca en local -->
   <script>if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
     const s = document.createElement("script"); s.async = true;
@@ -186,6 +186,7 @@
       <button id="rank-toggle" class="tool in-discover" title="Los municipios que cambian de ganador, los más reñidos, los más fieles…">★ Destacados</button>
       <button id="pact-toggle" class="tool" title="Calculadora de pactos: suma los escaños de los partidos que elijas">Σ Pactos</button>
       <button id="size-toggle" class="tool in-discover" title="El voto según el tamaño del municipio">▥ Campo y ciudad</button>
+      <button id="age-toggle" class="tool in-discover" title="El voto según la edad de los habitantes del municipio">◔ Edad y voto</button>
       <button id="img-menu" class="tool" aria-haspopup="menu" aria-expanded="false" title="Imágenes del mapa para redes sociales">⬇ Imágenes</button>
     </div>
   </nav>
@@ -243,6 +244,15 @@
     <div id="size-body"></div>
   </aside>
 
+  <aside id="age" class="hud drawer size" hidden>
+    <button class="close" id="age-close" aria-label="Cerrar">✕</button>
+    <h2>Edad y voto</h2>
+    <p class="rank-note">Cómo votaron los municipios según la edad de sus habitantes, de los más jóvenes a los más envejecidos.
+      Es una comparación entre municipios, no entre personas: el voto por edad o por sexo de cada elector no se publica
+      (solo hay encuestas).</p>
+    <div id="age-body"></div>
+  </aside>
+
   <aside id="discover" class="hud drawer discover" hidden aria-labelledby="discover-title">
     <button class="close" id="discover-close" aria-label="Cerrar">✕</button>
     <h2 id="discover-title">Descubre</h2>
@@ -292,6 +302,6 @@
     <strong>A la espera de los primeros datos</strong>
     <span>Los colegios cierran a las 20:00 (21:00 en Canarias, hora peninsular). El mapa se actualiza solo.</span>
   </div>
-  <script type="module" src="js/main.js?v=ff68f8ebca"></script>
+  <script type="module" src="js/main.js?v=2e26672c08"></script>
 </body>
 </html>

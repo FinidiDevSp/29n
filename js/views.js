@@ -5,8 +5,8 @@
 // Everything comes from the snapshot already loaded (live.json or the simulation) and 2023 (base2023.json): no new
 // data. Comparisons with 2023 go by «espacios» (model.js), as «Cambios vs 2023». No view puts parties in blocks.
 
-import { THEME } from "./map.js?v=ff68f8ebca";
-import { family, hexToRgb, ideology, mix, space } from "./model.js?v=ff68f8ebca";
+import { THEME } from "./map.js?v=2e26672c08";
+import { family, hexToRgb, ideology, mix, space } from "./model.js?v=2e26672c08";
 
 const nf = new Intl.NumberFormat("es-ES");
 const num = (x, d = 1) => x.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -303,8 +303,10 @@ V.turnchg = {
       title: `Participación: ${pts(nat)} puntos vs 2023`,
       body: gradient([TDOWN(), BASE, TUP()], "−8 p.", "+8 p.", "=") +
         `<div class="chips"><span class="chip">${sq(css(TUP()))}Sube en <b>${nf.format(up)}</b></span><span class="chip">${sq(css(TDOWN()))}Baja en <b>${nf.format(down)}</b></span></div>` +
-        (pool.length >= 6 ? head("Más sube") + pool.slice(0, 3).map((i) => row(i, p(i))).join("") +
-          head("Más baja") + pool.slice(-3).reverse().map((i) => row(i, p(i))).join("") : "") +
+        // the lists only rank municipalities with more than 3,000 votes: when none of those falls, «Sube menos»
+        (pool.length >= 6 ? head("Más sube (más de 3.000 votos)") + pool.slice(0, 3).map((i) => row(i, p(i))).join("") +
+          head(this.diff(st, pool[pool.length - 1]) < 0 ? "Más baja" : "Sube menos") +
+          pool.slice(-3).reverse().map((i) => row(i, p(i))).join("") : "") +
         note("Votantes sobre el censo de lo escrutado, frente a 2023 en el mismo municipio. Con el escrutinio a medias puede moverse."),
     };
   },
@@ -396,7 +398,9 @@ function lastSeats(st) {
       const need = Math.max(lastQ * ((seats.get(k) || 0) + 1) - v, 0.03 * valid - v);
       if (!best || need < best.need) best = { k, need };
     });
-    if (best) out[code] = { S, holder, next: best.k, gap: Math.max(1, Math.ceil(best.need)), valid };
+    // to take the seat it has to beat the quotient, not tie it (a tie goes to the party with more votes): the next
+    // whole vote above the exact need, as the Ministry's «votosFaltantes» (Asturias, 29-N: 122, not 121)
+    if (best) out[code] = { S, holder, next: best.k, gap: Math.max(1, Math.floor(best.need) + 1), valid };
   }
   return (d.seats = out);
 }
@@ -456,7 +460,8 @@ V.swing = {
       body: gradient([neutral(), BASE, hexToRgb(p.c)], "−15 p.", "+15 p.", "=") +
         `<div class="chips"><span class="chip">${sq(p.c)}Sube en <b>${nf.format(up)}</b></span><span class="chip">${sq(css(neutral()))}Baja en <b>${nf.format(down)}</b></span></div>` +
         (pool.length >= 6 ? head("Donde más sube (más de 3.000 votos)") + pool.slice(0, 3).map((i) => row(i, f(i))).join("") +
-          head("Donde más baja") + pool.slice(-3).reverse().map((i) => row(i, f(i))).join("") : "") +
+          head(this.diff(st, s, pool[pool.length - 1]) < 0 ? "Donde más baja" : "Donde menos sube") +
+          pool.slice(-3).reverse().map((i) => row(i, f(i))).join("") : "") +
         note(`Su porcentaje en cada municipio menos el de 2023${s.ps.length > 1 ? " (todo su espacio)" : ""}. En España, sobre lo escrutado.`),
     };
   },
