@@ -99,6 +99,9 @@ export class MuniMap {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const m of data.munis) { x0 = Math.min(x0, m.b[0]); y0 = Math.min(y0, m.b[1]); x1 = Math.max(x1, m.b[2]); y1 = Math.max(y1, m.b[3]); }
     this.bounds = [x0, y0, x1, y1];
+    // the countries around are drawn inside this rectangle (tools/export_map.py): the view never looks past it, so
+    // their cut edges never show, however far one zooms out or drags
+    this.window = data.window || null;
     // the Canary inset frame around the islands
     const can = data.munis.filter((m) => m.p === "35" || m.p === "38");
     const pad = 22;
@@ -156,6 +159,17 @@ export class MuniMap {
       this.resize(); this.fit();
       if (keep.zoom > 1.05 && isFinite(keep.cx)) this.place = keep; else this.draw();
     }).observe(canvas);
+  }
+
+  /** The view ({s, ox, oy}: screen = world × s + offset), always kept inside the countries' window. */
+  get view() { return this._view; }
+  set view(v) { this._view = v ? this.clampView(v) : v; }
+  clampView({ s, ox, oy }) {
+    const b = this.window, w = this.w, h = this.h;
+    if (!b || !w || !h) return { s, ox, oy };
+    const [x0, y0, x1, y1] = b;
+    s = Math.max(s, w / (x1 - x0), h / (y1 - y0));
+    return { s, ox: Math.min(-x0 * s, Math.max(w - x1 * s, ox)), oy: Math.min(-y0 * s, Math.max(h - y1 * s, oy)) };
   }
 
   get selected() { return this._sel; }
