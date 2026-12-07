@@ -321,6 +321,7 @@ body.sim .drawer { top: 27px; } /* below the SIMULACIÓN / PRUEBA stripe */
 .drawer h4 { margin: 18px 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 #hemicycle { width: 100%; display: block; }
 .majority { font-size: 12px; color: var(--muted); text-align: center; margin: 6px 0 12px; }
+.majority .corr-note { display: inline-block; margin-top: 4px; font-size: 11px; line-height: 1.35; }
 .majority b { color: var(--ink); }
 .parties { width: 100%; border-collapse: collapse; font-size: 13px; }
 .parties th { text-align: left; font-weight: 600; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em;

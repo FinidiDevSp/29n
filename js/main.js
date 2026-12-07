@@ -1,10 +1,10 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=7c64d0fc2d";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=7c64d0fc2d";
-import { makeSim } from "./sim.js?v=7c64d0fc2d";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=7c64d0fc2d";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=7c64d0fc2d";
-import * as SX from "./sections.js?v=7c64d0fc2d";
-import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=7c64d0fc2d";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=f144945103";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, space, SPACE_LABEL, spacesOf } from "./model.js?v=f144945103";
+import { makeSim } from "./sim.js?v=f144945103";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=f144945103";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=f144945103";
+import * as SX from "./sections.js?v=f144945103";
+import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=f144945103";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -24,12 +24,12 @@ const SIM = new URLSearchParams(location.search).has("sim");
 const params = new URLSearchParams(location.search);
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=7c64d0fc2d").then((r) => r.json()), fetch("data/base2023.json?v=7c64d0fc2d").then((r) => r.json()),
-  fetch("data/senado.json?v=7c64d0fc2d").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=f144945103").then((r) => r.json()), fetch("data/base2023.json?v=f144945103").then((r) => r.json()),
+  fetch("data/senado.json?v=f144945103").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=7c64d0fc2d").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=f144945103").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -940,7 +940,8 @@ function renderDrawer() {
   }
   const { agg } = state, list = ranked(), all = state.moreParties, allFlows = state.moreFlows;
   $("majority-line").innerHTML = ch.y2023 ? `Congreso elegido en 2023 (23-J) · mayoría absoluta 176 · el 29-N, desde las 20:00`
-    : `<b>${colors.length}</b> de 350 escaños asignados · mayoría absoluta 176`;
+    : `<b>${colors.length}</b> de 350 escaños asignados · mayoría absoluta 176` +
+      (state.snap.corr ? `<br><span class="corr-note">${state.snap.corr.note}</span>` : "");
   const cmp = ch.counted ? vs2023(ch) : null, cols = cmp ? 6 : 5;
   $("party-head").innerHTML = `<tr><th></th><th>Partido</th><th class="num">Votos</th><th class="num">%</th><th class="num">Esc.</th>${cmp ? `<th class="num" title="Escaños frente a 2023">vs 23</th>` : ""}</tr>`;
   $("party-rows").innerHTML = list.slice(0, all ? 30 : 8).map((p) => `<tr><td><i style="background:${p.c}"></i></td><td>${p.n}</td>
@@ -966,7 +967,7 @@ function renderDrawer() {
           <div class="names">${g.map((x) => `<i style="background:${x.c}"></i><b>${listLabel(x)}</b>: ${x.names.join(", ")}`).join("<br>")}</div></details>`;
       }).join("") + `</div>
       <h4>Escaños más ajustados</h4><p class="rank-note">Votos que le faltaron al siguiente partido para quitar el último escaño de la provincia.</p>` +
-      air.map(([code, x]) => `<div class="flow"><span><b>${geo.provinces[code].n.split("/")[0]}</b>: último escaño para ${x.last.p} (${x.last.n}); a ${x.close.p} le faltaron</span><b>${nf.format(x.close.faltan)}</b></div>`).join(""));
+      air.map(([code, x]) => `<div class="flow"><span><b>${geo.provinces[code].n.split("/")[0]}</b>${x.corr ? " (con el voto CERA)" : ""}: último escaño para ${x.last.p} (${x.last.n}); a ${x.close.p} le faltaron</span><b>${nf.format(x.close.faltan)}</b></div>`).join(""));
     $("flows").querySelectorAll("details.circ[data-prov]").forEach((el) => el.addEventListener("toggle", () => {
       if (el.open) { state.openProv = el.dataset.prov; $("flows").querySelectorAll("details.circ[data-prov][open]").forEach((o) => o !== el && (o.open = false)); }
       else if (state.openProv === el.dataset.prov) state.openProv = null;
@@ -2354,9 +2355,12 @@ if (SIM) {
 } else {
   $("badge").textContent = "En directo";
   $("badge").className = "badge live";
-  $("source").textContent = "Fuente: Ministerio del Interior, escrutinio provisional de las elecciones al Congreso por municipio " +
-    "(sin el voto CERA). Escaños: reparto provisional del Ministerio. Comparación con los resultados definitivos de 2023 " +
+  const liveSource = (snap) => "Fuente: Ministerio del Interior, escrutinio provisional de las elecciones al Congreso por municipio " +
+    "(sin el voto CERA). Escaños: reparto provisional del Ministerio" +
+    (snap?.corr ? `, salvo lo que ya ha cambiado el escrutinio general. ${snap.corr.note}` : ".") +
+    " Comparación con los resultados definitivos de 2023 " +
     "(Infoelectoral). " + SPACES_NOTE + " Límites municipales: IGN. Se actualiza sola si el Ministerio publica datos nuevos.";
+  $("source").textContent = liveSource(null);
   // A small version.json first (its URL changes every 30 s, so a CDN can cache it for everybody), then live.json only
   // when it is new, at a URL keyed by its time (cacheable too). Without version.json, live.json every time.
   let last = null;
@@ -2375,7 +2379,7 @@ if (SIM) {
       const r = await fetch(`data/live.json?v=${key}`);
       if (r.ok) {
         const snap = await r.json();
-        if (snap.time !== last) { render(snap, last !== null); last = snap.time; }
+        if (snap.time !== last) { render(snap, last !== null); last = snap.time; $("source").textContent = liveSource(snap); }
       }
     } catch (err) { console.warn("live.json", err); }
   };

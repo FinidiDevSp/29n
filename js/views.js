@@ -5,8 +5,8 @@
 // Everything comes from the snapshot already loaded (live.json or the simulation) and 2023 (base2023.json): no new
 // data. Comparisons with 2023 go by «espacios» (model.js), as «Cambios vs 2023». No view puts parties in blocks.
 
-import { THEME } from "./map.js?v=7c64d0fc2d";
-import { family, hexToRgb, ideology, mix, space } from "./model.js?v=7c64d0fc2d";
+import { THEME } from "./map.js?v=f144945103";
+import { family, hexToRgb, ideology, mix, space } from "./model.js?v=f144945103";
 
 const nf = new Intl.NumberFormat("es-ES");
 const num = (x, d = 1) => x.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -383,8 +383,15 @@ function lastSeats(st) {
   if (d.seats) return d.seats;
   const out = {};
   for (const [code, pv] of Object.entries(st.agg.prov)) {
-    const S = E.geo.provinces[code]?.s, valid = pv.valid, votes = pv.votes;
+    const S = E.geo.provinces[code]?.s;
+    let valid = pv.valid, votes = pv.votes;
     if (!S || !(valid > 0)) continue;
+    // where the Juntas' general count moved a seat (live.py: snap.corr), with the CERA votes it published
+    const cera = st.snap.corr?.prov?.[code]?.cera;
+    if (cera) {
+      votes = [...votes];
+      for (const [k, v] of Object.entries(cera)) { votes[+k] = (votes[+k] || 0) + v; valid += v; }
+    }
     const q = [];
     votes.forEach((v, k) => { if (v > 0 && v >= 0.03 * valid) for (let j = 1; j <= S; j++) q.push([v / j, k]); });
     q.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
@@ -418,12 +425,14 @@ V.seat = {
     const L = lastSeats(st), P = st.snap.parties;
     const list = Object.entries(L).sort((a, b) => a[1].gap - b[1].gap).slice(0, 7);
     const pname = (c) => E.geo.provinces[c].n.split("/").pop().trim();
+    const corr = Object.keys(st.snap.corr?.prov || {}).map(pname);
     return {
       title: list.length ? `El más ajustado: ${esc(pname(list[0][0]))}, a ${nf.format(list[0][1].gap)} votos` : "Último escaño",
       body: head("Último escaño · le faltan al siguiente") + list.map(([c, x]) =>
         `<button class="lg-row" data-b="${E.provBounds[c].map(Math.round).join(",")}"><span>${esc(pname(c))} <em>${sq(P[x.holder].c)}${esc(P[x.holder].n)} → ${sq(P[x.next].c)}${esc(P[x.next].n)}</em></span><b>${nf.format(x.gap)}</b></button>`).join("") +
         note("Con D'Hondt y el umbral del 3 % sobre los votos escrutados de cada provincia: quién se lleva el último escaño " +
-          "y cuántos votos más necesita el siguiente para quitárselo. Más intenso, más ajustado. Con el escrutinio a medias, cambia."),
+          "y cuántos votos más necesita el siguiente para quitárselo. Más intenso, más ajustado. Con el escrutinio a medias, cambia." +
+          (corr.length ? ` En ${esc(corr.join(", "))}, con el voto CERA del escrutinio general (según la prensa).` : "")),
     };
   },
   tip(st, x, i) {
