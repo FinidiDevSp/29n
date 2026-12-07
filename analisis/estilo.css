@@ -179,3 +179,71 @@ footer.site a { color: var(--muted); }
 .explore .grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
 .explore .mapcard small { font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
 .explore .mapcard i { padding: 0 2px; }
+
+/* /elecciones-2027/ (tools/elecciones2027.py): the countdown, what is voted where, key dates, the councillors' finder.
+   No yellow for «vota»: it is a party colour; the highlight is the web's neutral light. */
+.e27 .cd { margin: 8px 0 26px; padding: 22px 24px; border-radius: 18px; border: 1px solid rgba(238,242,247,.28);
+           background: radial-gradient(circle at 0% 0%, rgba(238,242,247,.10), transparent 60%), linear-gradient(140deg, #13253d, #0b1625); }
+.e27 .cd p { margin: 0; }
+.e27 .cd-t { font: 800 clamp(25px, 4.2vw, 38px)/1.15 var(--head); color: #fff; letter-spacing: -.02em; text-wrap: balance; }
+.e27 .cd-d { margin-top: 10px !important; color: var(--text); font-size: 16px; }
+.e27 .cd-d b { color: #fff; }
+.e27 .cd-s { margin-top: 6px !important; color: var(--muted); font-size: 13px; }
+.e27 .body > p:first-of-type { font-size: inherit; color: var(--text); }
+.e27 .body > p.lead { font-size: 18px; color: var(--ink); }
+.e27 .mapa { margin: 18px 0 10px; }
+.e27 .mapa figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.e27 .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 7px;
+           border: 1px solid rgba(238,242,247,.35); }
+.e27 .sw.si { background: #eef2f7; }
+.e27 .sw.no { background: #24344a; }
+.e27 .terr caption { caption-side: top; text-align: left; color: var(--text); font-size: 15px; padding: 0 0 8px; }
+.e27 .terr td { font-size: 14.5px; vertical-align: top; }
+.e27 .terr td:nth-child(2) { white-space: nowrap; }
+.e27 .terr td:last-child { color: var(--muted); font-size: 13.5px; }
+.e27 .pill { display: inline-block; min-width: 34px; text-align: center; font-size: 12.5px; font-weight: 700; padding: 1px 9px; border-radius: 999px; }
+.e27 .pill.si { background: #eef2f7; color: #0b1420; }
+.e27 .pill.no { background: #24344a; color: var(--text); }
+.e27 .terr tr.no td:first-child b { color: var(--text); font-weight: 600; }
+.e27 .fechas { list-style: none; padding: 0; margin: 18px 0; border-left: 2px solid var(--line); }
+.e27 .fechas li { position: relative; display: grid; grid-template-columns: 200px 1fr auto; gap: 4px 14px; align-items: baseline;
+                  padding: 9px 0 9px 18px; color: var(--text); }
+.e27 .fechas li::before { content: ""; position: absolute; left: -6px; top: 17px; width: 10px; height: 10px; border-radius: 50%;
+                          background: #24344a; border: 1px solid rgba(238,242,247,.45); }
+.e27 .fechas li.hoy::before { background: #eef2f7; }
+.e27 .fechas time { color: #fff; font-weight: 700; }
+.e27 .fechas small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.e27 .nota { font-size: 14.5px; color: var(--muted) !important; }
+.e27 .tbl:has(.escala) { max-width: 520px; }
+.e27 .escala td { font-size: 14.5px; white-space: nowrap; }
+.e27 .tbl:has(.escala) + .nota { margin-top: -10px; }
+.e27 .buscar { margin: 14px 0 6px; }
+.e27 .buscar input { width: 100%; font: 17px "Inter", sans-serif; padding: 13px 18px; border-radius: 999px; border: 1px solid rgba(238,242,247,.3);
+                     background: rgba(255,255,255,.07); color: #fff; outline: none; }
+.e27 .buscar input:focus { border-color: #eef2f7; background: rgba(255,255,255,.1); }
+.e27 .buscar ul { list-style: none; padding: 0; margin: 10px 0 0; }
+.e27 .buscar li { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 18px; align-items: center; padding: 12px 16px;
+                  border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 8px; }
+.e27 .buscar label { display: block; color: var(--text); margin: 0 0 8px; }
+/* the live region stays rendered (a hidden one is not announced); empty, it takes no room */
+.e27 .buscar .estado { margin: 0 4px; color: var(--muted); font-size: 14px; }
+.e27 .buscar .estado:not(:empty) { margin-top: 8px; }
+.e27 .buscar .nm b, .e27 .buscar .cj b { display: block; color: #fff; }
+.e27 .buscar .nm span, .e27 .buscar .cj span { display: block; color: var(--muted); font-size: 13.5px; }
+.e27 .buscar .cj { text-align: right; }
+.e27 .buscar li a { font-size: 14px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 760px) {
+  .e27 .cd { padding: 18px; }
+  .e27 .fechas li { grid-template-columns: 1fr; gap: 0; }
+  .e27 .terr thead { display: none; }
+  .e27 .terr tr { display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid var(--line); padding: 4px 0; }
+  .e27 .terr td { border: 0; padding: 6px 4px 0; }
+  .e27 .terr td:last-child { grid-column: 1 / -1; padding: 2px 4px 8px; }
+  .e27 .buscar li { grid-template-columns: 1fr auto; }
+  .e27 .buscar li a { grid-column: 1 / -1; }
+}
+
+/* an ad slot (tools/anuncios.py): «Publicidad» above, its height reserved, gone if Google serves nothing */
+.ad { margin: 34px 0; min-height: 300px; text-align: center; }
+.ad small { display: block; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
+.ad:has(ins[data-ad-status="unfilled"]) { display: none; }

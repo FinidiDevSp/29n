@@ -39,6 +39,9 @@ export const SECTIONS = [
     { id: "turnchg", kind: "extra", q: "¿Dónde se votó más que en 2023?", sub: "Participación frente a 2023" },
   ] },
   { title: "Para ver y leer", cards: [
+    // its thumbnail: the map of the territories that vote at 480×360, made with the page by tools/elecciones2027.py
+    { id: "elecciones-2027", kind: "link", href: "elecciones-2027/", img: "elecciones-2027/miniatura.jpg",
+      q: "¿Cuándo son las próximas elecciones?", sub: "23 de mayo de 2027: qué se vota y dónde" },
     { id: "la-noche", kind: "link", href: "la-noche/", q: "La noche electoral en vídeo", sub: "El escrutinio, municipio a municipio" },
     { id: "resultados", kind: "link", href: "resultados/", q: "La página de tu municipio", sub: "Resultados, 2023 y padrón" },
     { id: "como-funciona", kind: "link", href: "como-funciona/", q: "¿De dónde salen los datos?", sub: "Cómo funciona" },

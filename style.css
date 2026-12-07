@@ -517,6 +517,10 @@ body.light .card .share a { background: rgba(20,40,70,.06); }
 body.kiosk .social .patreon, body.vertical .social .patreon,
 body.kiosk .social .info, body.vertical .social .info { display: none; } /* not in the recordings */
 .social a.info { color: #c7d2df; font-weight: 500; }
+.social a.next { color: #eef2f7; font-weight: 600; } /* the countdown to 23 May 2027 (main.js), a notch brighter */
+/* laptops: the other links as icons (with their titles), so the countdown keeps its words and the ticker its room */
+@media (min-width: 900px) and (max-width: 1399px) { .social a.info:not(.next) span { display: none; } }
+@media (min-width: 900px) and (max-width: 1099px) { .social .patreon span { display: none; } }
 .visitors { display: inline-flex; align-items: center; gap: 5px; }
 .visitors[hidden] { display: none; }
 .visitors i { width: 7px; height: 7px; border-radius: 50%; background: #eef2f7; animation: pulse 1.6s infinite; }
