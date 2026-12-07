@@ -1,4 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
-
+  <url>
+    <loc>https://quevotamipueblo.com/analisis/</loc>
+    <lastmod>2026-12-07T09:30:00+01:00</lastmod>
+  </url>
+  <url>
+    <loc>https://quevotamipueblo.com/analisis/empates-29n-municipios/</loc>
+    <lastmod>2026-12-07T09:30:00+01:00</lastmod>
+    <image:image><image:loc>https://quevotamipueblo.com/analisis/empates-29n-municipios/portada-16x9.jpg</image:loc></image:image>
+    <news:news>
+      <news:publication><news:name>Qué vota mi pueblo</news:name><news:language>es</news:language></news:publication>
+      <news:publication_date>2026-12-07T09:30:00+01:00</news:publication_date>
+      <news:title>112 empates: los pueblos donde el primero y el segundo sacaron los mismos votos el 29-N</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://quevotamipueblo.com/analisis/torredonjimeno-pueblo-que-vota-como-espana/</loc>
+    <lastmod>2026-12-07T09:30:00+01:00</lastmod>
+    <image:image><image:loc>https://quevotamipueblo.com/analisis/torredonjimeno-pueblo-que-vota-como-espana/portada-16x9.jpg</image:loc></image:image>
+    <news:news>
+      <news:publication><news:name>Qué vota mi pueblo</news:name><news:language>es</news:language></news:publication>
+      <news:publication_date>2026-12-07T09:30:00+01:00</news:publication_date>
+      <news:title>Torredonjimeno, el pueblo que votó como España el 29-N</news:title>
+    </news:news>
+  </url>
 </urlset>

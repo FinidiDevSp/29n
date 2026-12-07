@@ -6,5 +6,23 @@
     <atom:link href="https://quevotamipueblo.com/analisis/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Los datos del día sobre las elecciones, municipio a municipio.</description>
     <language>es-ES</language>
+    <item>
+      <title>112 empates: los pueblos donde el primero y el segundo sacaron los mismos votos el 29-N</title>
+      <link>https://quevotamipueblo.com/analisis/empates-29n-municipios/</link>
+      <guid isPermaLink="true">https://quevotamipueblo.com/analisis/empates-29n-municipios/</guid>
+      <pubDate>Mon, 07 Dec 2026 09:30:00 +0100</pubDate>
+      <description>En 112 municipios las dos candidaturas más votadas empataron a votos. En la Pobla del Duc, PP y PSOE sacaron 502 cada uno; en Llívia, ERC y Junts, 190. La lista completa de los de más de 1.000 habitantes.</description>
+      <category>Curiosidades</category><category>Municipios</category>
+      <media:content url="https://quevotamipueblo.com/analisis/empates-29n-municipios/portada-16x9.jpg" medium="image" type="image/jpeg" width="1200" height="675"/>
+    </item>
+    <item>
+      <title>Torredonjimeno, el pueblo que votó como España el 29-N</title>
+      <link>https://quevotamipueblo.com/analisis/torredonjimeno-pueblo-que-vota-como-espana/</link>
+      <guid isPermaLink="true">https://quevotamipueblo.com/analisis/torredonjimeno-pueblo-que-vota-como-espana/</guid>
+      <pubDate>Mon, 07 Dec 2026 09:30:00 +0100</pubDate>
+      <description>De los municipios con más de 500 votos, Torredonjimeno (Jaén) es el que más se parece al resultado de toda España. Los seis más parecidos están en Jaén y Málaga. Así se calcula y por qué ninguno puede ser un espejo perfecto.</description>
+      <category>Pueblo espejo</category><category>Jaén</category><category>Curiosidades</category>
+      <media:content url="https://quevotamipueblo.com/analisis/torredonjimeno-pueblo-que-vota-como-espana/portada-16x9.jpg" medium="image" type="image/jpeg" width="1200" height="675"/>
+    </item>
   </channel>
 </rss>
