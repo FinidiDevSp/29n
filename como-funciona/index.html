@@ -8,6 +8,7 @@
   <meta name="description" content="Cómo funciona el mapa de resultados de las elecciones generales del 29 de noviembre de 2026 por municipio y por distrito (busca tu calle): de dónde salen los datos, cómo se reparten los escaños del Congreso y del Senado y preguntas frecuentes.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="https://quevotamipueblo.com/como-funciona/">
+  <link rel="alternate" type="application/rss+xml" title="Análisis · Qué vota mi pueblo" href="https://quevotamipueblo.com/analisis/feed.xml">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="Qué vota mi pueblo">
@@ -15,251 +16,196 @@
   <meta property="og:description" content="Busca tu calle y mira qué se votó en tu distrito. De dónde salen los datos y cómo se reparten los escaños: preguntas frecuentes sobre las elecciones generales del 29-N.">
   <meta property="og:url" content="https://quevotamipueblo.com/como-funciona/">
   <meta property="og:image" content="https://quevotamipueblo.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@quevotamipueblo">
   <link rel="icon" href="../favicon.ico" sizes="48x48">
   <link rel="icon" href="../brand/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
-  <style>
-    @font-face { font-family: "Figtree"; font-weight: 800; font-display: swap; src: url("../brand/figtree-800.woff2") format("woff2"); }
-    @font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("../brand/figtree-600.woff2") format("woff2"); }
-    @font-face { font-family: "Inter"; font-weight: 400 800; font-display: swap; src: url("../brand/inter.woff2") format("woff2"); }
-    :root { --ink: #eef2f7; --muted: #93a3b8; --line: rgba(160,185,215,.16); }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #08111c; color: var(--ink); font: 16px/1.65 "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
-    header { border-bottom: 1px solid var(--line); background: #0a1522; }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
-    .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }
-    .logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 800 21px "Figtree", sans-serif; letter-spacing: -.02em; }
-    .logo img { width: 30px; height: auto; }
-    .cta { background: #eef2f7; color: #0b1420; text-decoration: none; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 18px; white-space: nowrap; }
-    main { padding: 28px 0 60px; }
-    h1 { font: 800 clamp(28px, 5vw, 40px)/1.15 "Figtree", sans-serif; letter-spacing: -.02em; margin: 10px 0 12px; }
-    h2 { font: 800 24px/1.25 "Figtree", sans-serif; letter-spacing: -.01em; margin: 40px 0 10px; }
-    h3 { font-size: 17px; margin: 22px 0 6px; }
-    p, li { color: #d3dce7; }
-    a { color: #fff; }
-    .lead { font-size: 18px; color: var(--ink); }
-    .kicker { color: var(--muted); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
-    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 22px 0; }
-    .facts div { background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
-    .facts b { display: block; font: 800 24px "Figtree", sans-serif; color: #fff; }
-    .facts span { font-size: 13px; color: var(--muted); }
-    details { border-bottom: 1px solid var(--line); padding: 12px 0; }
-    summary { cursor: pointer; font-weight: 700; color: #fff; }
-    details p { margin: 8px 0 0; }
-    table { border-collapse: collapse; width: 100%; font-size: 15px; }
-    td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-    th { color: var(--muted); font-weight: 600; font-size: 13px; }
-    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; padding: 22px 0 40px; }
-  </style>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage", "@id": "https://quevotamipueblo.com/como-funciona/#page",
-        "url": "https://quevotamipueblo.com/como-funciona/", "name": "Cómo funciona el mapa de resultados del 29-N",
-        "inLanguage": "es-ES", "isPartOf": { "@id": "https://quevotamipueblo.com/#web" }, "dateModified": "2026-11-30",
-        "about": "Resultados de las elecciones generales del 29 de noviembre de 2026 por municipio"
-      },
-      {
-        "@type": "BreadcrumbList", "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Mapa de resultados", "item": "https://quevotamipueblo.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Cómo funciona", "item": "https://quevotamipueblo.com/como-funciona/" }
-        ]
-      },
-      {
-        "@type": "FAQPage", "mainEntity": [
-          { "@type": "Question", "name": "¿Quiénes son los diputados elegidos el 29 de noviembre en mi provincia?",
-            "acceptedAnswer": { "@type": "Answer", "text": "La ficha de cada municipio en el mapa y la página de cada provincia muestran sus diputados y senadores. Los diputados son, provisionalmente, los primeros de cada lista proclamada en el BOE según los escaños del escrutinio del Ministerio del Interior; la lista oficial llega con la proclamación de electos de las juntas electorales." } },
-          { "@type": "Question", "name": "¿Cómo puedo saber qué ha votado mi pueblo?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Escribe el nombre de tu municipio en el buscador de quevotamipueblo.com. El mapa se acerca y abre su ficha con el porcentaje de cada partido, la diferencia respecto a 2023, la participación, el porcentaje escrutado y los senadores de su provincia o isla." } },
-          { "@type": "Question", "name": "¿Puedo ver qué se votó en mi calle o en mi barrio?",
-            "acceptedAnswer": { "@type": "Answer", "text": "En Madrid, Barcelona, València, Sevilla, Zaragoza, Málaga y Bilbao, por distrito municipal: escribe en el buscador de quevotamipueblo.com tu calle, el número y la ciudad (por ejemplo «Delicias 25, Zaragoza») y el mapa te lleva al distrito donde vota ese portal, con el resultado del 29-N de cada partido y la participación. Por sección censal, calle a calle, en cuanto el Ministerio del Interior publique los resultados de cada mesa." } },
-          { "@type": "Question", "name": "¿Los resultados son oficiales?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Son los del escrutinio provisional del Ministerio del Interior, el mismo que se publica la noche electoral. Los resultados definitivos los proclaman días después las juntas electorales tras el escrutinio general." } },
-          { "@type": "Question", "name": "¿Cuántos escaños hacen falta para la mayoría absoluta en el Congreso?",
-            "acceptedAnswer": { "@type": "Answer", "text": "El Congreso tiene 350 diputados y la mayoría absoluta está en 176. Los escaños se reparten en cada provincia con el sistema D'Hondt entre las candidaturas que superan el 3 % de los votos válidos de esa provincia." } },
-          { "@type": "Question", "name": "¿Cuántos senadores se eligen el 29 de noviembre?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Se eligen 209 senadores: 4 por cada provincia peninsular, 3 en Mallorca, Gran Canaria y Tenerife, 1 en cada una de las demás islas o agrupaciones de islas con representación (incluida Formentera, que elige el suyo desde 2026) y 2 en Ceuta y 2 en Melilla. Los parlamentos autonómicos designan después otros senadores." } },
-          { "@type": "Question", "name": "¿Cada cuánto se actualiza el mapa?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Durante la noche electoral los datos se recogían del Ministerio del Interior cada pocos minutos. Con el escrutinio terminado, el mapa muestra el resultado final del escrutinio provisional y se actualiza solo si el Ministerio corrige algún dato." } },
-          { "@type": "Question", "name": "¿Por qué se compara con 2023 por espacios políticos?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Algunas candidaturas cambian entre elecciones: Sumar se presentó en 2023 con Podemos, Compromís, IU y otros dentro, y en 2026 varias de esas fuerzas se presentan por separado. Para que la comparación sea justa, se suman las candidaturas de un mismo espacio en cada año." } },
-          { "@type": "Question", "name": "¿Está el voto de los residentes en el extranjero (CERA)?",
-            "acceptedAnswer": { "@type": "Answer", "text": "No en el mapa: el voto CERA no pertenece a ningún municipio. Sí cuenta en los escaños que calcula el Ministerio una vez se incorpora al escrutinio." } }
-        ]
-      }
-    ]
-  }
-  </script>
-  <!-- visitas: GoatCounter (sin cookies); solo en el dominio público, nunca en local -->
+  <link rel="preload" href="../brand/figtree-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../estilo.css?v=1b310c01fa">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://quevotamipueblo.com/como-funciona/#page", "url": "https://quevotamipueblo.com/como-funciona/", "name": "Cómo funciona el mapa de resultados del 29-N", "inLanguage": "es-ES", "isPartOf": {"@id": "https://quevotamipueblo.com/#web"}, "dateModified": "2026-11-30", "about": "Resultados de las elecciones generales del 29 de noviembre de 2026 por municipio"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mapa de resultados", "item": "https://quevotamipueblo.com/"}, {"@type": "ListItem", "position": 2, "name": "Cómo funciona", "item": "https://quevotamipueblo.com/como-funciona/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Quiénes son los diputados elegidos el 29 de noviembre en mi provincia?", "acceptedAnswer": {"@type": "Answer", "text": "La ficha de cada municipio en el mapa y la página de cada provincia muestran sus diputados y senadores. Los diputados son, provisionalmente, los primeros de cada lista proclamada en el BOE según los escaños del escrutinio del Ministerio del Interior; la lista oficial llega con la proclamación de electos de las juntas electorales."}}, {"@type": "Question", "name": "¿Cómo puedo saber qué ha votado mi pueblo?", "acceptedAnswer": {"@type": "Answer", "text": "Escribe el nombre de tu municipio en el buscador de quevotamipueblo.com. El mapa se acerca y abre su ficha con el porcentaje de cada partido, la diferencia respecto a 2023, la participación, el porcentaje escrutado y los senadores de su provincia o isla."}}, {"@type": "Question", "name": "¿Puedo ver qué se votó en mi calle o en mi barrio?", "acceptedAnswer": {"@type": "Answer", "text": "En Madrid, Barcelona, València, Sevilla, Zaragoza, Málaga y Bilbao, por distrito municipal: escribe en el buscador de quevotamipueblo.com tu calle, el número y la ciudad (por ejemplo «Delicias 25, Zaragoza») y el mapa te lleva al distrito donde vota ese portal, con el resultado del 29-N de cada partido y la participación. Por sección censal, calle a calle, en cuanto el Ministerio del Interior publique los resultados de cada mesa."}}, {"@type": "Question", "name": "¿Los resultados son oficiales?", "acceptedAnswer": {"@type": "Answer", "text": "Son los del escrutinio provisional del Ministerio del Interior, el mismo que se publica la noche electoral. Los resultados definitivos los proclaman días después las juntas electorales tras el escrutinio general."}}, {"@type": "Question", "name": "¿Cuántos escaños hacen falta para la mayoría absoluta en el Congreso?", "acceptedAnswer": {"@type": "Answer", "text": "El Congreso tiene 350 diputados y la mayoría absoluta está en 176. Los escaños se reparten en cada provincia con el sistema D'Hondt entre las candidaturas que superan el 3 % de los votos válidos de esa provincia."}}, {"@type": "Question", "name": "¿Cuántos senadores se eligen el 29 de noviembre?", "acceptedAnswer": {"@type": "Answer", "text": "Se eligen 209 senadores: 4 por cada provincia peninsular, 3 en Mallorca, Gran Canaria y Tenerife, 1 en cada una de las demás islas o agrupaciones de islas con representación (incluida Formentera, que elige el suyo desde 2026) y 2 en Ceuta y 2 en Melilla. Los parlamentos autonómicos designan después otros senadores."}}, {"@type": "Question", "name": "¿Cada cuánto se actualiza el mapa?", "acceptedAnswer": {"@type": "Answer", "text": "Durante la noche electoral los datos se recogían del Ministerio del Interior cada pocos minutos. Con el escrutinio terminado, el mapa muestra el resultado final del escrutinio provisional y se actualiza solo si el Ministerio corrige algún dato."}}, {"@type": "Question", "name": "¿Por qué se compara con 2023 por espacios políticos?", "acceptedAnswer": {"@type": "Answer", "text": "Algunas candidaturas cambian entre elecciones: Sumar se presentó en 2023 con Podemos, Compromís, IU y otros dentro, y en 2026 varias de esas fuerzas se presentan por separado. Para que la comparación sea justa, se suman las candidaturas de un mismo espacio en cada año."}}, {"@type": "Question", "name": "¿Está el voto de los residentes en el extranjero (CERA)?", "acceptedAnswer": {"@type": "Answer", "text": "No en el mapa: el voto CERA no pertenece a ningún municipio. Sí cuenta en los escaños que calcula el Ministerio una vez se incorpora al escrutinio."}}]}]}</script>
   <script>if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
     const s = document.createElement("script"); s.async = true;
     s.src = "//gc.zgo.at/count.js"; s.dataset.goatcounter = "https://quevotamipueblo.goatcounter.com/count"; document.head.append(s);
-    // Plausible (sin cookies): sus visitantes en tiempo real alimentan el contador de la esquina
     window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments); };
     plausible.init = plausible.init || function (i) { plausible.o = i || {}; }; plausible.init();
     const p = document.createElement("script"); p.async = true; p.src = "https://plausible.io/js/pa-aMO5EAvkNz7R-TuhrK6BX.js"; document.head.append(p);
   }</script>
 </head>
 <body>
-  <header>
-    <div class="wrap bar">
-      <a class="logo" href="../"><img src="../brand/symbol-negative.svg" alt="" width="30" height="40">Qué vota mi pueblo</a>
-      <a class="cta" href="../">Ver el mapa de resultados →</a>
-    </div>
-  </header>
-  <main class="wrap">
-    <div class="kicker">Elecciones generales · 29 de noviembre de 2026</div>
-    <h1>Cómo funciona el mapa de resultados del 29-N, municipio a municipio</h1>
-    <p class="lead"><strong>Qué vota mi pueblo</strong> muestra los resultados de las elecciones generales del
-      29 de noviembre de 2026 en los <strong>8.132 municipios de España</strong>: quién gana en cada pueblo y ciudad, con
-      qué porcentaje, cuánto cambia respecto a 2023, la participación y el reparto provisional de escaños del Congreso y
-      del Senado. Y en las siete ciudades con distritos baja a tu barrio: escribe tu calle y número y verás qué se votó
-      en tu distrito.</p>
+<header class="site"><div class="wrap top">
+  <a class="logo" href="../"><img src="../brand/symbol-negative.svg" alt="" width="22" height="29">Qué vota mi pueblo</a>
+  <nav class="desk" aria-label="Secciones"><a href="../">Mapa</a><a href="../resultados/">Resultados</a><a href="../analisis/">Análisis</a><a href="../elecciones-2027/">Elecciones 2027</a><a href="../como-funciona/" aria-current="page">Cómo funciona</a><a href="../boletin/">Boletín</a></nav>
+  <a class="cta" href="../">Ver el mapa →</a>
+  <details class="menu"><summary aria-label="Menú">☰</summary><nav aria-label="Secciones"><a href="../">Mapa</a><a href="../resultados/">Resultados</a><a href="../analisis/">Análisis</a><a href="../elecciones-2027/">Elecciones 2027</a><a href="../como-funciona/" aria-current="page">Cómo funciona</a><a href="../boletin/">Boletín</a><a class="cta" href="../">Ver el mapa →</a></nav></details>
+</div></header>
+<div class="band lectura"><div class="wrap">
+  <nav class="crumbs" aria-label="Migas de pan"><a href="../">Mapa</a><span aria-hidden="true">›</span><b aria-current="page">Cómo funciona</b></nav>
+  <div class="bhead">
+    <div class="btext"><p class="kicker">Elecciones generales · 29 de noviembre de 2026</p><h1>Cómo funciona el mapa de resultados del <span class="nw">29-N</span>, municipio a municipio</h1><p class="lead"><strong>Qué vota mi pueblo</strong> muestra los resultados de las elecciones generales del
+  29 de noviembre de 2026 en los <strong>8.132 municipios de España</strong>: quién gana en cada pueblo y ciudad, con
+  qué porcentaje, cuánto cambia respecto a 2023, la participación y el reparto provisional de escaños del Congreso y
+  del Senado. Y en las siete ciudades con distritos baja a tu barrio: escribe tu calle y número y verás qué se votó
+  en tu distrito.</p></div>
+  </div>
+</div></div>
+<main class="wrap">
+<div class="prose">
+<div class="cifras">
+  <div><b>8.132</b><span>municipios en el mapa</span></div>
+  <div><b>350</b><span>diputados · mayoría absoluta 176</span></div>
+  <div><b>209</b><span>senadores elegidos el 29-N</span></div>
+  <div><b>92</b><span>distritos en 7 ciudades: busca tu calle</span></div>
+</div>
 
-    <div class="facts">
-      <div><b>8.132</b><span>municipios en el mapa</span></div>
-      <div><b>350</b><span>diputados · mayoría absoluta 176</span></div>
-      <div><b>209</b><span>senadores elegidos el 29-N</span></div>
-      <div><b>92</b><span>distritos en 7 ciudades: busca tu calle</span></div>
-    </div>
+<h2>Cómo usarlo</h2>
+<ul>
+  <li><strong>Busca tu municipio</strong> en el buscador: el mapa se acerca y abre su ficha con el resultado de cada
+    partido, la diferencia en puntos respecto a 2023, la participación y los senadores de su provincia o isla.</li>
+  <li><strong>Cambia la vista</strong>: partido más votado, municipios que cambian de ganador respecto a 2023,
+    participación, voto a un partido concreto o Senado (la candidatura con más senadores en cada provincia o isla).</li>
+  <li><strong>2023 | 2026</strong>: una cortina que se arrastra sobre el mapa, con el ganador de 2023 a un lado y el
+    de ahora al otro.</li>
+  <li><strong>Por votos</strong>: un círculo por municipio, de área proporcional a sus votos. El mapa por territorio
+    exagera los municipios extensos y poco poblados; este muestra cuánto pesa cada lugar.</li>
+  <li><strong>Campo y ciudad</strong>: el voto según el tamaño del municipio (menos de 1.000 habitantes, de 1.000 a
+    10.000, de 10.000 a 100.000 y más de 100.000), con la diferencia respecto a 2023.</li>
+  <li><strong>Hemiciclo y detalle</strong>: el reparto de escaños del Congreso y del Senado, con los votos y el
+    porcentaje de cada candidatura y los senadores elegidos en cada circunscripción.</li>
+  <li><strong>Lo más llamativo</strong>: las ciudades que cambian de color, dónde más sube o baja cada partido, los
+    municipios más reñidos y la participación más alta y más baja.</li>
+  <li><strong>Calculadora de pactos</strong>: suma los escaños de los partidos que elijas frente a la mayoría
+    absoluta de 176. Solo aritmética: no presupone ningún acuerdo.</li>
+  <li><strong>Comparte</strong>: cada municipio tiene su enlace y su imagen, y el mapa se descarga en formato 4:5 y
+    para stories (9:16). «Hilo para redes» prepara varias imágenes con un borrador de texto cada una.</li>
+  <li><strong>Modo claro</strong> (botón ◐) para prensa e impresión, y un <strong>sonido</strong> opcional cuando
+    cambian los escaños.</li>
+</ul>
+<p>Cada provincia y cada municipio tienen además su propia página, con los resultados de 2023 y los del 29-N:
+  <a href="../resultados/">resultados por provincia y municipio</a>.</p>
 
-    <h2>Cómo usarlo</h2>
-    <ul>
-      <li><strong>Busca tu municipio</strong> en el buscador: el mapa se acerca y abre su ficha con el resultado de cada
-        partido, la diferencia en puntos respecto a 2023, la participación y los senadores de su provincia o isla.</li>
-      <li><strong>Cambia la vista</strong>: partido más votado, municipios que cambian de ganador respecto a 2023,
-        participación, voto a un partido concreto o Senado (la candidatura con más senadores en cada provincia o isla).</li>
-      <li><strong>2023 | 2026</strong>: una cortina que se arrastra sobre el mapa, con el ganador de 2023 a un lado y el
-        de ahora al otro.</li>
-      <li><strong>Por votos</strong>: un círculo por municipio, de área proporcional a sus votos. El mapa por territorio
-        exagera los municipios extensos y poco poblados; este muestra cuánto pesa cada lugar.</li>
-      <li><strong>Campo y ciudad</strong>: el voto según el tamaño del municipio (menos de 1.000 habitantes, de 1.000 a
-        10.000, de 10.000 a 100.000 y más de 100.000), con la diferencia respecto a 2023.</li>
-      <li><strong>Hemiciclo y detalle</strong>: el reparto de escaños del Congreso y del Senado, con los votos y el
-        porcentaje de cada candidatura y los senadores elegidos en cada circunscripción.</li>
-      <li><strong>Lo más llamativo</strong>: las ciudades que cambian de color, dónde más sube o baja cada partido, los
-        municipios más reñidos y la participación más alta y más baja.</li>
-      <li><strong>Calculadora de pactos</strong>: suma los escaños de los partidos que elijas frente a la mayoría
-        absoluta de 176. Solo aritmética: no presupone ningún acuerdo.</li>
-      <li><strong>Comparte</strong>: cada municipio tiene su enlace y su imagen, y el mapa se descarga en formato 4:5 y
-        para stories (9:16). «Hilo para redes» prepara varias imágenes con un borrador de texto cada una.</li>
-      <li><strong>Modo claro</strong> (botón ◐) para prensa e impresión, y un <strong>sonido</strong> opcional cuando
-        cambian los escaños.</li>
-    </ul>
-    <p>Cada provincia y cada municipio tienen además su propia página, con los resultados de 2023 y los del 29-N:
-      <a href="../resultados/">resultados por provincia y municipio</a>.</p>
+<h2>Por distritos y, pronto, calle a calle</h2>
+<p>En las siete ciudades que el Ministerio del Interior divide en <strong>distritos municipales</strong> (Madrid,
+  Barcelona, València, Sevilla, Zaragoza, Málaga y Bilbao; 92 distritos) el mapa muestra el resultado del 29-N de cada
+  distrito, del mismo escrutinio provisional que el resto del mapa.</p>
+<ul>
+  <li><strong>Busca tu calle</strong> en el buscador escribiendo la calle, el número y la ciudad, separados por una
+    coma: <em>Mayor 12, Madrid</em> o <em>Delicias 25, Zaragoza</em>. El mapa te lleva al distrito donde vota ese
+    portal y abre su resultado.</li>
+  <li><strong>Pulsa la ciudad</strong>: el mapa entra en ella y dibuja sus distritos, con el mismo color que la vista
+    que tengas elegida (ganador, cambios respecto a 2023, participación, voto a un partido, margen de victoria…).
+    Acercándote aparecen las calles y sus nombres.</li>
+  <li><strong>Pulsa un distrito</strong>: su ficha muestra el porcentaje de cada partido y la participación, con la
+    diferencia respecto a 2023 en el mismo distrito (sus mesas de 2023, sumadas).</li>
+</ul>
+<p><strong>Calle a calle, por sección censal:</strong> la sección es el trozo de barrio (de 500 a 2.000 electores,
+  según la ley electoral) en el que se agrupan las mesas, el nivel más fino al que se puede saber qué se votó: el voto
+  es secreto y nadie publica resultados por portal. El Ministerio aún no ha publicado los resultados del 29-N mesa a
+  mesa; lo comprobamos cada día y, en cuanto lo haga, el mapa bajará a sección censal en todas las ciudades y pueblos
+  con más de una.</p>
+<p>Qué calle y qué números votan en cada distrito sale del callejero del censo electoral del INE; las calles dibujadas
+  y sus nombres, de OpenStreetMap.</p>
 
-    <h2>Por distritos y, pronto, calle a calle</h2>
-    <p>En las siete ciudades que el Ministerio del Interior divide en <strong>distritos municipales</strong> (Madrid,
-      Barcelona, València, Sevilla, Zaragoza, Málaga y Bilbao; 92 distritos) el mapa muestra el resultado del 29-N de cada
-      distrito, del mismo escrutinio provisional que el resto del mapa.</p>
-    <ul>
-      <li><strong>Busca tu calle</strong> en el buscador escribiendo la calle, el número y la ciudad, separados por una
-        coma: <em>Mayor 12, Madrid</em> o <em>Delicias 25, Zaragoza</em>. El mapa te lleva al distrito donde vota ese
-        portal y abre su resultado.</li>
-      <li><strong>Pulsa la ciudad</strong>: el mapa entra en ella y dibuja sus distritos, con el mismo color que la vista
-        que tengas elegida (ganador, cambios respecto a 2023, participación, voto a un partido, margen de victoria…).
-        Acercándote aparecen las calles y sus nombres.</li>
-      <li><strong>Pulsa un distrito</strong>: su ficha muestra el porcentaje de cada partido y la participación, con la
-        diferencia respecto a 2023 en el mismo distrito (sus mesas de 2023, sumadas).</li>
-    </ul>
-    <p><strong>Calle a calle, por sección censal:</strong> la sección es el trozo de barrio (de 500 a 2.000 electores,
-      según la ley electoral) en el que se agrupan las mesas, el nivel más fino al que se puede saber qué se votó: el voto
-      es secreto y nadie publica resultados por portal. El Ministerio aún no ha publicado los resultados del 29-N mesa a
-      mesa; lo comprobamos cada día y, en cuanto lo haga, el mapa bajará a sección censal en todas las ciudades y pueblos
-      con más de una.</p>
-    <p>Qué calle y qué números votan en cada distrito sale del callejero del censo electoral del INE; las calles dibujadas
-      y sus nombres, de OpenStreetMap.</p>
+<h2>De dónde salen los datos</h2>
+<div class="tbl"><table>
+  <thead><tr><th>Qué</th><th>Fuente</th></tr></thead>
+  <tbody>
+  <tr><td>Resultados del 29-N (votos, participación, escaños provisionales)</td><td>Ministerio del Interior, escrutinio provisional</td></tr>
+  <tr><td>Resultados de 2023 para comparar</td><td>Ministerio del Interior (Infoelectoral), resultados definitivos</td></tr>
+  <tr><td>Límites de los municipios</td><td>Instituto Geográfico Nacional (IGN), CC BY 4.0</td></tr>
+  <tr><td>Resultados por distrito municipal</td><td>Ministerio del Interior, escrutinio provisional</td></tr>
+  <tr><td>2023 por distrito, para comparar</td><td>Ministerio del Interior (Infoelectoral), generales de 2023 mesa a mesa, sumadas por distrito</td></tr>
+  <tr><td>Distritos, secciones censales y callejero</td><td>Instituto Nacional de Estadística (INE)</td></tr>
+  <tr><td>Calles del mapa y sus nombres</td><td>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> y sus colaboradores, ODbL</td></tr>
+  <tr><td>Países vecinos</td><td>Natural Earth, dominio público</td></tr>
+  </tbody>
+</table></div>
+<p>Durante la noche electoral los datos se recogían cada pocos minutos; con el escrutinio terminado, el mapa se
+  actualiza solo si el Ministerio corrige algún dato. Son <strong>resultados provisionales</strong>: los definitivos los proclaman las juntas
+  electorales tras el escrutinio general. El voto de los residentes en el extranjero (CERA) no aparece en el mapa
+  porque no pertenece a ningún municipio.</p>
 
-    <h2>De dónde salen los datos</h2>
-    <table>
-      <tr><th>Qué</th><th>Fuente</th></tr>
-      <tr><td>Resultados del 29-N (votos, participación, escaños provisionales)</td><td>Ministerio del Interior, escrutinio provisional</td></tr>
-      <tr><td>Resultados de 2023 para comparar</td><td>Ministerio del Interior (Infoelectoral), resultados definitivos</td></tr>
-      <tr><td>Límites de los municipios</td><td>Instituto Geográfico Nacional (IGN), CC BY 4.0</td></tr>
-      <tr><td>Resultados por distrito municipal</td><td>Ministerio del Interior, escrutinio provisional</td></tr>
-      <tr><td>2023 por distrito, para comparar</td><td>Ministerio del Interior (Infoelectoral), generales de 2023 mesa a mesa, sumadas por distrito</td></tr>
-      <tr><td>Distritos, secciones censales y callejero</td><td>Instituto Nacional de Estadística (INE)</td></tr>
-      <tr><td>Calles del mapa y sus nombres</td><td>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> y sus colaboradores, ODbL</td></tr>
-      <tr><td>Países vecinos</td><td>Natural Earth, dominio público</td></tr>
-    </table>
-    <p>Durante la noche electoral los datos se recogían cada pocos minutos; con el escrutinio terminado, el mapa se
-      actualiza solo si el Ministerio corrige algún dato. Son <strong>resultados provisionales</strong>: los definitivos los proclaman las juntas
-      electorales tras el escrutinio general. El voto de los residentes en el extranjero (CERA) no aparece en el mapa
-      porque no pertenece a ningún municipio.</p>
+<h2>Cómo se reparten los escaños</h2>
+<h3>Congreso de los Diputados</h3>
+<p>350 diputados repartidos por provincias (Ceuta y Melilla eligen 1 cada una). En cada provincia, los escaños se
+  asignan con el sistema D'Hondt entre las candidaturas que superan el 3 % de los votos válidos. La mayoría absoluta
+  está en 176 escaños: es la que exige la investidura en la primera votación; en la segunda basta con más síes que
+  noes. El mapa muestra el reparto provisional que calcula el propio Ministerio según avanza el escrutinio.</p>
+<h3>Senado</h3>
+<p>Las listas son abiertas: cada votante marca hasta tres candidatos en las provincias que eligen cuatro senadores,
+  y salen elegidos los más votados, por lo que el partido más votado suele llevarse tres y el segundo uno. En total se
+  eligen 209 senadores: 4 por cada provincia peninsular, 3 en Mallorca, Gran Canaria y Tenerife, 1 en las demás islas
+  con representación (Formentera elige el suyo desde 2026), y 2 en Ceuta y 2 en Melilla. Los parlamentos autonómicos
+  designan después otros senadores, que completan la cámara; por eso el mapa no marca una mayoría en el Senado.</p>
 
-    <h2>Cómo se reparten los escaños</h2>
-    <h3>Congreso de los Diputados</h3>
-    <p>350 diputados repartidos por provincias (Ceuta y Melilla eligen 1 cada una). En cada provincia, los escaños se
-      asignan con el sistema D'Hondt entre las candidaturas que superan el 3 % de los votos válidos. La mayoría absoluta
-      está en 176 escaños: es la que exige la investidura en la primera votación; en la segunda basta con más síes que
-      noes. El mapa muestra el reparto provisional que calcula el propio Ministerio según avanza el escrutinio.</p>
-    <h3>Senado</h3>
-    <p>Las listas son abiertas: cada votante marca hasta tres candidatos en las provincias que eligen cuatro senadores,
-      y salen elegidos los más votados, por lo que el partido más votado suele llevarse tres y el segundo uno. En total se
-      eligen 209 senadores: 4 por cada provincia peninsular, 3 en Mallorca, Gran Canaria y Tenerife, 1 en las demás islas
-      con representación (Formentera elige el suyo desde 2026), y 2 en Ceuta y 2 en Melilla. Los parlamentos autonómicos
-      designan después otros senadores, que completan la cámara; por eso el mapa no marca una mayoría en el Senado.</p>
+<h2>Cómo se compara con 2023</h2>
+<p>La comparación se hace por <strong>espacios políticos</strong>, porque algunas candidaturas han cambiado: Sumar
+  (que en 2023 llevaba dentro a Podemos, Compromís, IU y otros) y Nueva Canarias se comparan con Frente Amplio,
+  Podemos, Compromís y NC-BC de 2026; PP y UPN (por separado en 2023) con la coalición PP + UPN en Navarra. El resto,
+  partido a partido. Una candidatura sin equivalente en 2023 aparece como «nueva».</p>
 
-    <h2>Cómo se compara con 2023</h2>
-    <p>La comparación se hace por <strong>espacios políticos</strong>, porque algunas candidaturas han cambiado: Sumar
-      (que en 2023 llevaba dentro a Podemos, Compromís, IU y otros) y Nueva Canarias se comparan con Frente Amplio,
-      Podemos, Compromís y NC-BC de 2026; PP y UPN (por separado en 2023) con la coalición PP + UPN en Navarra. El resto,
-      partido a partido. Una candidatura sin equivalente en 2023 aparece como «nueva».</p>
+<h2>Preguntas frecuentes</h2>
+<div class="faq">
+<details open><summary>¿Quiénes son los diputados de mi provincia?</summary>
+  <p>Abre tu municipio en el <a href="../">mapa</a> o la página de tu provincia en <a href="../resultados/">resultados</a>:
+    aparecen sus diputados y senadores. Los diputados son, de momento, los primeros de cada lista proclamada en el BOE
+    según los escaños del escrutinio provisional; la lista oficial llega con la proclamación de electos de las juntas
+    electorales, después del escrutinio general (que incluye el voto desde el extranjero y puede mover algún escaño
+    muy ajustado). En «Escaños y partidos» están todos, provincia a provincia, y los escaños más ajustados.</p></details>
+<details><summary>¿Puedo ver qué se votó en mi calle o en mi barrio?</summary>
+  <p>En Madrid, Barcelona, València, Sevilla, Zaragoza, Málaga y Bilbao, por distrito: escribe en el buscador del
+    <a href="../">mapa</a> tu calle, el número y la ciudad (<em>Delicias 25, Zaragoza</em>) y te lleva al distrito
+    donde vota ese portal, con el resultado del 29-N de cada partido y la participación. Calle a calle, por sección
+    censal, en todas las ciudades y pueblos en cuanto el Ministerio del Interior publique los resultados de cada mesa:
+    lo comprobamos cada día.</p></details>
+<details><summary>¿Por qué no aparece mi número?</summary>
+  <p>El callejero del censo solo recoge los portales con electores. Si tu número no está, el mapa te lleva al tramo
+    más cercano del mismo lado de la calle y lo avisa.</p></details>
+<details><summary>¿Hay un vídeo de la noche electoral?</summary>
+  <p>Sí: <a href="../la-noche/">así se pintó España la noche del 29-N</a>, el escrutinio en timelapse, municipio a
+    municipio.</p></details>
+<details><summary>¿Cómo sé qué ha votado mi pueblo?</summary>
+  <p>Escribe su nombre en el buscador del <a href="../">mapa</a>. Su ficha muestra el porcentaje de cada partido, la
+    diferencia respecto a 2023, la participación, el porcentaje escrutado y los senadores de su provincia o isla.</p></details>
+<details><summary>¿Los resultados son oficiales?</summary>
+  <p>Son los del escrutinio provisional del Ministerio del Interior, el que se publica la noche electoral. Los
+    definitivos llegan días después, tras el escrutinio general de las juntas electorales.</p></details>
+<details><summary>¿Por qué un municipio aparece en gris?</summary>
+  <p>Porque no tiene mesas escrutadas. Con el escrutinio terminado solo queda uno: la Vansa i Fórnols (Lleida), cuya
+    mesa no ha publicado el Ministerio del Interior.</p></details>
+<details><summary>¿Qué significa el porcentaje escrutado?</summary>
+  <p>La parte de las mesas electorales ya contadas. Con un escrutinio parcial los porcentajes de cada partido aún
+    pueden moverse: en las ciudades, las primeras mesas no siempre se parecen a las últimas.</p></details>
+<details><summary>¿Puedo usar las imágenes del mapa?</summary>
+  <p>Sí: compártelas citando «quevotamipueblo.com» y la fuente de los datos (Ministerio del Interior). Cada imagen
+    ya lleva la fuente y la dirección.</p></details>
+<details><summary>¿Quién está detrás?</summary>
+  <p>Qué vota mi pueblo es un proyecto independiente, sin afiliación a ningún partido ni medio. No publica encuestas
+    ni previsiones; solo muestra los datos oficiales del escrutinio. Los colores de la web no son los de ningún
+    partido: los de los partidos solo se usan para pintar sus resultados.</p></details>
+</div>
 
-    <h2>Preguntas frecuentes</h2>
-    <details open><summary>¿Quiénes son los diputados de mi provincia?</summary>
-      <p>Abre tu municipio en el <a href="../">mapa</a> o la página de tu provincia en <a href="../resultados/">resultados</a>:
-        aparecen sus diputados y senadores. Los diputados son, de momento, los primeros de cada lista proclamada en el BOE
-        según los escaños del escrutinio provisional; la lista oficial llega con la proclamación de electos de las juntas
-        electorales, después del escrutinio general (que incluye el voto desde el extranjero y puede mover algún escaño
-        muy ajustado). En «Escaños y partidos» están todos, provincia a provincia, y los escaños más ajustados.</p></details>
-    <details><summary>¿Puedo ver qué se votó en mi calle o en mi barrio?</summary>
-      <p>En Madrid, Barcelona, València, Sevilla, Zaragoza, Málaga y Bilbao, por distrito: escribe en el buscador del
-        <a href="../">mapa</a> tu calle, el número y la ciudad (<em>Delicias 25, Zaragoza</em>) y te lleva al distrito
-        donde vota ese portal, con el resultado del 29-N de cada partido y la participación. Calle a calle, por sección
-        censal, en todas las ciudades y pueblos en cuanto el Ministerio del Interior publique los resultados de cada mesa:
-        lo comprobamos cada día.</p></details>
-    <details><summary>¿Por qué no aparece mi número?</summary>
-      <p>El callejero del censo solo recoge los portales con electores. Si tu número no está, el mapa te lleva al tramo
-        más cercano del mismo lado de la calle y lo avisa.</p></details>
-    <details><summary>¿Hay un vídeo de la noche electoral?</summary>
-      <p>Sí: <a href="../la-noche/">así se pintó España la noche del 29-N</a>, el escrutinio en timelapse, municipio a
-        municipio.</p></details>
-    <details><summary>¿Cómo sé qué ha votado mi pueblo?</summary>
-      <p>Escribe su nombre en el buscador del <a href="../">mapa</a>. Su ficha muestra el porcentaje de cada partido, la
-        diferencia respecto a 2023, la participación, el porcentaje escrutado y los senadores de su provincia o isla.</p></details>
-    <details><summary>¿Los resultados son oficiales?</summary>
-      <p>Son los del escrutinio provisional del Ministerio del Interior, el que se publica la noche electoral. Los
-        definitivos llegan días después, tras el escrutinio general de las juntas electorales.</p></details>
-    <details><summary>¿Por qué un municipio aparece en gris?</summary>
-      <p>Porque no tiene mesas escrutadas. Con el escrutinio terminado solo queda uno: la Vansa i Fórnols (Lleida), cuya
-        mesa no ha publicado el Ministerio del Interior.</p></details>
-    <details><summary>¿Qué significa el porcentaje escrutado?</summary>
-      <p>La parte de las mesas electorales ya contadas. Con un escrutinio parcial los porcentajes de cada partido aún
-        pueden moverse: en las ciudades, las primeras mesas no siempre se parecen a las últimas.</p></details>
-    <details><summary>¿Puedo usar las imágenes del mapa?</summary>
-      <p>Sí: compártelas citando «quevotamipueblo.com» y la fuente de los datos (Ministerio del Interior). Cada imagen
-        ya lleva la fuente y la dirección.</p></details>
-    <details><summary>¿Quién está detrás?</summary>
-      <p>Qué vota mi pueblo es un proyecto independiente, sin afiliación a ningún partido ni medio. No publica encuestas
-        ni previsiones; solo muestra los datos oficiales del escrutinio. Los colores de la web no son los de ningún
-        partido: los de los partidos solo se usan para pintar sus resultados.</p></details>
-
-    <h2>Contacto</h2>
-    <p>¿Un error, una sugerencia o eres periodista? Escríbenos a <a id="mail" href="#">nuestro correo</a>.</p>
-  </main>
-  <footer>
-    <div class="wrap">Qué vota mi pueblo · Resultados electorales de España municipio a municipio · Datos: Ministerio del
-      Interior · Límites: IGN (CC BY 4.0) · <a href="../">Volver al mapa</a></div>
-  </footer>
-  <script>
-    // the address put together here, so that it is not in the HTML for spam robots
-    const m = ["contacto", "quevotamipueblo.com"].join("@"), a = document.getElementById("mail");
-    a.href = "mailto:" + m; a.textContent = m;
-  </script>
+<h2>Contacto</h2>
+<p>¿Un error, una sugerencia o eres periodista? Escríbenos a <a id="mail" href="#">nuestro correo</a>.</p>
+</div>
+<script>
+  // the address put together here, so that it is not in the HTML for spam robots
+  const m = ["contacto", "quevotamipueblo.com"].join("@"), a = document.getElementById("mail");
+  a.href = "mailto:" + m; a.textContent = m;
+</script>
+</main>
+<footer class="site"><div class="wrap">
+  <p><b>Qué vota mi pueblo</b> es un proyecto independiente, sin afiliación política, que publica los resultados oficiales
+    municipio a municipio. Fuentes: Ministerio del Interior (escrutinio provisional del 29-N y resultados de 2023), INE
+    (población) e IGN (límites municipales, CC BY 4.0). Cuando los análisis citan encuestas o estimaciones de otros,
+    lo dicen.</p>
+  <p class="links"><a href="../">Mapa</a> · <a href="../resultados/">Resultados</a> · <a href="../analisis/">Análisis</a> ·
+    <a href="../elecciones-2027/">Elecciones 2027</a> · <a href="../como-funciona/">Cómo funciona</a> ·
+    <a href="../la-noche/">La noche en vídeo</a> · <a href="../analisis/feed.xml">RSS</a> · <a href="../boletin/">Boletín</a> · <a href="../privacidad/">Privacidad</a> ·
+    <a href="https://x.com/quevotamipueblo" rel="noopener">@quevotamipueblo</a> · <a href="mailto:contacto@quevotamipueblo.com">Contacto</a></p>
+</div></footer>
+<script src="../sitio.js?v=8892f671b9" defer></script>
 </body>
 </html>

@@ -76,25 +76,16 @@ export function family(name) {
 // ------------------------------------------------------------------------------------------------- 2023 ↔ 2026
 //
 // «Espacios»: the candidacies of each election that the comparison puts together, because they split, merged or
-// changed name between 2023 and 2026 (checked against Interior's 2026 candidacies, 28-11-2026):
-//   IZQ     2023: SUMAR (with Podemos, Compromís, Comuns, IU, CHA… inside) and Nueva Canarias
-//           2026: Frente Amplio (with Comuns, CHA-IU, Aramés…), Podemos, Compromís-EUPV-Podem, NC-BC-Podemos-IU-Sumar
-//   PP      2023: PP and UPN (separate in Navarra) · 2026: PP and UPN-PP (together in Navarra)
-//   JUNTS   JxCAT-Junts → JxCat · CC  CCa → CCa-1ºCAN · EXISTE  Teruel/Aragón Existe → Teruel Existe
-// Any other candidacy is a space of its own, matched by name: the same name in both years compares directly; one
-// with no 2023 counterpart is «nuevo» (SALF…); a 2023 one with no 2026 counterpart «no se presenta» (CUP, PDeCAT…).
-const SPACES = [
-  ["IZQ", /^SUMAR|^NC-BC/i, /^FA$|FRENTE AMPLIO|^PODEMOS|PAZ,? ?CASA|COMPROMIS|COMPROMÍS|NC-BC|ARAM.S|CHA-IU|COMUNS/i],
-  ["PP", /^PP$|^U\.?P\.?N\.?$/i, /^PP$|UPN-PP/i],
-  ["PSOE", /PSOE|^PSC|PSIB|PSDEG|PSN|PSE/i, /PSOE|^PSC|PSIB|PSDEG|PSN|PSE/i],
-  ["JUNTS", /JUNTS|JXCAT/i, /JUNTS|JXCAT/i],
-  ["CC", /^CCA?$/i, /^CCA|1.?ºCAN/i],
-  ["EXISTE", /EXISTE/i, /EXISTE/i],
-  ["BILDU", /BILDU/i, /BILDU/i],
-  ["BNG", /^B\.?N\.?G\.?$/i, /^B\.?N\.?G\.?$/i],
-];
-export const SPACE_LABEL = { IZQ: "Izquierda alternativa", PP: "PP", PSOE: "PSOE", JUNTS: "Junts", CC: "CC",
-  EXISTE: "Teruel Existe", BILDU: "EH Bildu", BNG: "BNG" };
+// changed name between 2023 and 2026. They live in data/espacios.json, shared with the static pages; what each one
+// holds and why, in tools/espacios.py. setSpaces() must run (main.js, at start-up) before anything calls space().
+let SPACES = [];
+export const SPACE_LABEL = {};
+/** Takes data/espacios.json: {spaces: [[id, pattern 2023, pattern 2026]], labels: {id: label}}. */
+export function setSpaces(json) {
+  SPACES = json.spaces.map(([id, a, b]) => [id, new RegExp(a, "i"), new RegExp(b, "i")]);
+  for (const k of Object.keys(SPACE_LABEL)) delete SPACE_LABEL[k];
+  Object.assign(SPACE_LABEL, json.labels);
+}
 export function space(name, year) {
   const r = SPACES.find((s) => (year === 2023 ? s[1] : s[2]).test(String(name).trim()));
   return r ? r[0] : String(name).trim().toUpperCase().replace(/\./g, "");

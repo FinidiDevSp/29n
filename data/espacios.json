@@ -1,0 +1,14 @@
+{
+  "spaces": [
+    ["IZQ", "^SUMAR|^NC-BC", "^FA$|FRENTE AMPLIO|^PODEMOS|PAZ,? ?CASA|COMPROMIS|COMPROMÍS|NC-BC|ARAM.S|CHA-IU|COMUNS"],
+    ["PP", "^PP$|^U\\.?P\\.?N\\.?$", "^PP$|UPN-PP"],
+    ["PSOE", "PSOE|^PSC|PSIB|PSDEG|PSN|PSE", "PSOE|^PSC|PSIB|PSDEG|PSN|PSE"],
+    ["JUNTS", "JUNTS|JXCAT", "JUNTS|JXCAT"],
+    ["CC", "^CCA?$", "^CCA|1.?ºCAN"],
+    ["EXISTE", "EXISTE", "EXISTE"],
+    ["BILDU", "BILDU", "BILDU"],
+    ["BNG", "^B\\.?N\\.?G\\.?$", "^B\\.?N\\.?G\\.?$"]
+  ],
+  "labels": {"IZQ": "Izquierda alternativa", "PP": "PP", "PSOE": "PSOE", "JUNTS": "Junts", "CC": "CC",
+             "EXISTE": "Teruel Existe", "BILDU": "EH Bildu", "BNG": "BNG"}
+}
