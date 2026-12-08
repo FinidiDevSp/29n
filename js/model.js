@@ -126,8 +126,9 @@ export function spacesOf(agg, snap, i, year) {
     const v = agg.mv[i * P + p];
     if (!v) continue;
     const party = snap.parties[p], id = space(party.n, year);
-    const e = out.get(id) || { id, share: 0, names: [], parties: [], colour: party.c, top: 0 };
+    const e = out.get(id) || { id, share: 0, votes: 0, names: [], parties: [], colour: party.c, top: 0 };
     e.share += v / valid;
+    e.votes += v;
     e.names.push(party.n);
     e.parties.push(p);
     if (v > e.top) { e.top = v; e.colour = party.c; }

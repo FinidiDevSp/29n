@@ -1,10 +1,10 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=e816c9ebde";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, setSpaces, space, SPACE_LABEL, spacesOf } from "./model.js?v=e816c9ebde";
-import { makeSim } from "./sim.js?v=e816c9ebde";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=e816c9ebde";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=e816c9ebde";
-import * as SX from "./sections.js?v=e816c9ebde";
-import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=e816c9ebde";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=81dd8efeae";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, setSpaces, space, SPACE_LABEL, spacesOf } from "./model.js?v=81dd8efeae";
+import { makeSim } from "./sim.js?v=81dd8efeae";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=81dd8efeae";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=81dd8efeae";
+import * as SX from "./sections.js?v=81dd8efeae";
+import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=81dd8efeae";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -41,14 +41,14 @@ function nextElection(now = new Date()) {
   a.setAttribute("aria-label", text);
 }
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=e816c9ebde").then((r) => r.json()), fetch("data/base2023.json?v=e816c9ebde").then((r) => r.json()),
-  fetch("data/senado.json?v=e816c9ebde").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=81dd8efeae").then((r) => r.json()), fetch("data/base2023.json?v=81dd8efeae").then((r) => r.json()),
+  fetch("data/senado.json?v=81dd8efeae").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
   // the «espacios» that compare 2026 with 2023 (shared with the static pages): before any space() below
-  fetch("data/espacios.json?v=e816c9ebde").then((r) => r.json()).then(setSpaces)]);
+  fetch("data/espacios.json?v=81dd8efeae").then((r) => r.json()).then(setSpaces)]);
 // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=e816c9ebde").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const ELECTOS = SIM ? null : await fetch("data/electos.json?v=81dd8efeae").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -835,7 +835,7 @@ function renderCard(i) {
       const was = before?.names[s.id]?.map((x) => x[0]).join(" + ");
       const same = (a, b) => norm(a).replace(/[^a-z0-9]/g, "") === norm(b).replace(/[^a-z0-9]/g, "");
       const note = !isNew && was && !same(was, label) ? `<div class="was">en 2023: ${was} ${pct(old)}</div>` : "";
-      return `<div class="row"><span class="name"><i style="background:${s.colour}"></i>${label}</span><span class="v">${pct(s.share)}</span>
+      return `<div class="row"><span class="name"><i style="background:${s.colour}"></i>${label}</span><span class="v">${pct(s.share)}<small>${nf.format(s.votes)} votos</small></span>
         <span class="d ${d == null ? "new" : d >= 0 ? "up" : "down"}">${d == null ? "nuevo" : pts(d)}</span></div>${note}
         <div class="bar"><b style="width:${s.share * 100}%;background:${s.colour}"></b>${old ? `<u style="left:${old * 100}%"></u>` : ""}</div>`;
     }).join("");
@@ -846,7 +846,8 @@ function renderCard(i) {
       html += `<div class="gone">No se presentan en 2026: ${gone.map(([id, sh]) => `<b>${before.names[id].map((x) => x[0]).join(" + ")}</b> ${pct(sh)}`).join(" · ")} <span>(en 2023)</span></div>`;
     }
     const t = agg.mCensus[i] ? agg.mVoters[i] / agg.mCensus[i] : null;
-    html += `<div class="foot">Escrutado ${pct(agg.mFrac[i], 0)} · participación ${pct(t)}${before?.turnout && t != null ? ` (${pts(t - before.turnout)} puntos)` : ""}.
+    html += `<div class="foot">Escrutado ${pct(agg.mFrac[i], 0)} · participación ${pct(t)}${before?.turnout && t != null ? ` (${pts(t - before.turnout)} puntos)` : ""}${
+      agg.mCensus[i] ? `: ${nf.format(agg.mVoters[i])} votantes de un censo de ${nf.format(agg.mCensus[i])}` : ""}.
       Diferencias en puntos respecto a 2023; la marca blanca, el % de 2023.</div>`;
     if (!KIOSK && !VERTICAL) html += SX.cardBlock(i); // the street view, before the deputies and senators
     html += deputiesCard(i) + senateCard(i);
