@@ -469,6 +469,72 @@ main section > p + h3, main section > .reps + h3 { margin-top: 22px; }
 .stats > .stat:last-child:nth-child(odd) { grid-column: span 2; } /* three figures: the third across */
 .band .stats > .stat:last-child:nth-child(odd) { grid-column: auto; }
 .tilebox + .more, .tiles + .more { margin-top: 12px; }
+.band h1 { overflow-wrap: break-word; } /* a long name with no room to break (a phone) wraps inside the band */
+
+/* the deputies' and senators' pages (tools/parlamentarios.py): the photo card (the yearly figure as a label right on
+   top of the photo, in the band's figures' type, and the photo whole, never cropped; without one, the initials on the
+   party's colour), the data beside it, what they earn line by line; the chamber's grid */
+.ficha { display: grid; grid-template-columns: 248px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 18px 28px;
+         align-items: start; margin: 0 0 4px; }
+.ficha > .retrato { grid-row: 1 / span 2; }
+.ficha > .notice { grid-column: 2; }
+.retrato { margin: 0; min-width: 0; }
+.rotulo { display: flex; flex-direction: column; gap: 3px; padding: 13px 16px 12px; background: var(--panel2);
+          border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0; }
+.rotulo b { font: 800 27px/1.1 var(--head); color: var(--ink); letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+.rotulo span { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.rotulo.pendiente b { font-size: 17px; line-height: 1.3; letter-spacing: 0; }
+.foto { display: grid; place-items: center; aspect-ratio: 3 / 4; overflow: hidden; background: #15233a;
+        border: 1px solid var(--line); border-radius: 0 0 14px 14px; }
+.foto img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* the initials: on the party's colour, toned towards the page's dark (tools/parlamentarios.py tinta() picks the ink
+   for that same mix) so a bright colour does not outshine the figure on top */
+.foto.ini { background: var(--c); background: linear-gradient(170deg, rgba(255,255,255,.10), rgba(0,0,0,0) 50%, rgba(0,0,0,.20)),
+            color-mix(in srgb, var(--c) 62%, #08111c); }
+.foto.ini span { font: 800 64px/1 var(--head); letter-spacing: .03em; opacity: .92; }
+.retrato figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); }
+.ficha-datos { margin: 0; border-top: 1px solid var(--line); }
+.ficha-datos > div { display: grid; grid-template-columns: 158px minmax(0, 1fr); gap: 2px 14px; padding: 11px 0;
+                     border-bottom: 1px solid var(--line); }
+.ficha-datos dt { color: var(--faint); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding-top: 3px; }
+.ficha-datos dd { margin: 0; color: var(--ink); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.ficha-datos .dot { margin-right: 7px; }
+.parl .notice { font-size: 14px; line-height: 1.55; color: var(--text); margin: 0; }
+.parl .notice b { color: var(--ink); }
+.parl .notice.duda { border-left-color: var(--ink); }
+.parl .cols-text > section { margin-top: 30px; }
+.parl section.intro { max-width: 740px; }
+.parl .search { width: 270px; }
+.parl section.intro p { color: var(--text); }
+.parl section.intro b { color: var(--ink); }
+.sueldo td.n, .sueldo th.n { width: 1%; }
+.sueldo tr.total td { color: var(--ink); font-weight: 700; border-bottom: 0; border-top: 1px solid rgba(160,185,215,.32); }
+.sueldo .note + .note { margin-top: 4px; }
+.parl a.sig { font-weight: 700; color: var(--ink); }
+.parl .bio blockquote { margin: 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--line); font: 400 15px/1.6 "Inter", "Inter Fallback", system-ui, sans-serif; color: var(--text); }
+.parl .enlaces { margin: 0; padding-left: 18px; }
+.parl .tile span { overflow-wrap: anywhere; }
+.side-box.otros ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.side-box.otros a { display: flex; align-items: baseline; gap: 2px; padding: 5px 0; color: var(--text); text-decoration: none; font-size: 14px; line-height: 1.35; }
+.side-box.otros a:hover { color: var(--ink); }
+.side-box.otros a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.side-box.otros small { display: block; color: var(--faint); font-size: 12px; }
+@media (min-width: 981px) { .parl .solo-movil { display: none; } }
+@media (max-width: 699px) {
+  .ficha { grid-template-columns: 136px minmax(0, 1fr); grid-template-rows: auto; gap: 16px 14px; }
+  .ficha > .retrato { grid-row: auto; }
+  .ficha > .notice { grid-column: 1 / -1; }
+  .rotulo { padding: 9px 10px 8px; border-radius: 12px 12px 0 0; }
+  .rotulo b { font-size: 19px; line-height: 1.15; }
+  .rotulo span { font-size: 9.5px; letter-spacing: .08em; }
+  .rotulo.pendiente b { font-size: 14px; }
+  .foto { border-radius: 0 0 12px 12px; }
+  .foto.ini span { font-size: 42px; }
+  .ficha-datos > div { grid-template-columns: minmax(0, 1fr); gap: 1px; padding: 7px 0; }
+  .ficha-datos dt { font-size: 10px; padding-top: 0; }
+  .ficha-datos dd { font-size: 14px; }
+  .parl .notice { font-size: 14px; padding: 12px 14px; }
+}
 
 
 /* tablet and phone */

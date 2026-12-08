@@ -1,10 +1,10 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=6091064a05";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, setSpaces, space, SPACE_LABEL, spacesOf } from "./model.js?v=6091064a05";
-import { makeSim } from "./sim.js?v=6091064a05";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=6091064a05";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=6091064a05";
-import * as SX from "./sections.js?v=6091064a05";
-import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=6091064a05";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=fb2758e2e5";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, setSpaces, space, SPACE_LABEL, spacesOf } from "./model.js?v=fb2758e2e5";
+import { makeSim } from "./sim.js?v=fb2758e2e5";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=fb2758e2e5";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=fb2758e2e5";
+import * as SX from "./sections.js?v=fb2758e2e5";
+import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=fb2758e2e5";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -41,14 +41,23 @@ function nextElection(now = new Date()) {
   a.setAttribute("aria-label", text);
 }
 
-const [geo, base, senado, PREV] = await Promise.all([fetch("data/map.json?v=6091064a05").then((r) => r.json()), fetch("data/base2023.json?v=6091064a05").then((r) => r.json()),
-  fetch("data/senado.json?v=6091064a05").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV, , ELECTOS, PARL] = await Promise.all([fetch("data/map.json?v=fb2758e2e5").then((r) => r.json()), fetch("data/base2023.json?v=fb2758e2e5").then((r) => r.json()),
+  fetch("data/senado.json?v=fb2758e2e5").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
   // the «espacios» that compare 2026 with 2023 (shared with the static pages): before any space() below
-  fetch("data/espacios.json?v=6091064a05").then((r) => r.json()).then(setSpaces)]);
-// the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-const ELECTOS = SIM ? null : await fetch("data/electos.json?v=6091064a05").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  fetch("data/espacios.json?v=fb2758e2e5").then((r) => r.json()).then(setSpaces),
+  // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
+  SIM ? null : fetch("data/electos.json?v=fb2758e2e5").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  // who has a profile (tools/parlamentarios.py): {congreso|senado: {constituency: {name: slug}}}; without it, no links.
+  // Fetched with the rest, never after it: a slow or missing file does not hold the map back
+  SIM ? null : fetch("data/parlamentarios.json?v=fb2758e2e5").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+/** A deputy's or senator's name, a link to their profile when there is one (only the real count of the 29-N). */
+function profile(cam, terr, name) {
+  const s = state.snap, slug = PARL?.[cam]?.[terr]?.[name];
+  if (!slug || !s || s.mode !== "live" || s.test || state.preview) return name;
+  return `<a href="${cam === "congreso" ? "diputados" : "senadores"}/${slug}/">${name}</a>`;
+}
 /** The deputies of a province, grouped by party in the order of the seats: [{p, l, c, names: [..]}], or null. */
 function deputiesOf(prov) {
   const s = state.snap, x = ELECTOS?.congreso?.[prov];
@@ -581,8 +590,8 @@ function senateCard(i) {
   const party = (k) => s.parties[k];
   const elected = d[2].filter((x) => x[3]);
   const next = d[2].find((x) => !x[3]);
-  const lines = elected.map((x) => `<i style="background:${party(x[1]).c}"></i>${x[0]} <span class="f">(${party(x[1]).n})</span>`).join("<br>");
-  const y2023 = src().y2023;
+  const y2023 = src().y2023, who = (x) => (y2023 ? x[0] : profile("senado", c.co, x[0]));
+  const lines = elected.map((x) => `<i style="background:${party(x[1]).c}"></i>${who(x)} <span class="f">(${party(x[1]).n})</span>`).join("<br>");
   return `<div class="senate"><span class="t">${y2023 ? "Senado en 2023" : "Senado"} · ${c.n}: ${y2023 ? `${elected.length} elegidos` : `${c.s} ${c.s === 1 ? "senador" : "senadores"}`}</span>` +
     (elected.length ? lines : `<span class="f">Aún sin senadores asignados</span>`) +
     (next && elected.length ? `<br><span class="f">Siguiente: ${next[0]} (${party(next[1]).n}), a ${nf.format(elected.at(-1)[2] - next[2])} votos</span>` : "") +
@@ -614,7 +623,7 @@ function deputiesCard(i) {
   const prov = geo.munis[i].p, groups = deputiesOf(prov), x = ELECTOS?.congreso?.[prov];
   if (!groups) return "";
   const n = groups.reduce((s, g) => s + g.names.length, 0);
-  const lines = groups.map((g) => `<i style="background:${g.c}"></i><b>${listLabel(g)}</b> ${g.names.length}: ${g.names.join(", ")}`).join("<br>");
+  const lines = groups.map((g) => `<i style="background:${g.c}"></i><b>${listLabel(g)}</b> ${g.names.length}: ${g.names.map((n) => profile("congreso", prov, n)).join(", ")}`).join("<br>");
   const counts = groups.map((g) => `${g.p} ${g.names.length}`).join(" · ");
   const air = x.last?.n && x.close?.n && x.close.faltan != null
     ? `<br><span class="f">Último escaño: ${x.last.n} (${x.last.p}). A ${x.close.p} le faltaron ${nf.format(x.close.faltan)} votos para ${x.close.n}.</span>` : "";

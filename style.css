@@ -157,6 +157,8 @@ body.preview .views button[data-mode]:not(.on):hover { opacity: .75; }
 .card .senate { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.05); font-size: 12px; line-height: 1.5; }
 .card .senate .t { font-weight: 700; display: block; margin-bottom: 2px; }
 .card .senate .f { color: var(--muted); }
+.card .senate a { color: inherit; text-decoration-color: var(--muted); text-underline-offset: 2px; }
+.card .senate a:hover { text-decoration-color: currentColor; }
 
 /* legend */
 /* on the right, under the count (main.js sets its top and height to what is free above the bottom panel); it

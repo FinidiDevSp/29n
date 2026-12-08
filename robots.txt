@@ -7,3 +7,7 @@ Disallow: /dev/
 Sitemap: https://quevotamipueblo.com/sitemap.xml
 
 Sitemap: https://quevotamipueblo.com/analisis/sitemap.xml
+
+Sitemap: https://quevotamipueblo.com/diputados/sitemap.xml
+
+Sitemap: https://quevotamipueblo.com/senadores/sitemap.xml
