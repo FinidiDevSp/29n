@@ -2,7 +2,27 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
   <url>
     <loc>https://quevotamipueblo.com/analisis/</loc>
-    <lastmod>2026-12-07T09:30:00+01:00</lastmod>
+    <lastmod>2026-12-08T09:30:00+01:00</lastmod>
+  </url>
+  <url>
+    <loc>https://quevotamipueblo.com/analisis/campo-y-ciudad-voto-por-tamano-de-municipio/</loc>
+    <lastmod>2026-12-08T09:30:00+01:00</lastmod>
+    <image:image><image:loc>https://quevotamipueblo.com/analisis/campo-y-ciudad-voto-por-tamano-de-municipio/portada-16x9.jpg</image:loc></image:image>
+    <news:news>
+      <news:publication><news:name>Qué vota mi pueblo</news:name><news:language>es</news:language></news:publication>
+      <news:publication_date>2026-12-08T09:30:00+01:00</news:publication_date>
+      <news:title>Campo y ciudad: así cambió el voto del 29-N según el tamaño del municipio</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://quevotamipueblo.com/analisis/municipios-que-cambian-de-ganador/</loc>
+    <lastmod>2026-12-08T09:30:00+01:00</lastmod>
+    <image:image><image:loc>https://quevotamipueblo.com/analisis/municipios-que-cambian-de-ganador/portada-16x9.jpg</image:loc></image:image>
+    <news:news>
+      <news:publication><news:name>Qué vota mi pueblo</news:name><news:language>es</news:language></news:publication>
+      <news:publication_date>2026-12-08T09:30:00+01:00</news:publication_date>
+      <news:title>1.378 municipios cambian de ganador el 29-N: el mapa de los que se dan la vuelta</news:title>
+    </news:news>
   </url>
   <url>
     <loc>https://quevotamipueblo.com/analisis/empates-29n-municipios/</loc>
