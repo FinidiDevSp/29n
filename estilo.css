@@ -3,15 +3,30 @@
 @font-face { font-family: "Figtree"; font-weight: 800; font-display: swap; src: url("brand/figtree-800.woff2") format("woff2"); }
 @font-face { font-family: "Figtree"; font-weight: 600; font-display: swap; src: url("brand/figtree-600.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-weight: 400 800; font-display: swap; src: url("brand/inter.woff2") format("woff2"); }
+/* until those arrive, Arial (or its metric twins) scaled to their width and height, so the text does not reflow when they
+   swap in (size-adjust = their width ÷ Arial's, shaped, on the site's own paragraphs, bold text and headings; the overrides are
+   their ascent and descent at that size). In --head, Inter goes before Figtree's: the letters Figtree lacks (à, è, ò, →…)
+   keep coming from Inter */
+@font-face { font-family: "Inter Fallback"; font-weight: 400 500; size-adjust: 105.5%; ascent-override: 91.8%; descent-override: 22.9%;
+             line-gap-override: 0%; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"); }
+@font-face { font-family: "Inter Fallback"; font-weight: 600 800; size-adjust: 101.5%; ascent-override: 95.4%; descent-override: 23.8%;
+             line-gap-override: 0%; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"),
+             local("Arimo Bold"); }
+@font-face { font-family: "Figtree Fallback"; font-weight: 800; size-adjust: 96.5%; ascent-override: 98.4%; descent-override: 25.9%;
+             line-gap-override: 0%; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"),
+             local("Arimo Bold"); }
+@font-face { font-family: "Figtree Fallback"; font-weight: 600; size-adjust: 94.5%; ascent-override: 100.5%; descent-override: 26.5%;
+             line-gap-override: 0%; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"),
+             local("Arimo Bold"); }
 :root { --bg: #08111c; --panel: #0d1826; --panel2: #111f31; --line: rgba(160,185,215,.16); --ink: #eef2f7; --text: #d3dce7;
         --muted: #93a3b8; --faint: #76879d; --dark: #0b1420;
-        --head: "Figtree", "Inter", system-ui, sans-serif; }
+        --head: "Figtree", "Inter", "Figtree Fallback", "Inter Fallback", system-ui, sans-serif; }
 /* --faint is for small text too (notes, table heads, the footer): ≥ 4.5:1 on --bg, --panel and --panel2 */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 "Inter", "Inter Fallback", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
        -webkit-font-smoothing: antialiased; }
 img, video { max-width: 100%; }
 a { color: var(--ink); text-underline-offset: 3px; }
@@ -85,9 +100,10 @@ header.site nav a[aria-current] { background: var(--ink); color: var(--dark); fo
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 700; }
 .btn.ghost:hover { background: rgba(255,255,255,.06); }
 .more { display: block; width: 100%; text-align: center; margin-top: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px;
-        background: transparent; color: var(--ink); font: 700 13.5px "Inter", system-ui, sans-serif; cursor: pointer; text-decoration: none; }
+        background: transparent; color: var(--ink); font: 700 13.5px "Inter", "Inter Fallback", system-ui, sans-serif; cursor: pointer; text-decoration: none; }
 .more:hover { background: rgba(255,255,255,.04); }
 button.more::after { content: " ↓"; content: " ↓" / ""; } /* decoration: not part of the button's name */
+button.more[aria-expanded="true"]::after { content: " ↑"; content: " ↑" / ""; } /* «Ver menos ↑» */
 button.more.sub { font-weight: 600; color: var(--muted); }
 
 /* content */
@@ -131,7 +147,7 @@ td b { color: var(--ink); }
 .toolbar h2 { margin: 0; }
 .tools { display: flex; gap: 12px; align-items: center; margin-left: auto; min-width: 0; }
 .seg { display: flex; gap: 4px; flex-wrap: wrap; }
-.seg button { font: 12.5px "Inter", system-ui, sans-serif; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line);
+.seg button { font: 12.5px "Inter", "Inter Fallback", system-ui, sans-serif; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line);
               background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .seg button small { font-size: inherit; }
 .seg button:hover { color: var(--ink); border-color: rgba(160,185,215,.32); }
@@ -151,7 +167,7 @@ td b { color: var(--ink); }
 .none { color: var(--muted); font-size: 13.5px; margin: 10px 0 0; }
 .group + .group { margin-top: 22px; }
 .group h3 { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-.group h3 span { color: var(--faint); font: 600 12px "Inter", system-ui, sans-serif; }
+.group h3 span { color: var(--faint); font: 600 12px "Inter", "Inter Fallback", system-ui, sans-serif; }
 
 /* seats by party: the number, the party, the names in a <details> */
 .reps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: start; }
@@ -188,6 +204,40 @@ blockquote { margin: 26px 0; padding: 4px 0 4px 20px; border-left: 4px solid var
 hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
 code { background: rgba(255,255,255,.08); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
 .draft { background: #ffb000; color: #14100a; text-align: center; font-weight: 800; font-size: 12px; letter-spacing: .08em; padding: 6px; }
+
+/* the side column of the reading pages (Elecciones 2027, Cómo funciona, boletín, privacidad, the articles; generated
+   in the HTML by sitio.cols()): the text keeps its 740, at its right 300 that stay while scrolling, with the page's
+   index (sitio.js marks the section being read), «Abrir el mapa» or, in an article, Compartir and the newsletter.
+   An article's figures across the page pass over it, and it steps aside (sitio.js: .away). Under 981 px, only the
+   text: the article keeps its index and share buttons at the top, which the column replaces on a computer. */
+.cols { display: grid; grid-template-columns: minmax(0, 740px) 300px; gap: 32px; justify-content: space-between; align-items: start; }
+.cols-text > :first-child { margin-top: 0; }
+.side { position: sticky; top: 86px; display: grid; gap: 14px; transition: opacity .35s ease, transform .35s cubic-bezier(.16,1,.3,1), visibility 0s;
+  max-height: calc(100vh - 100px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding-bottom: 24px; }
+/* a short window (a laptop): the column scrolls by itself, so its last box is always reachable; the wheel goes on to
+   the page at its end. Room inside it (it clips): the index's focus rings on the right, the button's shadow below */
+.side::-webkit-scrollbar { width: 6px; }
+.side::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+/* away: faded, and hidden once faded (its links leave the Tab order); back: visible at once */
+.side.away { opacity: 0; transform: translateX(14px); pointer-events: none; visibility: hidden;
+  transition: opacity .35s ease, transform .35s cubic-bezier(.16,1,.3,1), visibility 0s .35s; }
+.side-toc { border-left: 1px solid var(--line); padding: 2px 6px 6px 16px; }
+.side-toc b, .side-box > b { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.side-toc a { display: block; position: relative; padding: 5px 0; color: var(--muted); text-decoration: none; font-size: 14px; line-height: 1.35; transition: color .2s; }
+.side-toc a:hover { color: var(--ink); }
+.side-toc a[aria-current] { color: var(--ink); font-weight: 600; }
+.side-toc a[aria-current]::before { content: ""; position: absolute; left: -17px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--ink); }
+.side-box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.side-box p { margin: 0 0 12px; color: var(--text); font-size: 14px; line-height: 1.5; }
+.side-box p b { color: var(--ink); }
+.side-box .cta { display: inline-flex; font-size: 14px; padding: 9px 15px; }
+@media (hover: hover) and (pointer: fine) { .side .cta:hover { box-shadow: 0 6px 16px rgba(0,0,0,.36), 0 0 0 4px rgba(238,242,247,.10); } }
+.side .share { gap: 6px; margin: 0; }
+.side .share a, .side .share button { font-size: 12.5px; padding: 6px 11px; }
+.cols.art .prose > figure:not(.vertical) { position: relative; z-index: 3; }
+@media (min-width: 981px) { .cols.art .prose > nav.toc, .cols.art .prose > .share:first-child { display: none; } }
+@media (max-width: 980px) { .cols { display: block; } .side { display: none; } }
+@media print { .cols { display: block; } .side { display: none; } }
 
 /* figures: the cover and the article's at the full 1120, captions in grey */
 main.read { container-type: inline-size; }
@@ -230,7 +280,7 @@ aside p { margin: 6px 0; }
 
 /* share */
 .share { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
-.share a, .share button { font: 600 13px "Inter", system-ui, sans-serif; color: var(--ink); background: rgba(255,255,255,.05); border: 1px solid var(--line);
+.share a, .share button { font: 600 13px "Inter", "Inter Fallback", system-ui, sans-serif; color: var(--ink); background: rgba(255,255,255,.05); border: 1px solid var(--line);
                           border-radius: 999px; padding: 6px 13px; text-decoration: none; cursor: pointer; }
 .share a:hover, .share button:hover { background: var(--ink); color: var(--dark); }
 .prose > .share:last-child { margin: 26px 0 0; }
@@ -238,8 +288,7 @@ aside p { margin: 6px 0; }
 /* «Ábrelo en el mapa»: a card that opens the map in a view */
 .mapcard { display: flex; align-items: center; gap: 14px; margin: 26px 0; padding: 10px; border-radius: 14px; text-decoration: none;
            background: var(--panel2); border: 1px solid var(--line); transition: transform .15s ease, border-color .15s ease; }
-.mapcard:hover { transform: translateY(-2px); border-color: rgba(238,242,247,.5); }
-@media (prefers-reduced-motion: reduce) { .mapcard:hover, .pc:hover { transform: none; } }
+.mapcard:hover { border-color: rgba(238,242,247,.5); }
 .mapcard img { width: 120px; aspect-ratio: 4/3; object-fit: cover; border-radius: 9px; flex: none; border: 0; display: block; }
 .mapcard span { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .mapcard small { color: var(--muted); font-weight: 800; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
@@ -257,7 +306,7 @@ aside p { margin: 6px 0; }
 .posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 .pc { display: flex; flex-direction: column; text-decoration: none; border-radius: 14px; overflow: hidden; background: var(--panel);
       border: 1px solid var(--line); transition: transform .15s ease, border-color .15s ease; }
-.pc:hover { transform: translateY(-3px); border-color: rgba(220,232,248,.45); }
+.pc:hover { border-color: rgba(220,232,248,.45); }
 .pc .im { display: block; aspect-ratio: 16/9; overflow: hidden; background: var(--panel2); }
 .pc .im img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pc .tx { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 18px; }
@@ -286,10 +335,10 @@ aside p { margin: 6px 0; }
 .nl-t b { display: block; font: 800 22px/1.2 var(--head); color: var(--ink); margin: 6px 0 8px; }
 .nl-t span { color: var(--muted); font-size: 15px; line-height: 1.5; }
 .nl-f { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
-.nl-f input[type=email] { font: 16px "Inter", system-ui, sans-serif; padding: 11px 16px; border-radius: 999px; border: 1px solid var(--line);
+.nl-f input[type=email] { font: 16px "Inter", "Inter Fallback", system-ui, sans-serif; padding: 11px 16px; border-radius: 999px; border: 1px solid var(--line);
                           background: rgba(255,255,255,.06); color: var(--ink); outline: none; min-width: 0; }
 .nl-f input[type=email]:focus { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
-.nl-f button { font: 800 15px "Inter", system-ui, sans-serif; padding: 11px 20px; border-radius: 999px; border: 0; background: var(--ink); color: var(--dark); cursor: pointer; }
+.nl-f button { font: 800 15px "Inter", "Inter Fallback", system-ui, sans-serif; padding: 11px 20px; border-radius: 999px; border: 0; background: var(--ink); color: var(--dark); cursor: pointer; }
 .nl-f button:hover { background: #fff; }
 .nl-f label { grid-column: 1 / -1; font-size: 13px; color: var(--muted); display: block; line-height: 1.45; }
 .nl-f label input { margin: 0 6px 0 0; vertical-align: -2px; }
@@ -332,7 +381,7 @@ aside p { margin: 6px 0; }
 .e27 .escala td { font-size: 14.5px; white-space: nowrap; }
 .e27 .tbl:has(.escala) + .nota { margin-top: -10px; }
 .e27 .buscar { margin: 14px 0 6px; }
-.e27 .buscar input { width: 100%; font: 17px "Inter", system-ui, sans-serif; padding: 12px 18px; border-radius: 999px; border: 1px solid rgba(238,242,247,.3);
+.e27 .buscar input { width: 100%; font: 17px "Inter", "Inter Fallback", system-ui, sans-serif; padding: 12px 18px; border-radius: 999px; border: 1px solid rgba(238,242,247,.3);
                      background: rgba(255,255,255,.06); color: var(--ink); outline: none; }
 .e27 .buscar input:focus { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); background: rgba(255,255,255,.09); }
 .e27 .buscar ul { list-style: none; padding: 0; margin: 10px 0 0; }
@@ -369,9 +418,37 @@ main.wrap.vacio { padding: 0; } /* the 404: all in its band */
 .ad small { display: block; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
 .ad:has(ins[data-ad-status="unfilled"]) { display: none; }
 
-/* footer */
-footer.site { border-top: 1px solid var(--line); margin-top: 36px; padding: 20px 0 30px; color: var(--faint); font-size: 12.5px; line-height: 1.6; }
-main.wrap.vacio + footer.site { margin-top: 0; border-top: 0; } /* the 404: the footer right under the band (its line) */
+/* footer: the brand, Explora · El proyecto · Los datos; below, © and the icons. A line of light on top. On a phone the
+   brand across and two columns (Los datos across too, a paragraph) */
+footer.site { position: relative; margin-top: 72px; border-top: 1px solid var(--line); background: linear-gradient(180deg, #0a1522, #070f19);
+  color: var(--muted); font-size: 14px; line-height: 1.55; }
+footer.site::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(238,242,247,.45), transparent); }
+footer.site > .wrap { padding-top: 48px; padding-bottom: 28px; }
+main.wrap.vacio + footer.site { margin-top: 0; border-top: 0; } /* the 404: the footer right under the band (its line, lit) */
+footer.site p { margin: 0; }
+.fgrid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; }
+.fbrand { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.fbrand p { max-width: 340px; }
+.fbrand .fname { display: flex; align-items: center; gap: 10px; font: 800 20px var(--head); color: var(--ink); letter-spacing: -.01em; }
+.fbrand .cta { display: inline-flex; font-size: 14px; padding: 9px 15px; }
+.fcol h2 { margin: 4px 0 14px; font: 800 11px/1.3 "Inter", "Inter Fallback", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.fcol ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.fcol li a { color: var(--text); }
+.fcol p { font-size: 13.5px; line-height: 1.5; }
+.fbottom { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between;
+  align-items: center; gap: 14px 20px; flex-wrap: wrap; color: var(--faint); font-size: 12.5px; }
+.fsoc { display: flex; gap: 10px; }
+a.soc { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--ink);
+  text-decoration: none; transition: background-color .2s, border-color .2s, transform .2s; }
+a.soc:hover { background: rgba(238,242,247,.08); border-color: rgba(238,242,247,.35); }
+a.soc svg { display: block; }
+@media (max-width: 899px) {
+  .fgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+  .fbrand, .fcol:last-child { grid-column: 1 / -1; }
+  footer.site > .wrap { padding-top: 40px; }
+  .fbottom { margin-top: 32px; }
+}
 /* results (tools/pages.py): the index's finder and communities, the cards of results, «Frente a 2023», 2023's figures */
 .finder { flex: 1 1 100%; max-width: 560px; }
 .bhead:has(.finder) { align-items: start; } /* the figures stay put while the results come and go */
@@ -381,7 +458,7 @@ main.wrap.vacio + footer.site { margin-top: 0; border-top: 0; } /* the 404: the 
 .finder .meta:empty { display: none; }
 .finder .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 10px; }
 .group h2 { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
-.group h2 span { color: var(--faint); font: 600 12px "Inter", system-ui, sans-serif; letter-spacing: 0; }
+.group h2 span { color: var(--faint); font: 600 12px "Inter", "Inter Fallback", system-ui, sans-serif; letter-spacing: 0; }
 .group + .group { margin-top: 26px; }
 .card > .note + .stack, .card > h2 + .stack { margin-top: 12px; }
 main section > h3 { margin: 22px 0 10px; }
@@ -393,10 +470,6 @@ main section > p + h3, main section > .reps + h3 { margin-top: 22px; }
 .band .stats > .stat:last-child:nth-child(odd) { grid-column: auto; }
 .tilebox + .more, .tiles + .more { margin-top: 12px; }
 
-footer.site p { margin: 0 0 8px; max-width: 900px; }
-footer.site b { color: var(--muted); }
-footer.site a { color: var(--muted); text-decoration: none; }
-footer.site a:hover { color: var(--ink); text-decoration: underline; }
 
 /* tablet and phone */
 @media (max-width: 899px) {
@@ -448,4 +521,76 @@ footer.site a:hover { color: var(--ink); text-decoration: underline; }
   .e27 .terr td:last-child { grid-column: 1 / -1; padding: 2px 4px 8px; }
   .e27 .buscar li { grid-template-columns: 1fr auto; }
   .e27 .buscar li a { grid-column: 1 / -1; }
+}
+
+/* «Viva»: the motion. Transitions between pages (the header stays still), response on hover and press, the header on
+   scroll, and what is below the screen at load appears as it comes in (sitio.js marks it .fx-r / .fx-bar; without JS
+   nothing is marked). Only transform, opacity and clip-path move in the lists; «reduce motion» stops everything. */
+@view-transition { navigation: auto; }
+header.site { view-transition-name: cabecera; }
+::view-transition-old(root) { animation: 220ms cubic-bezier(.4,0,1,1) both fx-out-up; }
+::view-transition-new(root) { animation: 420ms cubic-bezier(.16,1,.3,1) both fx-in-up; }
+@keyframes fx-out-up { to { opacity: 0; transform: translateY(-10px) scale(.995); filter: blur(2px); } }
+@keyframes fx-in-up { from { opacity: 0; transform: translateY(18px); filter: blur(3px); } }
+
+/* buttons, pills, the menu: they rise, a shadow and a soft ring; they sink when pressed. The lifts on hover (here and
+   the cards' below) only with a mouse: on a touch screen a tap would leave them stuck */
+:is(.btn, .cta, .more, .seg button, header.site nav a, .share a, .share button) {
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s, background-color .18s, color .18s, border-color .18s; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn, .cta, .more):hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(0,0,0,.38); }
+  :is(.btn, .cta):hover { box-shadow: 0 8px 26px rgba(0,0,0,.4), 0 0 0 4px rgba(238,242,247,.10); }
+}
+:is(.btn, .cta, .more, .seg button):active { transform: translateY(0) scale(.98); }
+header.site nav a:not([aria-current]):not(.cta):hover { background: rgba(238,242,247,.08); color: var(--ink); }
+
+/* links in the text, the lead, the notes and the footer: an underline that draws itself. Only plain text links (no
+   class: not tiles, buttons, cards, «Ver los…», a.muni with its own underline, icon links), not the share pills */
+:is(.prose, .band .lead, .note, footer.site) a:not([class]):not(.share a) {
+  text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat;
+  background-position: 0 100%; background-size: 100% 1px; transition: background-size .3s cubic-bezier(.2,.8,.2,1), color .2s; }
+:is(.prose, .band .lead, .note) a:not([class]):not(.share a):hover { background-size: 100% 2px; color: #fff; }
+footer.site a:not([class]) { background-size: 0 1px !important; }
+footer.site a:not([class]):hover { background-size: 100% 1px !important; color: #fff; text-decoration: none; }
+
+/* cards: municipality and province tiles rise and their stripe widens; the map's cards */
+:is(.tile, .rep, .stat, .mapcard, .card) { transition: transform .22s cubic-bezier(.2,.8,.2,1), border-color .22s, box-shadow .22s, background-color .22s; }
+:is(.tile, .mapcard):hover { border-color: rgba(238,242,247,.32); }
+.tile::before { transform-origin: 0 50%; transition: transform .22s; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.tile, .mapcard):hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+  .pc:hover { transform: translateY(-3px); }
+  a.soc:hover { transform: translateY(-1px); }
+  .tile:hover::before { transform: scale(1.67, 1.2); } /* 3 → 5 px wide, a little taller */
+}
+
+/* the header on scroll: translucent, blurred, a shadow */
+header.site { transition: background-color .3s, box-shadow .3s, backdrop-filter .3s; }
+header.site.fx-scrolled { background: rgba(8,17,28,.78); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+
+/* appear on scroll (only what was below the screen at load), staggered by --d; bars draw from left to right */
+.fx-r:not(.in) { opacity: 0; transform: translateY(16px); }
+.fx-r.in { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);
+  transition-delay: var(--d, 0ms); }
+/* what holds the keyboard's focus (Tab) is always seen, at once, wherever it is (sitio.js then marks it as seen). Only
+   the keyboard's: a mouse press must not move what is under it. Two rules: without :has() the first still holds */
+.fx-r:focus-visible { opacity: 1; transform: none; transition: none; }
+.fx-r:has(:focus-visible) { opacity: 1; transform: none; transition: none; }
+.fx-bar:not(.in) { clip-path: inset(0 100% 0 0); }
+.fx-bar.in { clip-path: inset(0 0 0 0); transition: clip-path 1.1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0ms); }
+@media print { .fx-r, .fx-bar { opacity: 1 !important; transform: none !important; clip-path: none !important; } }
+
+/* the band: a very soft light that drifts slowly */
+.band { position: relative; overflow: hidden; isolation: isolate; } /* the light: behind the text, over the background */
+.band::after { content: ""; position: absolute; z-index: -1; inset: -40% -10% auto auto; width: 60%; height: 180%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(120,160,220,.10), transparent 70%); animation: fx-glow 14s ease-in-out infinite alternate; }
+@keyframes fx-glow { to { transform: translate(-30%, 10%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  :is(.btn, .cta, .more, .seg button, .tile, .mapcard, .pc, a.soc), .tile::before { transform: none !important; }
+  .fx-r { opacity: 1 !important; transform: none !important; }
+  .fx-bar { clip-path: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

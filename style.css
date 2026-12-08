@@ -432,6 +432,21 @@ body.sim .drawer { top: 27px; } /* below the SIMULACIÓN / PRUEBA stripe */
 
 /* seats: the bar slides, the +/− of each party fades after a few seconds */
 .seats-bar .seg { transition: width 1.1s cubic-bezier(.22,.8,.24,1), background-color .6s; }
+/* the seats bar draws itself from the left once, at load (not on each picture nor on Congreso ↔ Senado); the cut
+   reaches past the bar so the 176 and its label are never clipped, and after the wipe there is no cut at all */
+@media (prefers-reduced-motion: no-preference) {
+  #seats-bar { animation: seats-wipe 1.2s cubic-bezier(.16,1,.3,1) .3s backwards; }
+}
+@keyframes seats-wipe { from { clip-path: inset(-40px 100% -40px -40px); } to { clip-path: inset(-40px 0 -40px -40px); } }
+/* with a mouse, the party under the pointer stands out and the rest step back (not on touch screens: no stuck highlight) */
+@media (hover: hover) and (pointer: fine) {
+  #seats-bar:has(.seg:hover) .seg:not(:hover) { filter: saturate(.55) brightness(.8); }
+  body.light #seats-bar:has(.seg:hover) .seg:not(:hover) { filter: saturate(.5) brightness(1.15) opacity(.7); }
+  #seats-bar .seg:hover { filter: none; transform: scaleY(1.35); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #seats-bar .seg { transition: width 1.1s cubic-bezier(.22,.8,.24,1), background-color .6s, filter .2s, transform .2s; }
+}
 .sp .s { position: relative; }
 .sp .dl { position: relative; top: -.7em; margin-left: 3px; font-style: normal; font-size: 11px; font-weight: 800; color: #0b1420;
           background: #eef2f7; border-radius: 4px; padding: 0 4px; letter-spacing: 0; animation: dl 9s ease-out forwards; }
@@ -814,3 +829,13 @@ body.kiosk .site-nav, body.vertical .site-nav, body.kiosk .discover-btn, body.ve
 .card .nl-card:hover { border-color: #eef2f7; background: rgba(238,242,247,.16); }
 body.light .card .nl-card { color: #0b1420; border-color: rgba(20,40,70,.3); background: rgba(20,40,70,.05); }
 body.light .card .nl-card b { color: #f3f6f9; background: #0b1420; }
+
+/* «Viva»: the transition between the map and the other pages (same as estilo.css; the map moves nothing else) */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 220ms cubic-bezier(.4,0,1,1) both fx-out-up; }
+::view-transition-new(root) { animation: 420ms cubic-bezier(.16,1,.3,1) both fx-in-up; }
+@keyframes fx-out-up { to { opacity: 0; transform: translateY(-10px) scale(.995); filter: blur(2px); } }
+@keyframes fx-in-up { from { opacity: 0; transform: translateY(18px); filter: blur(3px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
