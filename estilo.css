@@ -487,6 +487,8 @@ main section > p + h3, main section > .reps + h3 { margin-top: 22px; }
 .foto { display: grid; place-items: center; aspect-ratio: 3 / 4; overflow: hidden; background: #15233a;
         border: 1px solid var(--line); border-radius: 0 0 14px 14px; }
 .foto img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* a small photo (the Congress's are 124 px wide; --w its own width): at most 1.5× its size, centred, never stretched */
+.foto img.chica { max-width: calc(var(--w) * 1.5); }
 /* the initials: on the party's colour, toned towards the page's dark (tools/parlamentarios.py tinta() picks the ink
    for that same mix) so a bright colour does not outshine the figure on top */
 .foto.ini { background: var(--c); background: linear-gradient(170deg, rgba(255,255,255,.10), rgba(0,0,0,0) 50%, rgba(0,0,0,.20)),
