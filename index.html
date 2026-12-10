@@ -87,7 +87,7 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="brand/figtree-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="brand/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=938808039f">
+  <link rel="stylesheet" href="style.css?v=87188d3f0b">
   <!-- visitas: GoatCounter (sin cookies); solo en el dominio público, nunca en local -->
   <script>if (!/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
     const s = document.createElement("script"); s.async = true;
@@ -238,6 +238,14 @@
     <div id="pact-body"></div>
   </aside>
 
+  <aside id="mesa" class="hud drawer pact mesa" hidden>
+    <button class="close" id="mesa-close" aria-label="Cerrar">✕</button>
+    <h2>Mesa del Congreso</h2>
+    <p class="rank-note">La sesión constitutiva del 23 de diciembre elige la Presidencia, cuatro Vicepresidencias y cuatro Secretarías.
+      Reparte los votos de cada partido entre sus candidatos y mira quién entra.</p>
+    <div id="mesa-body"></div>
+  </aside>
+
   <aside id="size" class="hud drawer size" hidden>
     <button class="close" id="size-close" aria-label="Cerrar">✕</button>
     <h2>Campo y ciudad</h2>
@@ -304,6 +312,6 @@
     <strong>A la espera de los primeros datos</strong>
     <span>Los colegios cierran a las 20:00 (21:00 en Canarias, hora peninsular). El mapa se actualiza solo.</span>
   </div>
-  <script type="module" src="js/main.js?v=938808039f"></script>
+  <script type="module" src="js/main.js?v=87188d3f0b"></script>
 </body>
 </html>

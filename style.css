@@ -340,6 +340,9 @@ body.sim .drawer { top: 27px; } /* below the SIMULACIÓN / PRUEBA stripe */
 
 /* rankings («Lo más llamativo») */
 .rank-note { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+/* a deputy who has announced they will not take the seat (electos.json «r»): the note at the foot says why */
+sup.resign { color: var(--muted); font-weight: 600; cursor: help; margin-left: 1px; }
+.resign-note { display: inline-block; margin-top: 4px; font-size: 11px; line-height: 1.35; color: var(--muted); }
 .rk-sec { margin-top: 12px; }
 .rk-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
 .rk-tabs button { background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 14px; padding: 4px 10px; cursor: pointer;
@@ -385,6 +388,44 @@ body.sim .drawer { top: 27px; } /* below the SIMULACIÓN / PRUEBA stripe */
 .pact-combos button:hover { background: rgba(255,255,255,.05); }
 .pact-combos i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 4px 0 0; }
 .pact-combos b { font-weight: 800; }
+
+/* the Bureau (Mesa) calculator: one row per party, then the candidates by votes */
+.mesa-p { border-bottom: 1px solid rgba(255,255,255,.05); padding: 6px 2px; font-size: 12.5px; }
+.mesa-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mesa-h i, .mesa-c i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.mesa-h b { font-weight: 800; }
+.mesa-k { display: inline-flex; align-items: center; gap: 6px; }
+.mesa-k em { font-style: normal; color: var(--muted); font-size: 12px; min-width: 76px; text-align: center; }
+.mesa-k button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.08);
+                 color: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.mesa-k button:disabled { opacity: .35; cursor: default; }
+.mesa-k button:not(:disabled):hover { background: #eef2f7; color: #0b1420; }
+.mesa-v { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 6px 0 0 16px; }
+.mesa-v label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12px; }
+.mesa-v input { width: 58px; background: var(--glass); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; color: inherit;
+                font: inherit; font-weight: 700; font-size: 14px; }
+.mesa-rest { margin: 6px 0 0 16px; color: var(--muted); font-size: 12px; }
+.mesa-rest select { background: var(--glass); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font-size: 12px; color: inherit; }
+.mesa-c { display: grid; grid-template-columns: 18px 1fr auto; gap: 8px; align-items: center; padding: 6px 2px;
+          border-bottom: 1px solid rgba(255,255,255,.05); font-size: 12.5px; }
+.mesa-c .n { color: var(--faint); font-weight: 700; text-align: right; }
+.mesa-c .m b { font-weight: 700; } .mesa-c .m > span:not(.mesa-bar) { display: block; color: var(--muted); font-size: 11px; }
+.mesa-bar { display: block; height: 5px; margin-top: 4px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; }
+.mesa-bar u { display: block; height: 100%; }
+.mesa-c .v { font-weight: 800; font-size: 16px; text-align: right; white-space: nowrap; }
+.mesa-c .v small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); }
+.mesa-c.in .v small { color: #fff; }
+.mesa-c.out { opacity: .55; }
+.mesa-c.tie .v small { color: #fff; text-decoration: underline dotted; }
+.mesa-tie { font-size: 12.5px; font-weight: 700; margin: 8px 0; }
+.mesa-more summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 6px 2px; }
+.mesa-refs { margin-top: 26px; }
+.mesa-refs .majority-mark { top: -6px; bottom: -6px; }
+.mesa-refs .majority-mark span { left: -10px; }
+body.light .mesa-c.in .v small { color: #0b1420; }
+body.light .mesa-c.tie .v small { color: #0b1420; }
+body.light .mesa-k button, body.light .mesa-bar { background: rgba(20,40,70,.06); }
+body.light .mesa-k button:not(:disabled):hover { background: #0b1420; color: #f3f6f9; }
 
 .tooltip { position: fixed; z-index: 6; pointer-events: none; background: var(--glass-strong); border: 1px solid var(--line);
            border-radius: 8px; padding: 8px 10px; font-size: 12px; backdrop-filter: blur(10px); max-width: 260px; }

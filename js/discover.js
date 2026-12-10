@@ -19,6 +19,8 @@ export const SECTIONS = [
   { title: "Rankings y herramientas", cards: [
     { id: "rank", kind: "panel", q: "Los que cambian, los más reñidos, los más fieles", sub: "Lo más llamativo" },
     { id: "pact", kind: "panel", q: "¿Quién suma 176?", sub: "Calculadora de pactos" },
+    // only with the final results (main.js passes hide: ["mesa"] before them)
+    { id: "mesa", kind: "panel", q: "¿Quién entra en la Mesa del Congreso?", sub: "Calculadora de la Mesa (23 de diciembre)" },
     { id: "size", kind: "panel", q: "¿Votan distinto el campo y la ciudad?", sub: "El voto por tamaño del municipio" },
     { id: "age", kind: "panel", q: "¿Votan distinto los pueblos jóvenes y los envejecidos?", sub: "Edad y voto (datos del INE)" },
     { id: "drawer", kind: "panel", q: "Escaños, diputados y senadores", sub: "Hemiciclo y electos por provincia" },
@@ -76,10 +78,10 @@ const card = (c, extra = "") => {
 };
 
 /** Fill the panel. go(card) does what the card says. */
-export async function renderDiscover(root, { go, current }) {
+export async function renderDiscover(root, { go, current, hide = [] }) {
   const on = (id) => (typeof current === "string" && current.split(":")[0] === id ? " on" : "");
   const body = (list) => SECTIONS.map((s) => `<section class="dc-sec"><h4>${s.title}</h4><div class="dc-grid">${
-    s.cards.map((c) => card(c, on(c.id))).join("")}${s.title === "Para ver y leer" ? list : ""}</div></section>`).join("");
+    s.cards.filter((c) => !hide.includes(c.id)).map((c) => card(c, on(c.id))).join("")}${s.title === "Para ver y leer" ? list : ""}</div></section>`).join("");
   root.innerHTML = body("");
   const list = await latestPosts();
   const nl = newsletter ? card({ href: "boletin/", id: "boletin", q: "Recibe el boletín cada semana", sub: "Los análisis y un dato del mapa, en tu correo" }, " post") : "";

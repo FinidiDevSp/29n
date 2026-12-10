@@ -5,8 +5,8 @@
 // Everything comes from the snapshot already loaded (live.json or the simulation) and 2023 (base2023.json): no new
 // data. Comparisons with 2023 go by «espacios» (model.js), as «Cambios vs 2023». No view puts parties in blocks.
 
-import { THEME } from "./map.js?v=938808039f";
-import { family, hexToRgb, ideology, mix, space } from "./model.js?v=938808039f";
+import { THEME } from "./map.js?v=87188d3f0b";
+import { family, hexToRgb, ideology, mix, space } from "./model.js?v=87188d3f0b";
 
 const nf = new Intl.NumberFormat("es-ES");
 const num = (x, d = 1) => x.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -426,13 +426,20 @@ V.seat = {
     const list = Object.entries(L).sort((a, b) => a[1].gap - b[1].gap).slice(0, 7);
     const pname = (c) => E.geo.provinces[c].n.split("/").pop().trim();
     const corr = Object.keys(st.snap.corr?.prov || {}).map(pname);
+    // the Ministry's votes leave out the vote from abroad (CERA), save where the Juntas' general count brought it in
+    // (live.py: snap.corr); only the real count says so, not a simulation or a test
+    const real = st.snap.mode === "live" && !st.snap.test;
+    const noCera = (c) => real && !st.snap.corr?.prov?.[c];
     return {
-      title: list.length ? `El más ajustado: ${esc(pname(list[0][0]))}, a ${nf.format(list[0][1].gap)} votos` : "Último escaño",
+      title: list.length ? `El más ajustado: ${esc(pname(list[0][0]))}, a ${nf.format(list[0][1].gap)} votos` +
+        (noCera(list[0][0]) ? " sin el voto exterior" : "") : "Último escaño",
       body: head("Último escaño · le faltan al siguiente") + list.map(([c, x]) =>
         `<button class="lg-row" data-b="${E.provBounds[c].map(Math.round).join(",")}"><span>${esc(pname(c))} <em>${sq(P[x.holder].c)}${esc(P[x.holder].n)} → ${sq(P[x.next].c)}${esc(P[x.next].n)}</em></span><b>${nf.format(x.gap)}</b></button>`).join("") +
         note("Con D'Hondt y el umbral del 3 % sobre los votos escrutados de cada provincia: quién se lleva el último escaño " +
           "y cuántos votos más necesita el siguiente para quitárselo. Más intenso, más ajustado. Con el escrutinio a medias, cambia." +
-          (corr.length ? ` En ${esc(corr.join(", "))}, con el voto CERA del escrutinio general (según la prensa).` : "")),
+          (real ? " Sin el voto exterior (CERA), que el Ministerio aún no ha publicado" +
+            (corr.length ? `; en ${esc(corr.join(", "))}, con él, del escrutinio general (según la prensa).` : ".")
+            : corr.length ? ` En ${esc(corr.join(", "))}, con el voto CERA del escrutinio general (según la prensa).` : "")),
     };
   },
   tip(st, x, i) {

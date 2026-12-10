@@ -464,6 +464,9 @@ a.soc svg { display: block; }
 main section > h3 { margin: 22px 0 10px; }
 main section > p + h3, main section > .reps + h3 { margin-top: 22px; }
 .reps + .note { margin-top: 10px; }
+/* a deputy who has announced they will not take the seat (electos.json «r»): «*», and the line at the foot says why */
+sup.resign { color: var(--faint); font-weight: 600; cursor: help; margin-left: 1px; }
+.note.resign-note + .note { margin-top: 4px; }
 .notice { font-size: 16.5px; line-height: 1.55; color: var(--ink); max-width: 740px; padding: 14px 18px; border-radius: 12px;
           background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--muted); }
 .stats > .stat:last-child:nth-child(odd) { grid-column: span 2; } /* three figures: the third across */

@@ -1,10 +1,10 @@
-import { CAPITALS, MuniMap, THEME } from "./map.js?v=938808039f";
-import { aggregate, hexToRgb, ideology, mix, prepare2023, setSpaces, space, SPACE_LABEL, spacesOf } from "./model.js?v=938808039f";
-import { makeSim } from "./sim.js?v=938808039f";
-import { BRAND_NAME, paintSignature } from "./brand.js?v=938808039f";
-import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=938808039f";
-import * as SX from "./sections.js?v=938808039f";
-import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=938808039f";
+import { CAPITALS, MuniMap, THEME } from "./map.js?v=87188d3f0b";
+import { aggregate, hexToRgb, ideology, mix, prepare2023, setSpaces, space, SPACE_LABEL, spacesOf } from "./model.js?v=87188d3f0b";
+import { makeSim } from "./sim.js?v=87188d3f0b";
+import { BRAND_NAME, paintSignature } from "./brand.js?v=87188d3f0b";
+import { arrowsOf, extraOf, initViews, keyOf, paramsOf } from "./views.js?v=87188d3f0b";
+import * as SX from "./sections.js?v=87188d3f0b";
+import { COUNT as DISCOVER_COUNT, labelOf, renderDiscover } from "./discover.js?v=87188d3f0b";
 
 const $ = (id) => document.getElementById(id);
 const nf = new Intl.NumberFormat("es-ES");
@@ -41,17 +41,17 @@ function nextElection(now = new Date()) {
   a.setAttribute("aria-label", text);
 }
 
-const [geo, base, senado, PREV, , ELECTOS, PARL] = await Promise.all([fetch("data/map.json?v=938808039f").then((r) => r.json()), fetch("data/base2023.json?v=938808039f").then((r) => r.json()),
-  fetch("data/senado.json?v=938808039f").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
+const [geo, base, senado, PREV, , ELECTOS, PARL] = await Promise.all([fetch("data/map.json?v=87188d3f0b").then((r) => r.json()), fetch("data/base2023.json?v=87188d3f0b").then((r) => r.json()),
+  fetch("data/senado.json?v=87188d3f0b").then((r) => (r.ok ? r.json() : null)).catch(() => null), // the Senate's constituencies
   // 2023's Congress and Senate (tools/export_prev2023.py): what the live page shows before the first votes
   fetch("data/prev2023.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
   // the «espacios» that compare 2026 with 2023 (shared with the static pages): before any space() below
-  fetch("data/espacios.json?v=938808039f").then((r) => r.json()).then(setSpaces),
+  fetch("data/espacios.json?v=87188d3f0b").then((r) => r.json()).then(setSpaces),
   // the provisional deputies by province (tools/electos.py: the Ministry's seats on the BOE's lists); only the real count
-  SIM ? null : fetch("data/electos.json?v=938808039f").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  SIM ? null : fetch("data/electos.json?v=87188d3f0b").then((r) => (r.ok ? r.json() : null)).catch(() => null),
   // who has a profile (tools/parlamentarios.py): {congreso|senado: {constituency: {name: slug}}}; without it, no links.
   // Fetched with the rest, never after it: a slow or missing file does not hold the map back
-  SIM ? null : fetch("data/parlamentarios.json?v=938808039f").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+  SIM ? null : fetch("data/parlamentarios.json?v=87188d3f0b").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
 /** A deputy's or senator's name, a link to their profile when there is one (only the real count of the 29-N). */
 function profile(cam, terr, name) {
   const s = state.snap, slug = PARL?.[cam]?.[terr]?.[name];
@@ -64,10 +64,22 @@ function deputiesOf(prov) {
   if (!x || !s || s.mode !== "live" || s.test || state.preview) return null;
   const out = new Map();
   for (const d of x.d) {
-    const e = out.get(d.l) || { p: d.p, l: d.l, c: s.parties.find((q) => q.n === d.p)?.c || "#8c8c8c", names: [] };
+    const e = out.get(d.l) || { p: d.p, l: d.l, c: s.parties.find((q) => q.n === d.p)?.c || "#8c8c8c", names: [], r: {} };
     e.names.push(d.n); out.set(d.l, e);
+    if (d.r) e.r[d.n] = d.r;
   }
   return [...out.values()];
+}
+/** Who has announced they will not take the seat (electos.json «r», from data/renuncias.json): the seat stays theirs
+ *  until the proclamation. resignText: the sentence; resignMark: a discreet «*» with it as its title; resignNotes:
+ *  the province's lines at the foot of its names. */
+const dmyOf = (iso) => iso.split("-").reverse().map((x, k) => (k < 2 ? String(+x) : x)).join("-");
+const resignText = (r) => `Ha anunciado que no recogerá el acta (${dmyOf(r.f)}, ${r.fuente}).` +
+  (r.relevo ? ` Su escaño pasaría a ${r.relevo}, el siguiente de la lista, cuando se proclame.` : " Su escaño pasaría al siguiente de la lista cuando se proclame.");
+const resignMark = (r) => (r ? `<sup class="resign" title="${resignText(r).replace(/"/g, "&quot;")}">*</sup>` : "");
+function resignNotes(groups) {
+  const all = groups.flatMap((g) => Object.entries(g.r || {}));
+  return all.length ? `<span class="f resign-note">${all.map(([n, r]) => `* ${n}: ${resignText(r).replace(/^Ha/, "ha")}`).join("<br>")}</span>` : "";
 }
 /** The party, and the name of its list where it differs (PSOE · PSC, FA · Comuns-Front Amplí…). */
 const bare = (s) => norm(s).replace(/[^a-z0-9]/g, "");
@@ -309,6 +321,7 @@ function render(snap, animate = true) {
   if (!$("drawer").hidden) renderDrawer();
   if (!$("rank").hidden) renderRank();
   if (!$("pact").hidden) renderPact();
+  if (!$("mesa").hidden) renderMesa();
   if (!$("size").hidden) renderSize();
   if (!$("age").hidden) renderAge();
   if (!$("thread").hidden) $("thread-stale").hidden = false; // its images are made on demand: «Actualizar»
@@ -623,12 +636,13 @@ function deputiesCard(i) {
   const prov = geo.munis[i].p, groups = deputiesOf(prov), x = ELECTOS?.congreso?.[prov];
   if (!groups) return "";
   const n = groups.reduce((s, g) => s + g.names.length, 0);
-  const lines = groups.map((g) => `<i style="background:${g.c}"></i><b>${listLabel(g)}</b> ${g.names.length}: ${g.names.map((n) => profile("congreso", prov, n)).join(", ")}`).join("<br>");
+  const lines = groups.map((g) => `<i style="background:${g.c}"></i><b>${listLabel(g)}</b> ${g.names.length}: ${g.names.map((n) => profile("congreso", prov, n) + resignMark(g.r[n])).join(", ")}`).join("<br>");
+  const resign = resignNotes(groups);
   const counts = groups.map((g) => `${g.p} ${g.names.length}`).join(" · ");
   const air = x.last?.n && x.close?.n && x.close.faltan != null
-    ? `<br><span class="f">Último escaño: ${x.last.n} (${x.last.p}). A ${x.close.p} le faltaron ${nf.format(x.close.faltan)} votos para ${x.close.n}.</span>` : "";
+    ? `<br><span class="f">Último escaño: ${x.last.n} (${x.last.p}). A ${x.close.p} le faltaron ${nf.format(x.close.faltan)} votos para ${x.close.n}${x.corr ? ", con el voto exterior (CERA)" : ", sin el voto exterior (CERA), que el Ministerio aún no ha publicado"}.</span>` : "";
   return `<div class="senate deputies"><span class="t">Congreso · ${provName(geo.munis[i])}: ${n} ${n === 1 ? "diputado" : "diputados"}</span>` +
-    (n > 6 ? `<details><summary>${counts}</summary>${lines}</details>` : lines) + air +
+    (n > 6 ? `<details><summary>${counts}</summary>${lines}</details>` : lines) + air + (resign ? `<br>${resign}` : "") +
     `<br><span class="f">Provisional: los primeros de cada lista del BOE según los escaños del Ministerio.</span></div>`;
 }
 function setChamber(ch) {
@@ -986,6 +1000,8 @@ function renderDrawer() {
     const provs = Object.entries(geo.provinces).sort((a, b) => norm(a[1].n).localeCompare(norm(b[1].n)));
     const air = Object.entries(ELECTOS.congreso).filter(([, x]) => x.close?.faltan != null && x.last?.n && x.close?.n)
       .sort((a, b) => a[1].close.faltan - b[1].close.faltan).slice(0, 8);
+    // the Ministry's figures leave out the vote from abroad (CERA), but where the Juntas' general count brought it in
+    const withCera = Object.entries(ELECTOS.congreso).filter(([, x]) => x.corr).map(([code]) => geo.provinces[code].n.split("/")[0]);
     $("flows").insertAdjacentHTML("beforeend", `<h4>Diputados por provincia · provisional</h4>
       <p class="rank-note">Un cuadrado por diputado: los primeros de cada lista del BOE según los escaños del Ministerio. Toca una
       provincia para ver los nombres. La lista oficial llega con la proclamación de las Juntas Electorales.</p><div class="circ-grid deps">` +
@@ -993,9 +1009,10 @@ function renderDrawer() {
         const g = deputiesOf(code) || [];
         const squares = g.flatMap((x) => x.names.map(() => `<i style="background:${x.c}"></i>`)).join("");
         return `<details class="circ" data-prov="${code}" ${state.openProv === code ? "open" : ""}><summary><span class="n">${p.n.split("/")[0]}</span><span class="sq">${squares}</span></summary>
-          <div class="names">${g.map((x) => `<i style="background:${x.c}"></i><b>${listLabel(x)}</b>: ${x.names.join(", ")}`).join("<br>")}</div></details>`;
+          <div class="names">${g.map((x) => `<i style="background:${x.c}"></i><b>${listLabel(x)}</b>: ${x.names.map((n) => n + resignMark(x.r[n])).join(", ")}`).join("<br>")}${resignNotes(g) ? `<br>${resignNotes(g)}` : ""}</div></details>`;
       }).join("") + `</div>
-      <h4>Escaños más ajustados</h4><p class="rank-note">Votos que le faltaron al siguiente partido para quitar el último escaño de la provincia.</p>` +
+      <h4>Escaños más ajustados</h4><p class="rank-note">Votos que le faltaron al siguiente partido para quitar el último escaño de la provincia,
+      sin el voto exterior (CERA), que el Ministerio aún no ha publicado${withCera.length ? `; en ${withCera.join(", ")}, con él` : ""}.</p>` +
       air.map(([code, x]) => `<div class="flow"><span><b>${geo.provinces[code].n.split("/")[0]}</b>${x.corr ? " (con el voto CERA)" : ""}: último escaño para ${x.last.p} (${x.last.n}); a ${x.close.p} le faltaron</span><b>${nf.format(x.close.faltan)}</b></div>`).join(""));
     $("flows").querySelectorAll("details.circ[data-prov]").forEach((el) => el.addEventListener("toggle", () => {
       if (el.open) { state.openProv = el.dataset.prov; $("flows").querySelectorAll("details.circ[data-prov][open]").forEach((o) => o !== el && (o.open = false)); }
@@ -1105,8 +1122,8 @@ function renderRank() {
   $("rank-body").querySelectorAll(".rk-tabs button").forEach((b) => (b.onclick = () => { state.rankTab = b.dataset.tab; renderRank(); }));
 }
 // the side panels: one at a time
-const PANELS = { drawer: () => renderDrawer(), rank: () => renderRank(), pact: () => renderPact(), size: () => renderSize(),
-  thread: () => renderThread(), age: () => renderAge(), discover: () => renderDiscover($("discover-body"), { go: discoverGo, current: state.mode }) };
+const PANELS = { drawer: () => renderDrawer(), rank: () => renderRank(), pact: () => renderPact(), mesa: () => renderMesa(), size: () => renderSize(),
+  thread: () => renderThread(), age: () => renderAge(), discover: () => renderDiscover($("discover-body"), { go: discoverGo, current: state.mode, hide: isFinal() && !KIOSK ? [] : ["mesa"] }) };
 function togglePanel(id, open = $(id).hidden) {
   for (const k in PANELS) $(k).hidden = k !== id || !open;
   if (open) PANELS[id]();
@@ -1139,6 +1156,7 @@ fetch("analisis/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json()
     if (d?.boletin) { $("nav-boletin").hidden = false; state.newsletter = true; if (state.selected >= 0 && !$("card").hidden) renderCard(state.selected); }
   }).catch(() => {});
 $("pact-close").onclick = () => togglePanel("pact", false);
+$("mesa-close").onclick = () => togglePanel("mesa", false);
 
 // wide screens: the legend and the card on the right, under the count, as tall as the room above the bottom panel
 // (they scroll inside when they do not fit: never cut). Phones: layoutNarrow.
@@ -1192,7 +1210,9 @@ function renderPact() {
     <div class="pact-combos">${combos.map((c) => `<button data-c="${c.parties.map((p) => p.n).join("|")}"><span>${c.parties.map((p) => `<i style="background:${p.c}"></i>${p.n}`).join(" + ")}</span><b>${c.sum}</b></button>`).join("") ||
       `<p class="rk-empty">Ninguna: hace falta sumar más de ${list.length} partidos.</p>`}</div>
     <p class="source">La investidura necesita mayoría absoluta (${MAJ}) en la primera votación; en la segunda basta con más síes que noes.
-      ${src().y2023 ? "Escaños: los del Congreso elegido en 2023. Con los del 29-N desde las 20:00." : "Escaños: reparto provisional del momento."}</p>`;
+      ${src().y2023 ? "Escaños: los del Congreso elegido en 2023. Con los del 29-N desde las 20:00." : "Escaños: reparto provisional del momento."}</p>
+    ${isFinal() && !KIOSK ? `<div class="pact-tools"><button data-mesa title="Calculadora de la Mesa del Congreso">Mesa del Congreso (23 de diciembre) →</button></div>` : ""}`;
+  $("pact-body").querySelector("[data-mesa]")?.addEventListener("click", () => togglePanel("mesa", true));
   $("pact-body").querySelectorAll(".pact-parties button").forEach((b) => (b.onclick = () => {
     state.pact.has(b.dataset.n) ? state.pact.delete(b.dataset.n) : state.pact.add(b.dataset.n);
     renderPact(); writeHash();
@@ -1255,6 +1275,197 @@ function exportPact() {
   ctx.fillText("Solo aritmética: la suma de escaños no presupone ningún acuerdo.", 56, H - 66, W - 112);
   paintFooter(ctx, W, H, snap);
   download(cv, `${fileStem(snap)}-pacto-${chosen.map((p) => norm(p.n).replace(/[^a-z0-9]+/g, "")).join("-")}.png`);
+}
+
+// ------------------------------------------------------------------------------------------------- the Bureau (Mesa)
+//
+// Reglamento del Congreso, art. 37.2: the four Vice-Presidencies are elected at once, each deputy writes one name only and
+// the four most voted are elected, in order; the four Secretaries the same way. 37.3: a tie, new votes among the tied.
+// Each party splits its seats among its own candidates; the votes it leaves over go blank or to another's candidate.
+// state.mesa: {party name: {v: [votes of each of its candidates], to: "PARTY.k" | ""}}; a party not in it: one
+// candidate with all its seats. Only with the final results (isFinal), as the pact button. Arithmetic only.
+
+const MESA_SEATS = 4, MESA_MAX = 4; // posts per vote; candidates a party may field here
+const ORD = ["1.ª", "2.ª", "3.ª", "4.ª"];
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+state.mesa = {};
+state.mesaSum = new Set(); // the parties added up against the reference figures
+const mesaList = () => ranked().filter((p) => p.seats > 0); // by seats
+/** A party's plan, kept within its seats (a correction of the count may take one away). */
+function mesaPlan(p) {
+  const raw = state.mesa[p.n] || { v: [p.seats], to: "" };
+  const v = [];
+  let left = p.seats;
+  for (const x of raw.v.slice(0, MESA_MAX)) { const y = clamp(Math.round(+x || 0), 0, left); v.push(y); left -= y; }
+  return { v, to: raw.to || "", rest: left };
+}
+const candName = (p, k, n) => (n === 1 ? p.n : `${p.n} ${k + 1}`);
+function mesaCount(list = mesaList()) {
+  const cands = [], byKey = new Map();
+  for (const p of list) {
+    const plan = mesaPlan(p);
+    plan.v.forEach((v, k) => {
+      const c = { p, k, key: `${p.n}.${k + 1}`, name: candName(p, k, plan.v.length), own: v, lent: [], votes: v };
+      cands.push(c); byKey.set(c.key, c);
+    });
+  }
+  let blank = 0;
+  for (const p of list) {
+    const { rest, to } = mesaPlan(p), c = byKey.get(to);
+    if (!rest) continue;
+    if (c && c.p !== p) { c.lent.push({ p, n: rest }); c.votes += rest; } else blank += rest;
+  }
+  const order = cands.filter((c) => c.votes > 0).sort((a, b) => b.votes - a.votes || b.p.seats - a.p.seats || a.k - b.k);
+  // the four most voted; a tie on the edge (4.º and 5.º with the same votes): art. 37.3, a new vote among the tied
+  const edge = order.length > MESA_SEATS && order[MESA_SEATS - 1].votes === order[MESA_SEATS].votes ? order[MESA_SEATS].votes : null;
+  for (const [k, c] of order.entries()) c.state = edge != null && c.votes === edge ? "tie" : k < MESA_SEATS && (edge == null || c.votes > edge) ? "in" : "out";
+  // a tie inside the four changes only the order (1.ª, 2.ª…): it is said too
+  for (const c of order) c.sameAs = order.filter((o) => o !== c && o.votes === c.votes && o.state === "in").length;
+  const tied = order.filter((c) => c.state === "tie"), free = MESA_SEATS - order.filter((c) => c.state === "in").length;
+  const total = list.reduce((s, p) => s + p.seats, 0);
+  return { cands, order, blank, tied, free, total };
+}
+/** Posts sure for V votes of T with 4 posts, splitting them well: more than T/5 one, more than 2T/5 two… */
+const mesaSure = (V, T) => (T ? clamp(Math.ceil((5 * V) / T) - 1, 0, MESA_SEATS) : 0);
+const fmtRef = (x) => (Number.isInteger(x) ? nf.format(x) : x.toLocaleString("es-ES", { maximumFractionDigits: 1 }));
+function renderMesa() {
+  const body = $("mesa-body");
+  if (!isFinal() || KIOSK) {
+    body.innerHTML = `<p class="rk-empty">La calculadora de la Mesa, con los escaños definitivos del escrutinio del 29-N.</p>`;
+    return;
+  }
+  const list = mesaList(), r = mesaCount(list), T = r.total, ref = (k) => (k * T) / 5;
+  const targets = (p) => r.cands.filter((c) => c.p !== p);
+  const row = (p) => {
+    const { v, to, rest } = mesaPlan(p), opts = targets(p);
+    return `<div class="mesa-p" data-n="${esc(p.n)}">
+      <div class="mesa-h"><span><i style="background:${p.c}"></i><b>${esc(p.n)}</b> ${p.seats}</span>
+        <span class="mesa-k" role="group" aria-label="Candidatos de ${esc(p.n)}"><button data-k="-1" aria-label="Un candidato menos" ${v.length ? "" : "disabled"}>−</button>
+        <em>${v.length} ${v.length === 1 ? "candidato" : "candidatos"}</em><button data-k="1" aria-label="Un candidato más" ${v.length < MESA_MAX ? "" : "disabled"}>+</button></span></div>
+      ${v.length > 1 ? `<div class="mesa-v">${v.map((x, k) => `<label>${esc(p.n)} ${k + 1} <input type="number" inputmode="numeric" min="0" max="${p.seats}" value="${x}" data-c="${k}"></label>`).join("")}</div>` : ""}
+      ${rest ? `<div class="mesa-rest">${rest} ${rest === 1 ? "voto" : "votos"} sin candidato propio: <select aria-label="A quién van los votos sobrantes de ${esc(p.n)}">
+        <option value="">en blanco</option>${opts.map((c) => `<option value="${esc(c.key)}" ${c.key === to ? "selected" : ""}>a ${esc(c.name)}</option>`).join("")}</select></div>` : ""}
+    </div>`;
+  };
+  const tieNote = r.tied.length ? `<p class="mesa-tie">Empate a ${r.tied[0].votes} votos entre ${r.tied.map((c) => esc(c.name)).join(", ").replace(/, ([^,]*)$/, " y $1")} por
+      ${r.free === 1 ? "el último puesto" : `los ${r.free} últimos puestos`}: el Reglamento manda repetir la votación entre ellos hasta deshacer el empate (art. 37.3).</p>` : "";
+  const sum = list.filter((p) => state.mesaSum.has(p.n)), sv = sum.reduce((s, p) => s + p.seats, 0), sure = mesaSure(sv, T);
+  const cand = (c, k) => `<div class="mesa-c ${c.state}"><span class="n">${k + 1}</span>
+      <span class="m"><b><i style="background:${c.p.c}"></i>${esc(c.name)}</b>${c.lent.length ? `<span>${c.own} + ${c.lent.map((l) => `${l.n} de ${esc(l.p.n)}`).join(" + ")}</span>` : ""}
+        <span class="mesa-bar"><u style="width:${(c.votes / (r.order[0]?.votes || 1)) * 100}%;background:${c.p.c}"></u></span></span>
+      <span class="v">${c.votes}<small>${c.state === "in" ? `✓ ${ORD[k]}${c.sameAs ? " (empate)" : ""}` : c.state === "tie" ? "empate" : "fuera"}</small></span></div>`;
+  // the elected and the tied, and the next two; the rest folded (a list of 14 candidates is two screens on a phone)
+  const firstOut = r.order.findIndex((c) => c.state === "out"), shown = firstOut < 0 ? r.order.length : Math.min(r.order.length, firstOut + 2);
+  body.innerHTML = !list.length ? `<p class="rk-empty">Aún no hay escaños asignados.</p>` : `
+    <h4>Cómo vota cada partido</h4>
+    <p class="sub rank-note">Cada diputado escribe un solo nombre. Elige cuántos candidatos presenta cada partido y cómo reparte sus votos.</p>
+    <div class="mesa-parties">${list.map(row).join("")}</div>
+    <h4>Quién entra: los cuatro más votados</h4>
+    <div class="mesa-res">${r.order.slice(0, shown).map(cand).join("") || `<p class="rk-empty">Ningún candidato con votos.</p>`}
+      ${r.order.length > shown ? `<details class="mesa-more"><summary>Y ${r.order.length - shown} más, con ${r.order[shown].votes} ${r.order[shown].votes === 1 ? "voto" : "votos"} o menos</summary>
+        ${r.order.slice(shown).map((c, k) => cand(c, k + shown)).join("")}</details>` : ""}</div>
+    ${tieNote}
+    ${r.order.length && r.order.length < MESA_SEATS ? `<p class="mesa-tie">Solo ${r.order.length} ${r.order.length === 1 ? "candidato tiene" : "candidatos tienen"} votos: hacen falta cuatro.</p>` : ""}
+    ${r.blank ? `<p class="rank-note">En blanco: ${r.blank} ${r.blank === 1 ? "voto" : "votos"}.</p>` : ""}
+    <p class="rank-note">Los elegidos, por orden de votos: Vicepresidencias primera a cuarta (o Secretarías: se eligen igual, en otra votación).</p>
+    <div class="pact-tools"><button id="mesa-reset">Un candidato por partido</button><button id="mesa-share">🔗 Enlace</button><button id="mesa-image" ${r.order.length ? "" : "disabled"}>⬇ Imagen</button></div>
+    <h4>Cifras de referencia</h4>
+    <p class="sub rank-note">Con ${nf.format(T)} votos y 4 puestos, quien tenga más de ${fmtRef(ref(1))} votos se asegura un puesto; más de ${fmtRef(ref(2))}, dos, y más de ${fmtRef(ref(3))}, tres
+      (repartidos entre sus candidatos de forma que cada uno pase de ${fmtRef(ref(1))}). Elige partidos para sumarlos:</p>
+    <div class="pact-parties mesa-sum">${list.map((p) => `<button data-n="${esc(p.n)}" class="${state.mesaSum.has(p.n) ? "on" : ""}"><i style="background:${p.c}"></i>${esc(p.n)} <b>${p.seats}</b></button>`).join("")}</div>
+    <div class="pact-sum">${sum.length ? `${sum.map((p) => esc(p.n)).join(" + ")} = ${sv}` : "Elige partidos"}</div>
+    ${sum.length ? `<div class="pact-verdict ${sure ? "ok" : "no"}">${sure ? `Más de ${fmtRef(ref(sure))}: ${sure === 1 ? "un puesto asegurado" : `${["", "", "dos", "tres", "cuatro"][sure]} puestos asegurados`}` : `No llega a ${fmtRef(ref(1))}: ningún puesto asegurado (depende de cómo voten los demás)`}</div>` : ""}
+    <div class="pact-bar mesa-refs">${sum.map((p) => `<div style="width:${(p.seats / (T || 1)) * 100}%;background:${p.c}" title="${esc(p.n)}: ${p.seats}"></div>`).join("")}
+      ${[1, 2, 3, 4].map((k) => `<div class="majority-mark" style="left:${k * 20}%"><span>${fmtRef(ref(k))}</span></div>`).join("")}</div>
+    <h4>Presidencia</h4>
+    <p class="sub rank-note">Es otra votación, también con un solo nombre: hace falta mayoría absoluta (${MAJ}) en la primera; si nadie la tiene, se repite entre los dos más votados y gana quien tenga más votos (art. 37.1).</p>
+    <p class="source">Solo aritmética: los escaños son provisionales hasta la proclamación; cada diputado vota a una sola persona en cada votación (art. 37 del Reglamento del Congreso).</p>`;
+  const plan = (n) => { const p = list.find((x) => x.n === n); return { p, ...mesaPlan(p) }; };
+  const save = (n, v, to) => { state.mesa[n] = { v, to }; renderMesa(); writeHash(); };
+  body.querySelectorAll(".mesa-p").forEach((el) => {
+    const n = el.dataset.n;
+    el.querySelectorAll(".mesa-k button").forEach((b) => (b.onclick = () => {
+      const { p, v, to } = plan(n), k = clamp(v.length + +b.dataset.k, 0, MESA_MAX);
+      save(n, Array.from({ length: k }, (_, j) => Math.floor(p.seats / k) + (j < p.seats % k ? 1 : 0)), to); // even split
+    }));
+    el.querySelectorAll(".mesa-v input").forEach((inp) => inp.addEventListener("change", () => {
+      const { p, v, to } = plan(n), j = +inp.dataset.c, others = v.reduce((s, x, k) => s + (k === j ? 0 : x), 0);
+      v[j] = clamp(Math.round(+inp.value || 0), 0, p.seats - others);
+      save(n, v, to);
+    }));
+    el.querySelector(".mesa-rest select")?.addEventListener("change", (e) => { const { v } = plan(n); save(n, v, e.target.value); });
+  });
+  body.querySelectorAll(".mesa-sum button").forEach((b) => (b.onclick = () => {
+    state.mesaSum.has(b.dataset.n) ? state.mesaSum.delete(b.dataset.n) : state.mesaSum.add(b.dataset.n);
+    renderMesa();
+  }));
+  if ($("mesa-reset")) {
+    $("mesa-reset").onclick = () => { state.mesa = {}; renderMesa(); writeHash(); };
+    $("mesa-share").onclick = async () => {
+      const url = shareLink(-1);
+      try { await navigator.clipboard.writeText(url); toast("Enlace copiado"); } catch { prompt("Copia el enlace:", url); }
+    };
+    $("mesa-image").onclick = () => inDark(exportMesa);
+  }
+}
+/** In the link: only the parties that do not field one candidate with all their seats. PP:67.67,SUMAR::PSOE.1 */
+function mesaHash() {
+  const parts = Object.entries(state.mesa).filter(([n, x]) => {
+    const p = state.snap && mesaList().find((q) => q.n === n);
+    return !p || x.v.length !== 1 || x.v[0] !== p.seats;
+  }).map(([n, x]) => `${encodeURIComponent(n)}:${x.v.join(".")}${x.to ? `:${encodeURIComponent(x.to)}` : ""}`);
+  return parts.length ? `mesa=${parts.join(",")}` : "panel=mesa";
+}
+function mesaParse(s) {
+  const out = {};
+  for (const part of s.split(",")) {
+    const [n, v = "", to = ""] = part.split(":");
+    if (!n) continue;
+    out[decodeURIComponent(n)] = { v: v === "" ? [] : v.split(".").map((x) => Math.max(0, Math.round(+x || 0))).slice(0, MESA_MAX), to: decodeURIComponent(to) };
+  }
+  return out;
+}
+
+/** The Bureau's vote as an image (1080×1350): the candidates by votes, the four elected marked. */
+function exportMesa() {
+  const r = mesaCount();
+  if (!r.order.length) return;
+  const W = 1080, H = 1350, cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d"), { snap } = state;
+  const g = ctx.createRadialGradient(W * 0.7, H * 0.2, 0, W * 0.7, H * 0.2, H);
+  g.addColorStop(0, THEME.sea1); g.addColorStop(1, THEME.sea0);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const y = paintStripe(ctx, W, snap);
+  paintKicker(ctx, snap, 56, y + 70);
+  ctx.textAlign = "left"; ctx.fillStyle = "#eef2f7"; ctx.font = `700 60px Georgia, serif`;
+  ctx.fillText("Mesa del Congreso", 56, y + 150);
+  ctx.fillStyle = "#93a3b8"; ctx.font = `500 23px ${sans}`;
+  ctx.fillText("Vicepresidencias o Secretarías: un solo nombre por diputado; entran los cuatro más votados", 56, y + 196, W - 112);
+  const rows = r.order.slice(0, 9), top = rows[0].votes || 1, rh = 86;
+  rows.forEach((c, k) => {
+    const ry = y + 280 + k * rh, on = c.state === "in";
+    ctx.globalAlpha = c.state === "out" ? 0.55 : 1;
+    ctx.fillStyle = "#5d6e84"; ctx.font = `800 30px ${sans}`; ctx.textAlign = "right"; ctx.fillText(String(k + 1), 96, ry + 10);
+    ctx.textAlign = "left"; ctx.fillStyle = c.p.c; ctx.fillRect(120, ry - 12, 18, 18);
+    ctx.fillStyle = "#ffffff"; ctx.font = `700 32px ${sans}`; ctx.fillText(c.name, 150, ry + 6, 520);
+    ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fillRect(120, ry + 22, 640, 14);
+    ctx.fillStyle = c.p.c; ctx.fillRect(120, ry + 22, 640 * (c.votes / top), 14);
+    ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = `800 44px ${sans}`; ctx.fillText(String(c.votes), 880, ry + 20);
+    ctx.font = `700 24px ${sans}`; ctx.fillStyle = on ? "#ffffff" : "#93a3b8";
+    ctx.fillText(on ? `✓ ${ORD[k]}` : c.state === "tie" ? "empate" : "fuera", W - 56, ry + 16);
+    ctx.textAlign = "left"; ctx.globalAlpha = 1;
+  });
+  ctx.fillStyle = "#c7d2df"; ctx.font = `600 24px ${sans}`;
+  let ny = y + 280 + rows.length * rh + 20;
+  if (r.tied.length) { ctx.fillText("Empate en el último puesto: se repite la votación entre los empatados (art. 37.3).", 56, ny, W - 112); ny += 40; }
+  ctx.fillStyle = "#93a3b8"; ctx.font = `500 22px ${sans}`;
+  const T = r.total;
+  ctx.fillText(`Referencia: más de ${fmtRef(T / 5)} votos aseguran un puesto; más de ${fmtRef((2 * T) / 5)}, dos; más de ${fmtRef((3 * T) / 5)}, tres.`, 56, ny, W - 112);
+  ctx.fillStyle = "#5d6e84"; ctx.font = `400 19px ${sans}`;
+  ctx.fillText("Solo aritmética: escaños provisionales hasta la proclamación; un voto por diputado (art. 37 del Reglamento del Congreso).", 56, H - 66, W - 112);
+  paintFooter(ctx, W, H, snap);
+  download(cv, `${fileStem(snap)}-mesa-congreso.png`);
 }
 
 // ------------------------------------------------------------------------------------------------- interaction
@@ -1398,6 +1609,7 @@ function hashOf(i = state.selected) {
   const pl = map.place;
   if (i < 0 && pl.zoom > 1.15) h.push(`z=${pl.zoom.toFixed(2)}/${Math.round(pl.cx)}/${Math.round(pl.cy)}`);
   if (!$("pact").hidden && state.pact.size) h.push(`pacto=${[...state.pact].map(encodeURIComponent).join(",")}`);
+  if (!$("mesa").hidden) h.push(mesaHash());
   return h.join("&");
 }
 function writeHash() {
@@ -1419,8 +1631,9 @@ function readHash() {
   }
   if (state.snap) { map.setColors(colors(), 0); syncLayers(true); renderLegend(); fillPartySelect(); SX.recolor(); }
   if (h.has("pacto")) { state.pact = new Set(h.get("pacto").split(",").map(decodeURIComponent)); togglePanel("pact", true); }
-  // a panel from a link (the articles of «Análisis»): #panel=descubre|destacados|pactos|campo|escanos
-  const PANEL_OF = { descubre: "discover", destacados: "rank", pactos: "pact", campo: "size", escanos: "drawer", edad: "age" };
+  if (h.has("mesa")) { state.mesa = mesaParse(h.get("mesa")); togglePanel("mesa", true); }
+  // a panel from a link (the articles of «Análisis»): #panel=descubre|destacados|pactos|mesa|campo|escanos
+  const PANEL_OF = { descubre: "discover", destacados: "rank", pactos: "pact", mesa: "mesa", campo: "size", escanos: "drawer", edad: "age" };
   if (PANEL_OF[h.get("panel")]) togglePanel(PANEL_OF[h.get("panel")], true);
 }
 addEventListener("hashchange", readHash);
