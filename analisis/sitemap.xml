@@ -5,16 +5,6 @@
     <lastmod>2026-12-11T09:30:00+01:00</lastmod>
   </url>
   <url>
-    <loc>https://quevotamipueblo.com/analisis/pp-psoe-municipios-por-delante/</loc>
-    <lastmod>2026-12-11T09:30:00+01:00</lastmod>
-    <image:image><image:loc>https://quevotamipueblo.com/analisis/pp-psoe-municipios-por-delante/portada-16x9.jpg</image:loc></image:image>
-    <news:news>
-      <news:publication><news:name>Qué vota mi pueblo</news:name><news:language>es</news:language></news:publication>
-      <news:publication_date>2026-12-11T09:30:00+01:00</news:publication_date>
-      <news:title>El PP queda por delante del PSOE en 4.718 municipios, 33 más que en 2023</news:title>
-    </news:news>
-  </url>
-  <url>
     <loc>https://quevotamipueblo.com/analisis/renuncias-diputados-acta/</loc>
     <lastmod>2026-12-11T09:30:00+01:00</lastmod>
     <image:image><image:loc>https://quevotamipueblo.com/analisis/renuncias-diputados-acta/portada-16x9.jpg</image:loc></image:image>
@@ -22,6 +12,16 @@
       <news:publication><news:name>Qué vota mi pueblo</news:name><news:language>es</news:language></news:publication>
       <news:publication_date>2026-12-11T09:30:00+01:00</news:publication_date>
       <news:title>Sánchez, Marlaska y Urtasun no recogerán el acta: quién entra y por qué el escaño es de la lista</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://quevotamipueblo.com/analisis/pp-psoe-municipios-por-delante/</loc>
+    <lastmod>2026-12-11T09:30:00+01:00</lastmod>
+    <image:image><image:loc>https://quevotamipueblo.com/analisis/pp-psoe-municipios-por-delante/portada-16x9.jpg</image:loc></image:image>
+    <news:news>
+      <news:publication><news:name>Qué vota mi pueblo</news:name><news:language>es</news:language></news:publication>
+      <news:publication_date>2026-12-11T09:30:00+01:00</news:publication_date>
+      <news:title>El PP queda por delante del PSOE en 4.718 municipios, 33 más que en 2023</news:title>
     </news:news>
   </url>
   <url>
